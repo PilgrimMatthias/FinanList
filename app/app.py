@@ -46,6 +46,7 @@ from app.features import (
     AuthService,
     TransactionView,
     TransactionService,
+    ImporterService,
 )
 
 
@@ -125,6 +126,12 @@ class MainWindow(QMainWindow):
             recurring_transaction_repo=self.recurring_repo,
             upcoming_service=self.upcoming_service,
             user_repo=self.user_repo,
+            app_state=self.app_state,
+        )
+        self.importer_service = ImporterService(
+            wallet_repo=self.wallet_repo,
+            category_repo=self.category_repo,
+            transaction_repo=self.transaction_repo,
             app_state=self.app_state,
         )
         self.profile_service = ProfileService(
@@ -210,6 +217,7 @@ class MainWindow(QMainWindow):
             width=140,
             on_click=lambda: self.set_current_section(4),
         )
+        self.savings_section_btn.hide()
 
         # History section
         self.investment_section_btn = PushButton(
@@ -218,6 +226,7 @@ class MainWindow(QMainWindow):
             width=140,
             on_click=lambda: self.set_current_section(5),
         )
+        self.investment_section_btn.hide()
 
         # Analysis section
         self.categories_section_btn = PushButton(
@@ -265,6 +274,7 @@ class MainWindow(QMainWindow):
             service=self.history_service,
             transaction_service=self.transaction_service,
             settings_service=self.settings_service,
+            importer_service=self.importer_service,
             app_state=self.app_state,
         )
         self.upcoming_section = UpcomingView(

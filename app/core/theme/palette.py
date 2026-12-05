@@ -54,6 +54,10 @@ LIGHT = {
     "chart_floor": "#d64545",
     "chart_balance": "#1d232b",
     "estimate_text": "#5d7ea8",
+    # Importer (invalid cells, painted by ImporterCellDelegate)
+    "invalid_cell_bg": "#fdecea",
+    "invalid_cell_border": "#e07b70",
+    "invalid_text": "#a3241a",
 }
 
 
@@ -110,6 +114,10 @@ DARK = {
     "chart_floor": "#ff6b6b",
     "chart_balance": "#e7eaee",
     "estimate_text": "#8fa9cc",
+    # Importer
+    "invalid_cell_bg": "#4a2a2a",
+    "invalid_cell_border": "#c0605a",
+    "invalid_text": "#f5b3b3",
 }
 
 

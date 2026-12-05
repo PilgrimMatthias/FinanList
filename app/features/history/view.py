@@ -30,6 +30,8 @@ from ..transaction.service import TransactionService
 from ..transaction.view import TransactionView
 
 from app.features.settings.service import SettingsService
+from app.features.importer.service import ImporterService
+from app.features.importer.view import ImporterView
 
 
 # Placeholder — just enough to test sidebar switching
@@ -49,13 +51,16 @@ class HistoryView(QWidget):
         transaction_service: TransactionService,
         settings_service: SettingsService,
         app_state: AppState,
+        importer_service: ImporterService = None,
         parent=None,
     ):
         super().__init__(parent=parent)
         self.service = service
         self.transaction_service = transaction_service
         self.settings_service = settings_service
+        self.importer_service = importer_service
         self.app_state = app_state
+        self._importer_view = None
         self._total_wallet_count = 0
 
         self._init_view()
@@ -103,6 +108,16 @@ class HistoryView(QWidget):
             on_click=self._on_export_clicked,
         )
 
+        self.import_btn = PushButton(
+            text="Import",
+            alternate_look=True,
+            width=100,
+            height=30,
+            font_size=9,
+            on_click=self._on_import_clicked,
+        )
+        self.import_btn.setVisible(self.importer_service is not None)
+
         self.delete_btn = PushButton(
             text="Delete",
             alternate_look=True,
@@ -125,6 +140,7 @@ class HistoryView(QWidget):
         top_btn_layout.addWidget(self.select_btn)
         top_btn_layout.addWidget(self.select_all_btn)
         top_btn_layout.addWidget(self.export_btn)
+        top_btn_layout.addWidget(self.import_btn)
         top_btn_layout.addWidget(self.delete_btn)
         top_btn_layout.addStretch()
         top_btn_layout.addWidget(self.search_box)
@@ -427,6 +443,19 @@ class HistoryView(QWidget):
                     self._exit_selection_mode()
                 except ValidationError as e:
                     show_error(self, str(e))
+
+    def _on_import_clicked(self):
+        """On import btn clicked - opens transaction importer window (single instance)."""
+        if self._importer_view is None:
+            self._importer_view = ImporterView(
+                service=self.importer_service,
+                app_state=self.app_state,
+                parent=self,
+            )
+
+        self._importer_view.show()
+        self._importer_view.raise_()
+        self._importer_view.activateWindow()
 
     def _on_edit_transaction(self, row):
         """On table cell clicked - triggers TransactionView in edit mode to edit the transaction"""

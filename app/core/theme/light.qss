@@ -60,7 +60,7 @@ QToolTip {
     font-size: 10pt;
 }
 
-/* --- Sidebar ------------------------------------------------------------ */
+/* --- Sidebar -- */
 QFrame#sidebar {
     background-color: #f0f0f0;
 }
@@ -368,7 +368,7 @@ QTableView::item:focus {
     border: none;
 }
 
-/* --- Header ------------------------------------------------------------ */
+/* --- Header -- */
 QHeaderView {
     background-color: transparent;
     border: none;
@@ -548,7 +548,7 @@ QCalendarWidget QMenu::item:selected {
     color: #ffffff;
 }
 
-/* --- Year spinbox ------------------------------------------------------ */
+/* --- Year spinbox - */
 QCalendarWidget QSpinBox {
     color: #1e1e1e;
     background-color: #ffffff;
@@ -597,7 +597,7 @@ QCalendarWidget QSpinBox::down-arrow {
     height: 8px;
 }
 
-/* --- Day grid ---------------------------------------------------------- */
+/* --- Day grid  */
 QCalendarWidget QAbstractItemView:enabled {
     background-color: #ffffff;
     color: #1e1e1e;
@@ -675,7 +675,7 @@ QPushButton:disabled {
    9. BUTTON VARIANTS - PushButton(object_name="primaryButton") etc.
     */
 
-/* --- Primary ----------------------------------------------------------- */
+/* --- Primary - */
 QPushButton#primaryButton {
     background-color: #4dacff;
     color: #ffffff;
@@ -730,7 +730,7 @@ QPushButton#secondaryButton:disabled {
     color: #b3b3b3;
 }
 
-/* --- Neutral ----------------------------------------------------------- */
+/* --- Neutral - */
 QPushButton#neutralButton {
     background-color: #f5f5f5;
     color: #333333;
@@ -756,7 +756,7 @@ QPushButton#neutralButton:disabled {
     color: #b3b3b3;
 }
 
-/* --- Danger ------------------------------------------------------------ */
+/* --- Danger -- */
 QPushButton#dangerButton,
 QPushButton#dueSkipButton {
     background-color: #fdeaea;
@@ -1172,7 +1172,7 @@ QFrame#dueTile[alert="true"] {
     border: 1px solid #f5c6c6;
 }
 
-/* --- Greeting row ------------------------------------------------------ */
+/* --- Greeting row - */
 QLabel#dashboardNameLabel {
     font-size: 18px;
     font-weight: 600;
@@ -1194,7 +1194,7 @@ QLabel#dueTileLabel {
     color: #808080;
 }
 
-/* --- Balance tile ------------------------------------------------------ */
+/* --- Balance tile - */
 QLabel#balanceTileAmount {
     font-size: 24px;
     font-weight: 600;
@@ -1206,7 +1206,7 @@ QLabel#balanceTileWallet {
     color: #808080;
 }
 
-/* --- Month tile -------------------------------------------------------- */
+/* --- Month tile  */
 QLabel#monthTileMiddleLabel {
     font-size: 13px;
     color: #5a5a5a;
@@ -1243,7 +1243,7 @@ QLabel#monthTileNet[positive="false"] {
     color: #a32d2d;
 }
 
-/* --- Due tile ---------------------------------------------------------- */
+/* --- Due tile  */
 QLabel#dueTileDueNum {
     font-size: 20px;
     font-weight: 600;
@@ -1259,7 +1259,7 @@ QLabel#dueTileBottom {
     color: #808080;
 }
 
-/* --- Category bars ----------------------------------------------------- */
+/* --- Category bars  */
 QLabel#categoryBarsTitle {
     font-size: 14px;
     font-weight: 600;
@@ -1298,7 +1298,7 @@ QWidget#barSpacer {
     background: transparent;
 }
 
-/* --- List cards -------------------------------------------------------- */
+/* --- List cards  */
 QLabel#recOperTitle,
 QLabel#upcCardTitle {
     font-size: 14px;
@@ -1811,9 +1811,7 @@ QLabel#analysisWalletLabel {
     color: #66707c;
 }
 
-/* ============================================================
-   ANALYSIS - MOCKUP 2a/2b LAYOUT
-   ============================================================ */
+/* ANALYSIS */
 
 /* Page header: title, wallet, tabs on the bottom border */
 QFrame#analysisHeader {
@@ -1900,4 +1898,186 @@ QFrame#analysisCard QHeaderView::section {
 QFrame#analysisCard QHeaderView::section:hover {
     background-color: #f3f5f7;
     color: #4a525c;
+}
+
+
+/* IMPORTER WINDOW */
+
+QMainWindow#importerWindow {
+    background-color: #ffffff;
+}
+
+/* --- Menu bar  */
+QMainWindow#importerWindow QMenuBar {
+    background-color: #f7f7f7;
+    color: #1e1e1e;
+    border-bottom: 1px solid #e1e3e8;
+    padding: 3px 8px;
+    font-size: 13px;
+}
+
+QMainWindow#importerWindow QMenuBar::item {
+    background: transparent;
+    padding: 6px 11px;
+    border-radius: 5px;
+}
+
+QMainWindow#importerWindow QMenuBar::item:selected,
+QMainWindow#importerWindow QMenuBar::item:pressed {
+    background-color: #e3e6eb;
+}
+
+QMainWindow#importerWindow QMenu {
+    border: 1px solid #d4d6db;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+QMainWindow#importerWindow QMenu::item {
+    padding: 8px 24px 8px 12px;
+    border-radius: 5px;
+    min-width: 230px;
+}
+
+QMainWindow#importerWindow QMenu::item:selected {
+    background-color: #eaf1fd;
+    color: #1e1e1e;
+}
+
+/* --- Info row  */
+QFrame#importerInfoRow {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e1e3e8;
+}
+
+QLabel#importerInfoText {
+    color: #4a5059;
+    font-size: 13px;
+}
+
+QLabel#importerChip {
+    background-color: #f0f1f4;
+    color: #3b4049;
+    border-radius: 11px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QLabel#importerChip[state="bad"] {
+    background-color: #fdecea;
+    color: #a3241a;
+}
+
+QLabel#importerChip[state="ok"] {
+    background-color: #e7f5ec;
+    color: #1c6b3a;
+}
+
+/* --- Table --- */
+/* Cells and row numbers are painted by ImporterCellDelegate / RowHeaderView */
+QTableView#importerTable {
+    background-color: #ffffff;
+    border: none;
+    border-radius: 0px;
+}
+
+QTableView#importerTable::item {
+    padding: 0px;
+    border: none;
+}
+
+QTableView#importerTable QHeaderView::section:horizontal {
+    background-color: #f7f7f7;
+    color: #3b4049;
+    padding: 8px 8px;
+    border: none;
+    border-bottom: 1px solid #d4d6db;
+    border-right: 1px solid #e6e8ec;
+    border-radius: 0px;
+    font-weight: 600;
+}
+
+QTableView#importerTable QHeaderView::section:horizontal:hover {
+    background-color: #f7f7f7;
+    color: #3b4049;
+}
+
+QTableView#importerTable QTableCornerButton::section {
+    background-color: #f7f7f7;
+    border: none;
+    border-bottom: 1px solid #d4d6db;
+    border-right: 1px solid #d4d6db;
+}
+
+QLineEdit#importerCellEditor,
+QComboBox#importerComboEditor,
+QDateEdit#importerDateEditor {
+    background-color: #ffffff;
+    color: #1e1e1e;
+    border: 2px solid #2a82da;
+    border-radius: 0px;
+    padding: 0px 6px;
+    min-height: 0px;
+    max-height: 400px;
+}
+
+QComboBox#importerComboEditor QAbstractItemView {
+    background-color: #ffffff;
+    border: 1px solid #d4d6db;
+    selection-background-color: #eaf1fd;
+    selection-color: #1e1e1e;
+}
+
+/* --- Status bar  */
+QStatusBar#importerStatusBar {
+    background-color: #f7f7f7;
+    border-top: 1px solid #e1e3e8;
+    color: #4a5059;
+}
+
+QStatusBar#importerStatusBar::item {
+    border: none;
+}
+
+QLabel#importerStatusText {
+    color: #4a5059;
+    font-size: 12px;
+    padding: 4px 8px;
+}
+
+/* --- Issues dialog  */
+QDialog#importerIssuesDialog {
+    background-color: #ffffff;
+}
+
+QLabel#importerIssuesTitle {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e1e1e;
+}
+
+QLabel#importerIssuesIntro {
+    font-size: 13px;
+    color: #3b4049;
+}
+
+QListWidget#importerIssuesList {
+    background-color: #ffffff;
+    border: 1px solid #e6e8ec;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+QListWidget#importerIssuesList::item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f1f4;
+    color: #1e1e1e;
+}
+
+QFrame#importerIssuesSeparator {
+    color: #eef0f2;
+    background-color: #eef0f2;
+    max-height: 1px;
+    border: none;
 }

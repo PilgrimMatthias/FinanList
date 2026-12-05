@@ -10,6 +10,7 @@ from .categories import CategoriesView, CategoryService
 from .profile import ProfileView, ProfileService
 from .transaction import TransactionView, TransactionService
 from .auth import AuthView, AuthService
+from .importer import ImporterView, ImporterService
 
 __all__ = [
     "AnalysisView",
@@ -35,4 +36,6 @@ __all__ = [
     "TransactionService",
     "AuthView",
     "AuthService",
+    "ImporterView",
+    "ImporterService",
 ]
