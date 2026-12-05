@@ -59,18 +59,21 @@ class DueTransactionRow(QFrame):
             self._set_amount(
                 recurring=self.rec_display.recurring,
                 currency=self.rec_display.currency,
+                amount=self.rec_display.recurring.amount * len(self._occurrences),
             )
         )
         self.amount_label.setObjectName("dueRowAmount")
-        self.amount_label.setProperty("operation", self.rec_display.recurring.operation_type.name.lower())
-        
+        self.amount_label.setProperty(
+            "operation", self.rec_display.recurring.operation_type.name.lower()
+        )
+
         title_layout.addWidget(self.expand_btn)
         title_layout.addWidget(self.title_label)
         title_layout.addWidget(self.interval_label)
         title_layout.addStretch()
         title_layout.addWidget(self.amount_label)
 
-        # Buttons row 
+        # Buttons row
         buttons_widget = QWidget(self)
         buttons_layout = QHBoxLayout(buttons_widget)
         buttons_layout.setSpacing(5)
@@ -97,6 +100,15 @@ class DueTransactionRow(QFrame):
             object_name="dueSkipButton",
             on_click=self._skip_all,
         )
+        self.reset_all_btn = PushButton(
+            text="Reset amounts",
+            width=110,
+            height=25,
+            font_size=8,
+            alternate_look=True,
+            object_name="dueSkipButton",
+            on_click=self.reset_all,
+        )
         self.review_btn = PushButton(
             text="Review",
             width=80,
@@ -111,6 +123,7 @@ class DueTransactionRow(QFrame):
         buttons_layout.addStretch()
         buttons_layout.addWidget(self.confirm_all_btn)
         buttons_layout.addWidget(self.skip_all_btn)
+        buttons_layout.addWidget(self.reset_all_btn)
         buttons_layout.addWidget(self.review_btn)
 
         # --- Summary (shown instead of rows for capped groups) ---
@@ -160,6 +173,10 @@ class DueTransactionRow(QFrame):
         main_layout.addWidget(self._summary_widget)
         main_layout.addWidget(self.scroll_area)
 
+    def reset_all(self):
+        for row in self.occurences_rows:
+            row.reset_amount()
+
     # Rendering
     def _render_rows(self):
         """Build occurrence row widgets and sync their checkbox to self._checked."""
@@ -171,6 +188,7 @@ class DueTransactionRow(QFrame):
             row.set_checked(idx in self._checked)
 
             row.selection_changed.connect(lambda i=idx: self._on_row_toggled(i))
+            row.amount_changed.connect(self._on_row_amount_change)
             self.occurences_rows.append(row)
             self.occurences_layout.addWidget(row)
 
@@ -216,7 +234,9 @@ class DueTransactionRow(QFrame):
             self._checked.add(idx)
         else:
             self._checked.discard(idx)
+
         self._update_count_label()
+        self._on_row_amount_change()
         self.selection_changed.emit()
 
     def _confirm_all(self):
@@ -240,8 +260,13 @@ class DueTransactionRow(QFrame):
         self._set_all_checked(checked)
 
     def get_checked_transactions(self) -> list[Transaction]:
-        return [self._occurrences[i] for i in sorted(self._checked)]
+        transactions = []
+        for occurence_row in self.occurences_rows:
+            if occurence_row.is_checked():
+                transactions.append(occurence_row.get_transaction())
 
+        return transactions
+        # return [self._occurrences[i] for i in sorted(self._checked)]
 
     def is_all_checked(self) -> bool:
         return len(self._checked) == len(self._occurrences)
@@ -254,14 +279,13 @@ class DueTransactionRow(QFrame):
         if not self._rendered:
             self._on_review_click()
             return
-        
+
         self.expand_btn.toggle()
         self.scroll_area.setVisible(self.expand_btn.is_expanded())
 
         show = self.scroll_area.isHidden()
         self.review_btn.setText("Collapse" if not show else "Review")
         self._summary_widget.setVisible(show)
-
 
     def _on_review_click(self):
         if not self._rendered:
@@ -280,10 +304,17 @@ class DueTransactionRow(QFrame):
         selected = len(self._checked)
         self.count_label.setText(f"{total} occurrences · {selected} selected")
 
-    def _set_amount(self, recurring: RecurringTransaction, currency: Currency):
-        amount = recurring.amount
-        sign = "+" if recurring.operation_type == OperationType.INCOME else "-"
-        return f"{sign}{amount:,.2f} {currency.name}".replace(",", " ").replace(".", ",")
+    def _set_amount(
+        self, recurring: RecurringTransaction, currency: Currency, amount: float = None
+    ):
+        if len(self._checked) == 0:
+            return "Nothing selected"
+        else:
+            amount = amount or recurring.amount
+            sign = "+" if recurring.operation_type == OperationType.INCOME else "-"
+            return f"{sign}{amount:,.2f} {currency.name}".replace(",", " ").replace(
+                ".", ","
+            )
 
     def _set_summary_text(self):
         dates = [t.date for t in self._occurrences]
@@ -295,6 +326,21 @@ class DueTransactionRow(QFrame):
         if len(dates) == 1:
             return f"{fmt(min_date)}"
         return f"{fmt(min_date)} -> {fmt(max_date)}"
+
+    def _on_row_amount_change(self):
+        """Change amount label sum on occurence row amount change"""
+        amount = 0
+        for row in self.occurences_rows:
+            if row.is_checked():
+                temp_amount = row.get_transaction().amount
+                amount += temp_amount
+        self.amount_label.setText(
+            self._set_amount(
+                recurring=self.rec_display.recurring,
+                currency=self.rec_display.currency,
+                amount=amount,
+            )
+        )
 
 
 class InnerScrollArea(QScrollArea):

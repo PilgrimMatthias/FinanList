@@ -59,6 +59,9 @@ class TextInput(QWidget):
         if sub_text is not None:
             self.sub_label.setText(sub_text)
 
+        if text is None and sub_text is None:
+            title_widget.hide()
+
         if is_multiline:
             self.text_input = ResizableTextEdit(self, visible_lines=3)
         else:
