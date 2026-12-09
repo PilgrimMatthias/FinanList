@@ -1,5 +1,6 @@
 # config.py
 from pathlib import Path
+
 from platformdirs import user_data_dir
 
 APP_NAME = "FinanList"
@@ -7,7 +8,7 @@ APP_AUTHOR = "STASIMAC"
 APP_LOGO = "logo.svg"
 
 # Window settings
-WINDOW_WIDTH = 1000
+WINDOW_WIDTH = 1200
 WINDOW_HEIGHT = 650
 
 
@@ -17,6 +18,9 @@ DB_PATH = DATA_DIR / "finanlist_database.db"
 ICONS_DIR = Path(__file__).resolve().parent.parent / "assets" / "icons"
 IMAGES_DIR = Path(__file__).resolve().parent.parent / "assets" / "images"
 SVG_DIR = Path(__file__).resolve().parent.parent / "assets" / "svg"
+FONTS_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+UI_ICONS_DIR = SVG_DIR / "icons"  # {{ICON_COLOR}} templates, recoloured at runtime
+WELCOME_IMAGES_DIR = IMAGES_DIR / "welcome"
 APP_LOGO_SVG = ICONS_DIR / APP_LOGO
 DOWN_ARROW_ICON = SVG_DIR / "down_arrow.svg"
 RIGHT_ARROW_ICON = SVG_DIR / "right_arrow.svg"
@@ -34,7 +38,7 @@ IMPORTER_WINDOW_HEIGHT = 720
 
 # New/Edit category window
 CATEGORY_WINDOW_WIDTH = 350
-CATEGORY_WINDOW_HEIGHT = 465
+CATEGORY_WINDOW_HEIGHT = 480
 
 # Wallet window
 WALLET_WINDOW_WIDTH = 450
@@ -42,7 +46,7 @@ WALLET_WINDOW_HEIGHT = 600
 
 # New/Edit wallet form
 WALLET_DIALOG_WIDTH = 500
-WALLET_DIALOG_HEIGHT = 700
+WALLET_DIALOG_HEIGHT = 760
 
 # Due transaction form
 DUE_TRANSACTION_DIALOG_WIDTH = 550

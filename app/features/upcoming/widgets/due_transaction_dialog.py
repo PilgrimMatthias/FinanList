@@ -6,7 +6,8 @@ from .due_transaction_row import DueTransactionRow
 from app.core import (
     HLine,
     Frame,
-    PushButton
+    PushButton,
+    DialogFooter,
 )
 
 class DueTransactionDialog(QDialog):
@@ -21,7 +22,7 @@ class DueTransactionDialog(QDialog):
 
         self.service = service
 
-        self.sub_title_text = "You have {num_due} recurring transactions due."
+        self.sub_title_text = "You have {num_due} recurring {noun} due."
 
         self._init_dialog()
 
@@ -32,26 +33,27 @@ class DueTransactionDialog(QDialog):
 
         # Title
         self.title_label = QLabel(self)
-        self.title_label.setText("Pending Recurring Transactions")
+        self.title_label.setText("Pending recurring transactions")
         self.title_label.setObjectName("dueDialogTitle")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Sub title
         self.sub_title_label = QLabel(self)
         self.sub_title_label.setObjectName("dueDialogSubtitle")
-        self.sub_title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.sub_title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._set_sub_title_label()
 
         # Due transaction rows
         scroll_area = QScrollArea(self)
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.NoFrame)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
         due_tr_widget = QWidget(self)
         scroll_area.setWidget(due_tr_widget)
         due_tr_layout = QVBoxLayout(due_tr_widget)
-        due_tr_layout.setSpacing(10)
-        due_tr_layout.setContentsMargins(5, 5, 5, 5)
+        due_tr_layout.setSpacing(16)
+        due_tr_layout.setContentsMargins(24, 8, 24, 16)
 
         self.due_transactions = self.service.get_due_transactions(wallet_id=self.service.app_state.active_wallet_id)
 
@@ -67,65 +69,51 @@ class DueTransactionDialog(QDialog):
             due_tr_layout.addWidget(due_tr_row)
 
         due_tr_layout.addStretch()
-        # Horizontal line
-        self.hline = HLine()
-        self.hline_2 = HLine()
-
-
-        # Buttons widget
-        button_frame = Frame(self, add_stylesheet=False)
-        button_layout = QHBoxLayout(button_frame)
-        button_layout.setSpacing(5)
-        button_layout.setContentsMargins(0, 0, 0, 0)
-
-
         self.select_all_btn = PushButton(
             text="Deselect all" ,
-            width=90,
-            height=30,
+            width=130,
             font_size=9,
-            alternate_look=True, 
+            alternate_look=True,
             on_click=self._select_all,
         )
 
         self.skip_all_btn = PushButton(
             text="Skip all",
-            width=90,
-            height=30,
-            bg_color="#ff9999",
-            bg_color_clicked="#ff3333",
+            width=100,
             font_size=9,
-            alternate_look=True, 
+            alternate_look=True,
             on_click=self._skip_transactions
         )
 
         self.confirm_btn = PushButton(
-            text="Confirm Selected",
-            width=170,
-            height=30,
+            text="Confirm selected",
+            width=190,
             font_size=9,
             on_click=self._confirm_selected
         )
 
+        footer = DialogFooter(self.skip_all_btn, self.confirm_btn, parent=self)
+        footer.add_button(self.select_all_btn)
+        # "Deselect all" sits on the left, before the stretch
+        footer.buttons_layout.removeWidget(self.select_all_btn)
+        footer.buttons_layout.insertWidget(0, self.select_all_btn)
 
-        button_layout.addWidget(self.select_all_btn, alignment=Qt.AlignmentFlag.AlignLeft)
-        button_layout.addStretch()
-        button_layout.addWidget(self.skip_all_btn, alignment=Qt.AlignmentFlag.AlignRight)
-        button_layout.addWidget(self.confirm_btn, alignment=Qt.AlignmentFlag.AlignRight)
-        button_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
-
+        header = QWidget(self)
+        header_layout = QVBoxLayout(header)
+        header_layout.setSpacing(4)
+        header_layout.setContentsMargins(24, 24, 24, 8)
+        header_layout.addWidget(self.title_label)
+        header_layout.addWidget(self.sub_title_label)
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Add widgets
-        main_layout.addWidget(self.title_label)
-        main_layout.addWidget(self.sub_title_label)
-        main_layout.addWidget(self.hline)
+        main_layout.addWidget(header)
         main_layout.addWidget(scroll_area)
-        main_layout.addWidget(self.hline_2)
-        main_layout.addWidget(button_frame)
+        main_layout.addWidget(footer)
 
         self._set_select_btn_text()
 
@@ -133,7 +121,11 @@ class DueTransactionDialog(QDialog):
         """Set sub title text"""
         num_due = self.service.get_due_count(wallet_id=self.service.app_state.active_wallet_id)
 
-        self.sub_title_label.setText(self.sub_title_text.format(num_due = num_due))
+        self.sub_title_label.setText(
+            self.sub_title_text.format(
+                num_due=num_due, noun="transaction" if num_due == 1 else "transactions"
+            )
+        )
 
     def _set_select_btn_text(self):
         """Set select btn text and confirmation text with number transaction checked"""
@@ -148,9 +140,9 @@ class DueTransactionDialog(QDialog):
         checked_transactions = [i for s in checked_transactions for i in s]
 
         if len(checked_transactions) > 0:
-            self.confirm_btn.set_btn_text(f"Confirm Selected ({len(checked_transactions)})")
+            self.confirm_btn.set_btn_text(f"Confirm selected ({len(checked_transactions)})")
         else:
-            self.confirm_btn.set_btn_text(f"Confirm Selected")
+            self.confirm_btn.set_btn_text("Confirm selected")
 
 
     def _select_all(self):
@@ -186,8 +178,3 @@ class DueTransactionDialog(QDialog):
         self.service.advance_recurrings(recurrings=self.due_transactions, confirmed=checked_transactions)
 
         self.close()
-
-
-
-
-

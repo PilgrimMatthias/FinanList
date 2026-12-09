@@ -28,14 +28,15 @@ class SubCategoryRow(QWidget):
         # row layout
         row_widget = QWidget()
         row_layout = QHBoxLayout(row_widget)
-        row_layout.setSpacing(5)
+        row_widget.setFixedHeight(48)
+        row_layout.setSpacing(12)
         row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.checkbox = QCheckBox()
         self.checkbox.toggled.connect(self._on_checkbox_toggled)
         self.checkbox.hide()
 
-        self.color_circle = ColorCircle(parent=self, color=self.category.color, size=18)
+        self.color_circle = ColorCircle(parent=self, color=self.category.color, size=16)
 
         self.name_label = QLabel(self)
         self.name_label.setText(self.category.name)
@@ -49,13 +50,12 @@ class SubCategoryRow(QWidget):
         self.context_menu_btn = PushButton(
             text="⋯",
             font_size=8,
-            width=35,
-            height=25,
-            bg_color="#bfbfbf",
-            bg_color_clicked="#a6a6a6",
-            alternate_look=True,
+            width=32,
+            height=32,
+            object_name="neutralButton",
             on_click=self._on_context_menu,
         )
+        self.context_menu_btn.setProperty("ghost", True)
 
         # Add widgets
         row_layout.addWidget(self.checkbox)
@@ -72,8 +72,9 @@ class SubCategoryRow(QWidget):
         hline.setContentsMargins(0, 0, 0, 0)
 
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(30, 2, 0, 2)
+        main_layout.setSpacing(0)
+        # indent: space-8 (32) past the parent's chevron + dot
+        main_layout.setContentsMargins(36, 0, 0, 0)
 
         main_layout.addWidget(row_widget)
         main_layout.addWidget(hline)

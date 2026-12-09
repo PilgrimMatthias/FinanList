@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
 )
 from app.core import (
     Frame,
-    LogoWidget,
     TextInput,
     PushButton,
     ComboBox,
@@ -20,7 +19,7 @@ from app.core import (
 )
 from app.core.enums import Currency
 from .service import AuthService
-from app.config import APP_NAME, APP_LOGO_SVG
+from app.config import APP_NAME
 
 from app.core.exceptions import ValidationError, AppError
 
@@ -40,21 +39,21 @@ class AuthView(QWidget):
         # Logo
         logo_frame = Frame(self, add_stylesheet=False)
 
-        self.logo_layout = QHBoxLayout(logo_frame)
-        self.logo_layout.setSpacing(10)
+        self.logo_layout = QVBoxLayout(logo_frame)
+        self.logo_layout.setSpacing(6)
+        self.logo_layout.setContentsMargins(0, 40, 0, 24)
 
-        self.logo_icon = LogoWidget(self, file=str(APP_LOGO_SVG))
-        self.logo_icon.setFixedSize(60, 60)
-
+        # The mark is not part of the design yet: the name is set in display type
         self.logo_label = QLabel(self, text=APP_NAME)
         self.logo_label.setObjectName("logoLabel")
+        self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.logo_layout.addWidget(
-            self.logo_icon, alignment=Qt.AlignmentFlag.AlignRight
-        )
-        self.logo_layout.addWidget(
-            self.logo_label, alignment=Qt.AlignmentFlag.AlignLeft
-        )
+        self.subtitle_label = QLabel(self, text="Who’s tracking today?")
+        self.subtitle_label.setObjectName("loginSubtitle")
+        self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.logo_layout.addWidget(self.logo_label)
+        self.logo_layout.addWidget(self.subtitle_label)
 
         user_list_frame = self._create_user_list_widget()
 
@@ -65,17 +64,22 @@ class AuthView(QWidget):
         self.stack_widget.addWidget(sign_up_frame)
 
         self.stack_widget.setCurrentIndex(0)
+        # subtitle only belongs to the picker page
+        self.stack_widget.currentChanged.connect(
+            lambda idx: self.subtitle_label.setVisible(idx == 0)
+        )
 
         # Main layout
         main_layout = QVBoxLayout(self)
         self.setLayout(main_layout)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(16)
+        main_layout.setContentsMargins(24, 24, 24, 24)
 
         # Add widgets
         main_layout.addWidget(logo_frame)
+        main_layout.addStretch(1)
         main_layout.addWidget(self.stack_widget, alignment=Qt.AlignmentFlag.AlignCenter)
-        main_layout.addStretch()
+        main_layout.addStretch(2)
 
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
@@ -85,6 +89,8 @@ class AuthView(QWidget):
         user_list_frame = Frame(self, add_stylesheet=False)
 
         user_list_layout = QGridLayout(user_list_frame)
+        user_list_layout.setHorizontalSpacing(48)
+        user_list_layout.setVerticalSpacing(32)
 
         col_counter = 0
         row_counter = 0
@@ -122,8 +128,9 @@ class AuthView(QWidget):
         new_user_widget = UserProfileWidget(
             self,
             initial="+",
-            username="Create User",
+            username="Create user",
             on_click=lambda: self.stack_widget.setCurrentIndex(1),
+            add=True,
         )
 
         user_list_layout.addWidget(
@@ -138,9 +145,11 @@ class AuthView(QWidget):
     def _create_sign_up_widget(self) -> Frame:
         """Create sign up widget box"""
         sign_up_widget = Frame(self)
+        sign_up_widget.setObjectName("authCard")
 
         sign_up_layout = QVBoxLayout(sign_up_widget)
-        sign_up_layout.setSpacing(0)
+        sign_up_layout.setSpacing(4)
+        sign_up_layout.setContentsMargins(24, 24, 24, 24)
 
         self.name_input = TextInput(self, text="Name", placeholder="Enter your name")
         self.gross_salary_input = TextInput(
@@ -157,10 +166,11 @@ class AuthView(QWidget):
         )
         self.avg_expenses_input = TextInput(
             self,
-            text="Average expenses (monthly)",
-            placeholder="Enter your monthly average expenses",
+            text="Everyday spending",
+            placeholder="Enter your everyday spendings (monthly)",
             validate_number=True,
         )
+        self.avg_expenses_input.set_helper_text("Monthly, excluding scheduled bills and transfers")
         self.initial_balance_input = TextInput(
             self,
             text="Current account balance",
@@ -172,20 +182,24 @@ class AuthView(QWidget):
             text="Currency",
             placeholder="Choose your preffered currency",
             values=[
-                (currency.value, "{0} - {1}".format(currency.name, currency.value))
+                (currency.value, "{0} · {1}".format(currency.name, currency.value))
                 for currency in Currency
             ],
-            default_value="{0} - {1}".format(Currency.PLN.name, Currency.PLN.value),
+            default_value="{0} · {1}".format(Currency.PLN.name, Currency.PLN.value),
         )
 
         # Navigation frame and layout
         navigation_btn_frame = QWidget(self)
         self.navigation_layout = QHBoxLayout(navigation_btn_frame)
 
-        self.signup_btn = PushButton(text="Sign Up", on_click=self._on_sign_up)
+        self.signup_btn = PushButton(
+            text="Sign up", width=110, height=44, on_click=self._on_sign_up
+        )
         self.cancel_btn = PushButton(
             text="Cancel",
-            alternate_look=True,
+            width=110,
+            height=44,
+            object_name="dangerButton",
             on_click=self._on_cancel,
         )
 
@@ -197,7 +211,8 @@ class AuthView(QWidget):
         self.navigation_layout.addWidget(
             self.signup_btn,
         )
-        self.navigation_layout.setContentsMargins(0, 0, 0, 0)
+        self.navigation_layout.setContentsMargins(0, 16, 0, 0)
+        self.navigation_layout.setSpacing(12)
 
         sign_up_layout.addWidget(self.name_input)
         sign_up_layout.addWidget(self.gross_salary_input)

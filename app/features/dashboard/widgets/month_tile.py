@@ -1,7 +1,7 @@
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QFrame, QWidget
 from ..models import MonthSummary
 from app.core.widgets.line_frames import HLine
-from app.core.utils import format_balance
+from app.core.utils import format_balance, format_signed, set_tabular, MINUS_SIGN
 
 
 
@@ -50,7 +50,7 @@ class MonthTile(QFrame):
         expenses_label.setObjectName("monthTileMiddleLabel")
 
         self.expenses_amount_label = QLabel(self)
-        self.expenses_amount_label.setText(f"-{format_balance(self.month_summary.outgoing)}")
+        self.expenses_amount_label.setText(f"{MINUS_SIGN}{format_balance(self.month_summary.outgoing)}")
         self.expenses_amount_label.setObjectName("monthTileExpense")
 
         expenses_layout.addWidget(expenses_label)
@@ -68,12 +68,13 @@ class MonthTile(QFrame):
         net_label.setObjectName("monthTileBottomLabel")
 
         self.net_amount_label = QLabel(self)
-        sign = "+" if self.month_summary.net >= 0 else "-"
-        self.net_amount_label.setText(f"{sign}{format_balance(self.month_summary.net)}")
-        self.net_amount_label.setProperty("positive", "true" if self.month_summary.net >= 0 else "false")
+        self.net_amount_label.setText(format_signed(self.month_summary.net))
+        self.net_amount_label.setProperty("positive", self._net_state())
         self.net_amount_label.style().unpolish(self.net_amount_label)
         self.net_amount_label.style().polish(self.net_amount_label)
         self.net_amount_label.setObjectName("monthTileNet")
+        for label in (self.income_amount_label, self.expenses_amount_label, self.net_amount_label):
+            set_tabular(label)
 
         net_layout.addWidget(net_label)
         net_layout.addStretch()
@@ -84,7 +85,7 @@ class MonthTile(QFrame):
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(20, 20, 20, 20)
 
         # Add widgets
         main_layout.addWidget(self.month_label)
@@ -103,10 +104,16 @@ class MonthTile(QFrame):
         if month_summary is not None:
             self.month_summary = month_summary
             self.income_amount_label.setText(f"+{format_balance(self.month_summary.income)}")
-            self.expenses_amount_label.setText(f"-{format_balance(self.month_summary.outgoing)}")
+            self.expenses_amount_label.setText(f"{MINUS_SIGN}{format_balance(self.month_summary.outgoing)}")
 
-            sign = "+" if self.month_summary.net >= 0 else "-"
-            self.net_amount_label.setText(f"{sign}{format_balance(self.month_summary.net)}")
-            self.net_amount_label.setProperty("positive", "true" if self.month_summary.net >= 0 else "false")
+            self.net_amount_label.setText(format_signed(self.month_summary.net))
+            self.net_amount_label.setProperty("positive", self._net_state())
             self.net_amount_label.style().unpolish(self.net_amount_label)
             self.net_amount_label.style().polish(self.net_amount_label)
+
+    def _net_state(self) -> str:
+        """QSS state for the net amount: zero stays ink (no colour, no sign)."""
+        net = round(self.month_summary.net, 2)
+        if net == 0:
+            return "zero"
+        return "true" if net > 0 else "false"

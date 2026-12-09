@@ -405,7 +405,6 @@ class ForecastView(QWidget):
         try:
             self.forecast_table_model.reload()
         except Exception as error:
-            print(error)
             import traceback
 
             traceback.print_exc()

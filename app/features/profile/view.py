@@ -1,13 +1,21 @@
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, QDialog
-from app.core import show_error, PushButton, TextInput, HLine
-from .service import ProfileService
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from app.core import DialogFooter, HLine, PushButton, TextInput, show_error
 from app.core.app_state import AppState
-from app.core.utils import format_balance, cast_str_to_datetime
 from app.core.exceptions import ValidationError
+from app.core.utils import cast_str_to_datetime, format_balance
+
+from .service import ProfileService
+from .widgets.delete_user_dialog import DeleteUserDialog
+
 
 class ProfileView(QDialog):
-    def __init__(self, profile_service: ProfileService, app_state: AppState,parent=None):
+    user_deleted = Signal()  # the active user was deleted - log out
+
+    def __init__(
+        self, profile_service: ProfileService, app_state: AppState, parent=None
+    ):
         super().__init__(parent)
         self.profile_service = profile_service
         self.app_state = app_state
@@ -20,24 +28,23 @@ class ProfileView(QDialog):
         self._init_view()
 
     def _init_view(self):
-        self.setFixedSize(450,500)
+        self.setFixedSize(450, 500)
 
         title_label = QLabel(self)
         title_label.setText("Profile")
         title_label.setObjectName("profileDialogTitle")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         subtitle_label = QLabel(self)
         subtitle_label.setText("")
         subtitle_label.setObjectName("profileDialogSubtitle")
-        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        top_hline = HLine()
+        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        subtitle_label.hide()  # no subtitle in the design
 
         icon_widget = QWidget(self)
         icon_layout = QHBoxLayout(icon_widget)
-        icon_layout.setSpacing(5)
-        icon_layout.setContentsMargins(5, 5, 5, 5)
+        icon_layout.setSpacing(16)
+        icon_layout.setContentsMargins(0, 8, 0, 8)
 
         self.profile_circle = QLabel(self)
         self.profile_circle.setText("N")
@@ -47,13 +54,12 @@ class ProfileView(QDialog):
 
         name_widget = QWidget(self)
         name_layout = QVBoxLayout(name_widget)
-        name_layout.setSpacing(5)
-        name_layout.setContentsMargins(5, 5, 5, 5)
-        
+        name_layout.setSpacing(4)
+        name_layout.setContentsMargins(0, 0, 0, 0)
+
         self.name_label = QLabel(self)
         self.name_label.setObjectName("profileDialogNameLabel")
         self.name_label.setText("Name")
-        self.name_label.setFixedWidth(120)
 
         self.member_label = QLabel(self)
         self.member_label.setText("Member since 1 January 1990")
@@ -66,21 +72,9 @@ class ProfileView(QDialog):
         icon_layout.addWidget(name_widget)
         icon_layout.addStretch()
 
-        
-        self.name_edit = TextInput(
-            self,
-            text = "Name",
-            default_text="Name"
-        )
+        self.name_edit = TextInput(self, text="Name", default_text="Name")
         self.name_edit.text_input.textEdited.connect(self._check_user_changes)
         self.name_edit.text_input.textEdited.connect(self._update_name)
-
-        bottom_hline = HLine()
-
-        button_widget = QWidget(self)
-        button_layout = QHBoxLayout(button_widget)
-        button_layout.setSpacing(5)
-        button_layout.setContentsMargins(0,0,0,0)
 
         self.changes_label = QLabel(self)
         self.changes_label.setText("Unsaved changes")
@@ -88,61 +82,62 @@ class ProfileView(QDialog):
         self.changes_label.hide()
 
         cancel_btn = PushButton(
-            text = "Cancel",
-            width=80,
-            height=30,
-            font_size=10,
+            text="Cancel",
+            width=100,
             object_name="dangerButton",
-            on_click=lambda: self.close()
+            on_click=lambda: self.close(),
         )
         save_btn = PushButton(
-            text = "Save",
-            width=80,
-            height=30,
-            font_size=10,
+            text="Save",
+            width=90,
             object_name="primaryButton",
-            on_click=self._save_profile
+            on_click=self._save_profile,
         )
 
-        button_layout.addWidget(self.changes_label)
-        button_layout.addStretch()
-        button_layout.addWidget(cancel_btn)
-        button_layout.addWidget(save_btn)
+        self.delete_btn = PushButton(
+            text="Delete user",
+            width=120,
+            object_name="dangerButton",
+            on_click=self._delete_user,
+        )
 
+        footer = DialogFooter(self.delete_btn, cancel_btn, save_btn, parent=self)
+        footer.buttons_layout.insertWidget(0, self.changes_label)
+
+        body = QWidget(self)
+        body_layout = QVBoxLayout(body)
+        body_layout.setSpacing(16)
+        body_layout.setContentsMargins(24, 24, 24, 8)
+        body_layout.addWidget(title_label)
+        body_layout.addWidget(subtitle_label)
+        body_layout.addWidget(icon_widget)
+        body_layout.addWidget(self.name_edit)
+        body_layout.addStretch()
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Add widgets
-        main_layout.addWidget(title_label)
-        main_layout.addWidget(subtitle_label)
-        main_layout.addWidget(top_hline)
-        main_layout.addWidget(icon_widget)
-        main_layout.addWidget(self.name_edit)
-        main_layout.addStretch()
-        main_layout.addWidget(bottom_hline)
-        main_layout.addWidget(button_widget)
+        main_layout.addWidget(body)
+        main_layout.addWidget(footer)
 
-    def _reload(self, user_id:int = None):
+    def _reload(self, user_id: int = None):
         """Reload UI"""
         user_id = user_id or self.app_state.active_user_id
         if user_id is None:
             return
-        
+
         self.user = self.profile_service.get_user(user_id=user_id)
         self.user_profile = self.profile_service.get_user_profile(user_id=user_id)
         self.profile_circle.setText(self.user.name[0] if self.user.name else "?")
         self.name_edit.text_input.setText(self.user.name)
         self.name_label.setText(self.user.name)
 
-        created_at = cast_str_to_datetime(
-            self.user.created_at,
-            "%Y-%m-%d %H:%M:%S"
-        )
-        self.member_label.setText(f"Member since {created_at.strftime("%d %B %Y")}")
-        
+        created_at = cast_str_to_datetime(self.user.created_at, "%Y-%m-%d %H:%M:%S")
+        self.member_label.setText(f"Member since {created_at.strftime('%d %B %Y')}")
+
     def showEvent(self, event):
         """Override show with reload mechanism"""
         super().showEvent(event)
@@ -158,7 +153,7 @@ class ProfileView(QDialog):
         """Checks user changes to all fields"""
         if self.user is None or self.user_profile is None:
             return
-        
+
         name = self.name_edit.get_value()
 
         changes = False
@@ -167,7 +162,6 @@ class ProfileView(QDialog):
 
         self.changes_label.setVisible(changes)
 
-    
     def _save_profile(self):
         """Saves user changes to profile"""
         self._update_name()
@@ -175,15 +169,31 @@ class ProfileView(QDialog):
         name = self.name_edit.get_value()
         try:
             self.profile_service.update_profile(
-                user_id = self.user.id,
-                name = name,
-                currency = self.user_profile.currency.name
+                user_id=self.user.id,
+                name=name,
+                currency=self.user_profile.currency.name,
             )
-            
+
             self._reload()
         except ValidationError as e:
             show_error(self, str(e))
 
         self._check_user_changes()
 
-        
+    def _delete_user(self):
+        """Ask for DELETE confirmation, then delete the user with all their data and log out."""
+        if self.user is None:
+            return
+        if not DeleteUserDialog.confirm(self, self.user.name):
+            return
+
+        try:
+            self.profile_service.delete_user(user_id=self.user.id)
+        except ValidationError as e:
+            show_error(self, str(e))
+            return
+
+        self.user = None
+        self.user_profile = None
+        self.close()
+        self.user_deleted.emit()

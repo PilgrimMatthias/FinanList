@@ -96,6 +96,10 @@ class UpcomingService:
                         recurring_id=temp_recurring.id,
                     )
                     pending_transactions.append(transaction)
+
+                if temp_recurring.recurrence_interval == RecurrenceInterval.DOES_NOT_REPEAT:
+                    break
+
                 occurrence_date = self._calculate_next_date(
                     occurrence_date, temp_recurring.recurrence_interval
                 )
@@ -189,16 +193,19 @@ class UpcomingService:
         # Advance each recurring based on what was confirmed
         confirmed_dates_by_recurring = {}
         for t in confirmed:
-            confirmed_dates_by_recurring.setdefault(t.recurring_id, set()).add(t.date)
+            transaction_date = cast_str_to_datetime(t.date)
+            confirmed_dates_by_recurring.setdefault(t.recurring_id, set()).add(transaction_date)
 
         for group in recurrings:
             recurring = group.recurring
             confirmed_dates = confirmed_dates_by_recurring.get(recurring.id, set())
+            print(confirmed_dates)
 
             # Earliest occurrence NOT confirmed
             unconfirmed = [
                 occ.date for occ in group.occurrences if occ.date not in confirmed_dates
             ]
+            print(unconfirmed)
 
             if unconfirmed:
                 # Floor stays at earliest unconfirmed → it reappears next launch
@@ -210,17 +217,23 @@ class UpcomingService:
                 next_date = cast_str_to_datetime(recurring.next_due_date)
                 today_iso = datetime.today()
 
-                while next_date <= today_iso:
-                    next_date = self._calculate_next_date(
-                        next_date, recurring.recurrence_interval
-                    )
-                if recurring.end_date and next_date > cast_str_to_datetime(
-                    recurring.end_date
-                ):
-                    recurring.is_active = False
-                recurring.next_due_date = cast_datetime_to_str(
-                    next_date, format="%Y-%m-%d"
-                )
+                if recurring.recurrence_interval == RecurrenceInterval.DOES_NOT_REPEAT:
+                    recurring.is_active = 0
+                else:
+                    while next_date <= today_iso:
+                        next_date = self._calculate_next_date(
+                            next_date, recurring.recurrence_interval
+                        )
+
+                    if recurring.end_date and next_date > cast_str_to_datetime(
+                        recurring.end_date
+                    ):
+                        recurring.is_active = 0
+                        recurring.next_due_date = recurring.end_date
+                    else:
+                        recurring.next_due_date = cast_datetime_to_str(
+                            next_date, format="%Y-%m-%d"
+                        )
 
             self.recurring_transaction_repo.update(recurring)
 

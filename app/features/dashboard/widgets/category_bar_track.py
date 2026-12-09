@@ -1,3 +1,4 @@
+from app.core.theme.palette import Palette
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QWidget, QSizePolicy
 
 
@@ -10,7 +11,7 @@ class BarTrack(QFrame):
 
     PRECISION = 1000  # stretch resolution; 1000 => 0.1% steps
 
-    def __init__(self, share: float = 0.0, color: str = "#808080", height: int = 7, parent=None):
+    def __init__(self, share: float = 0.0, color: str | None = None, height: int = 7, parent=None):
         super().__init__(parent)
         self.setObjectName("barTrack")
         self.setFixedHeight(height)
@@ -33,7 +34,7 @@ class BarTrack(QFrame):
         layout.addWidget(self.spacer)
 
         self._layout = layout
-        self.set_data(share=share, color=color)
+        self.set_data(share=share, color=color or Palette.hex("category_fallback"))
 
     def set_data(self, share: float, color: str = None):
         """share: 0.0-1.0. Values outside the range are clamped."""

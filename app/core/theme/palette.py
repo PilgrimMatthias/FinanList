@@ -1,124 +1,85 @@
-from PySide6.QtGui import QColor
 from PySide6.QtCore import QObject, Signal
+from PySide6.QtGui import QColor
 
-LIGHT = {
+from .design_tokens import COLORS
+
+_LEGACY_KEYS = {
     # Operation types
-    "income_text": "#0f6e56",
-    "income_pill_bg": "#e1f5ee",
-    "income_pill_text": "#085041",
-    "expense_text": "#a32d2d",
-    "expense_pill_bg": "#fcebeb",
-    "expense_pill_text": "#791f1f",
-    "saving_text": "#534ab7",
-    "saving_pill_bg": "#eeedfe",
-    "saving_pill_text": "#3c3489",
-    "investment_text": "#854f0b",
-    "investment_pill_bg": "#faeeda",
-    "investment_pill_text": "#633806",
-    "warning": "#a86a00",
-    #  Toggle (ActiveToggleDelegate, ToggleSwitch)
-    "toggle_on": "#0f6e56",
-    "toggle_off": "#b3b3b3",
-    "toggle_knob": "#ffffff",
+    "income_text": "income",
+    "income_pill_bg": "income-tint",
+    "income_pill_text": "income",
+    "expense_text": "expense",
+    "expense_pill_bg": "expense-tint",
+    "expense_pill_text": "expense",
+    "saving_text": "savings",
+    "saving_pill_bg": "savings-tint",
+    "saving_pill_text": "savings",
+    "investment_text": "investment",
+    "investment_pill_bg": "investment-tint",
+    "investment_pill_text": "investment",
+    "warning": "warning",
+    # Toggle (ActiveToggleDelegate, ToggleSwitch)
+    "toggle_on": "primary",
+    "toggle_off": "border-control",
+    "toggle_knob": "on-primary",
     # Checkbox (CheckboxDelegate)
-    "checkbox_border": "#808080",
-    "checkbox_border_hover": "#2a82da",
-    "checkbox_fill": "#2a82da",
-    "checkbox_check": "#ffffff",
+    "checkbox_border": "border-control",
+    "checkbox_border_hover": "primary",
+    "checkbox_fill": "primary",
+    "checkbox_check": "on-primary",
     # Text, for delegates painting their own strings
-    "text_primary": "#1e1e1e",
-    "text_secondary": "#5a5a5a",
-    "text_muted": "#808080",
-    "text_disabled": "#b3b3b3",
-    "danger": "#a32d2d",
+    "text_primary": "ink",
+    "text_secondary": "ink-muted",
+    "text_muted": "ink-subtle",
+    "text_disabled": "ink-disabled",
+    "danger": "expense",
     # Surfaces, for delegates painting their own backgrounds
-    "surface": "#ffffff",
-    "surface_alt": "#f5f5f5",
-    "border": "#d9d9d9",
-    "separator": "#ededed",
-    # Accent
-    "accent": "#2a82da",
-    "accent_strong": "#1a5fb4",
-    # Icons (SvgIcon / LogoWidget {{ICON_COLOR}}
-    "icon": "#1e1e1e",
-    "icon_muted": "#808080",
+    "surface": "surface",
+    "surface_alt": "surface-sunken",
+    "border": "border",
+    "separator": "border",
+    # Accent (now the primary green)
+    "accent": "primary",
+    "accent_strong": "primary-pressed",
+    # Icons (SvgIcon / LogoWidget {{ICON_COLOR}})
+    "icon": "ink",
+    "icon_muted": "ink-muted",
     # Fallbacks for missing data
-    "category_fallback": "#888780",
+    "category_fallback": "border-control",
     # Analysis charts (QtCharts is painted, so QSS cannot reach it)
-    "chart_expense": "#0a6fe0",
-    "chart_income": "#2fa868",
-    "chart_saving": "#13a3a3",
-    "chart_investment": "#7c5cff",
-    "chart_estimate": "#cfe2fb",
-    "chart_estimate_border": "#7fb0ef",
-    "chart_floor": "#d64545",
-    "chart_balance": "#1d232b",
-    "estimate_text": "#5d7ea8",
+    "chart_expense": "chart-expense",
+    "chart_income": "chart-income",
+    "chart_saving": "chart-savings",
+    "chart_investment": "chart-investment",
+    "chart_estimate": "chart-estimate",
+    "chart_estimate_border": "primary",
+    "chart_floor": "chart-floor",
+    "chart_balance": "chart-line",
+    "chart_grid": "chart-grid",
+    "estimate_text": "ink-muted",
     # Importer (invalid cells, painted by ImporterCellDelegate)
-    "invalid_cell_bg": "#fdecea",
-    "invalid_cell_border": "#e07b70",
-    "invalid_text": "#a3241a",
+    "invalid_cell_bg": "expense-tint",
+    "invalid_cell_border": "expense",
+    "invalid_text": "expense",
+    # Logo (LogoWidget {{ACCENT_COLOR}} / {{OUTLINE_COLOR}})
+    "logo_accent": "sage",
+    "logo_outline": "ink",
 }
 
+# In dark mode the "strong" accent is the lighter mint, as before.
+_THEME_OVERRIDES = {"dark": {"accent_strong": "primary-hover"}}
 
-DARK = {
-    # Operation types
-    "income_text": "#1d9e75",
-    "income_pill_bg": "#085041",
-    "income_pill_text": "#9fe1cb",
-    "expense_text": "#f09595",
-    "expense_pill_bg": "#791f1f",
-    "expense_pill_text": "#f7c1c1",
-    "saving_text": "#afa9ec",
-    "saving_pill_bg": "#3c3489",
-    "saving_pill_text": "#cecbf6",
-    "investment_text": "#ef9f27",
-    "investment_pill_bg": "#633806",
-    "investment_pill_text": "#fac775",
-    "warning": "#ef9f27",
-    # Toggle
-    "toggle_on": "#1d9e75",
-    "toggle_off": "#585b70",
-    "toggle_knob": "#ffffff",
-    # Checkbox
-    "checkbox_border": "#585b70",
-    "checkbox_border_hover": "#89b4fa",
-    "checkbox_fill": "#2a82da",
-    "checkbox_check": "#ffffff",
-    # Text
-    "text_primary": "#cdd6f4",
-    "text_secondary": "#a6adc8",
-    "text_muted": "#6c7086",
-    "text_disabled": "#585b70",
-    "danger": "#f09595",
-    # Surfaces
-    "surface": "#1e1e2e",
-    "surface_alt": "#313244",
-    "border": "#45475a",
-    "separator": "#313244",
-    # Accent
-    "accent": "#2a82da",
-    "accent_strong": "#89b4fa",
-    # Icons
-    "icon": "#cdd6f4",
-    "icon_muted": "#a6adc8",
-    # Fallbacks
-    "category_fallback": "#b4b2a9",
-    # Analysis charts
-    "chart_expense": "#3d8ef0",
-    "chart_income": "#3fbf7f",
-    "chart_saving": "#2cc2c2",
-    "chart_investment": "#9b82ff",
-    "chart_estimate": "#24384f",
-    "chart_estimate_border": "#4f7fb8",
-    "chart_floor": "#ff6b6b",
-    "chart_balance": "#e7eaee",
-    "estimate_text": "#8fa9cc",
-    # Importer
-    "invalid_cell_bg": "#4a2a2a",
-    "invalid_cell_border": "#c0605a",
-    "invalid_text": "#f5b3b3",
-}
+
+def _build(theme: str) -> dict[str, str]:
+    tokens = COLORS[theme]
+    table = {name.replace("-", "_"): value for name, value in tokens.items()}
+    mapping = {**_LEGACY_KEYS, **_THEME_OVERRIDES.get(theme, {})}
+    table.update({key: tokens[token] for key, token in mapping.items()})
+    return table
+
+
+LIGHT = _build("light")
+DARK = _build("dark")
 
 
 class _PaletteSignals(QObject):

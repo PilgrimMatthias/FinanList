@@ -98,21 +98,24 @@ class HistoryTableModel(QAbstractTableModel):
                 return f"{sign}{amount:,.2f}".replace(",", " ").replace(".", ",")
 
         if role == Qt.TextAlignmentRole:
-            if col in [
-                1,
-                2,
-            ]:
-                return int(Qt.AlignVCenter | Qt.AlignLeft)
-            else:
-                return int(Qt.AlignCenter)
+            # text columns left, money right (digits line up)
+            if col == 6:
+                return int(Qt.AlignVCenter | Qt.AlignRight)
+            return int(Qt.AlignVCenter | Qt.AlignLeft)
 
         if role == Qt.FontRole:
             if col == 1 and row.is_recurring:  # Recurring transactions — italic
                 font = QFont()
                 font.setItalic(True)
                 return font
+            if col == 6:  # amounts: figure weight
+                font = QFont()
+                font.setWeight(QFont.Weight.DemiBold)
+                return font
 
         if role == Qt.ForegroundRole:
+            if col in (2, 3):  # secondary columns: merchant, date
+                return Palette.color("text_secondary")
             if col == 6:
                 return Palette.operation(
                     row.transaction.operation_type
@@ -122,6 +125,10 @@ class HistoryTableModel(QAbstractTableModel):
 
     def headerData(self, section: int, orientation, role: int = Qt.DisplayRole):
         """What's the header text for this column?"""
+        if orientation == Qt.Horizontal and role == Qt.TextAlignmentRole:
+            if section == 6:
+                return int(Qt.AlignVCenter | Qt.AlignRight)
+            return int(Qt.AlignVCenter | Qt.AlignLeft)
         if role != Qt.DisplayRole:
             return None
         if orientation == Qt.Horizontal:

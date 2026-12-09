@@ -5,7 +5,8 @@ from ..models import CategoryTotal
 from app.core.widgets.color_picker import ColorCircle
 from .category_bar_track import BarTrack
 from app.core.enums import Currency
-from app.core.utils import format_balance
+from app.core.utils import format_balance, set_tabular
+from app.core.widgets.empty_state import EmptyState
 
 
 class CategoryBars(QFrame):
@@ -45,23 +46,25 @@ class CategoryBars(QFrame):
         top_layout.addWidget(self.top_title)
         top_layout.addStretch()
         top_layout.addWidget(self.month_label)
-        top_layout.addWidget(self.total_label)
+        # month and total share one caption ("Grudzień · 0,00 PLN")
+        self.total_label.hide()
 
         self.bottom_row = QWidget(self)
         self.bottom_layout = QVBoxLayout(self.bottom_row)
         self.bottom_layout.setSpacing(10)
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
-        self.empty_state_label = QLabel(self)
-        self.empty_state_label.setText("No spending recorded this month")
-        self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.empty_state_label.setObjectName("categoryBarsEmptyState")
+        self.empty_state_label = EmptyState(
+            headline="No spending recorded this month",
+            hint="Add a transaction or confirm due recurring ones to see the breakdown.",
+            parent=self,
+        )
         self.empty_state_label.hide()
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(8)
+        main_layout.setContentsMargins(20, 20, 20, 20)
 
         # Add widgets
         main_layout.addWidget(top_row)
@@ -95,7 +98,9 @@ class CategoryBars(QFrame):
 
         self.bottom_layout.addStretch()
         self.total_label.setText(f"{format_balance(total)} {self.currency.name}")
-        self.month_label.setText(f"{self.month.capitalize()}")
+        self.month_label.setText(
+            f"{self.month.capitalize()} · {format_balance(total)} {self.currency.name}"
+        )
 
     # Helpers
     def _clear(self):
@@ -113,7 +118,7 @@ class CategoryBars(QFrame):
         """
         bar_widget = QWidget()
         bar_layout = QHBoxLayout(bar_widget)
-        bar_layout.setSpacing(5)
+        bar_layout.setSpacing(8)
         bar_layout.setContentsMargins(0,0,0,0)
 
         circle_color = ColorCircle(color = category_total.color, size = 10)
@@ -132,6 +137,7 @@ class CategoryBars(QFrame):
         total_label.setMinimumWidth(80)
         total_label.setAlignment(Qt.AlignmentFlag.AlignRight)
         total_label.setObjectName("categoryBarTotal")
+        set_tabular(total_label)
 
         bar_layout.addWidget(circle_color)
         bar_layout.addWidget(name_label, alignment=Qt.AlignmentFlag.AlignLeft)

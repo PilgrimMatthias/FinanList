@@ -59,3 +59,17 @@ class SettingsService:
 
     def set_date_format(self, format:str):
         self.settings.setValue("date_format", format)
+
+    # Sidebar
+    def get_sidebar_collapsed(self) -> bool:
+        return self.settings.value("sidebar_collapsed", False, type=bool)
+
+    def set_sidebar_collapsed(self, collapsed: bool):
+        self.settings.setValue("sidebar_collapsed", collapsed)
+
+    # Welcome tour (shown once per user)
+    def is_welcome_seen(self, user_id: int) -> bool:
+        return self.settings.value(f"welcome_seen/{user_id}", False, type=bool)
+
+    def set_welcome_seen(self, user_id: int):
+        self.settings.setValue(f"welcome_seen/{user_id}", True)

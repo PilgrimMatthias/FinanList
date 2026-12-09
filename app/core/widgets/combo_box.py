@@ -38,7 +38,10 @@ class ComboBox(QWidget):
 
         self.label = QLabel(self)
 
+        self.label.setObjectName("inputLabel")
+
         self.label = QLabel(self)
+        self.label.setObjectName("inputLabel")
         self.sub_label = QLabel(self)
         self.sub_label.setObjectName("inputSubLabel")
         self.sub_label.setAlignment(Qt.AlignmentFlag.AlignLeft)

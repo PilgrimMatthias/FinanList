@@ -19,10 +19,11 @@ from app.database.repositories import (
     UserRepo,
     WalletRepo,
 )
+from app.core import AppState, CollapsibleSidebar, PushButton, center_window
 
-from app.core import AppState, PushButton, center_window
 from app.config import APP_NAME, WINDOW_HEIGHT, WINDOW_WIDTH
 from app.features import (
+    WelcomeDialog,
     DashboardView,
     DashboardService,
     AnalysisView,
@@ -142,6 +143,8 @@ class MainWindow(QMainWindow):
 
         # Connect app state
         self.app_state.user_changed.connect(self.log_in)
+        self.app_state.user_changed.connect(self._update_user_chip)
+        self.app_state.wallet_changed.connect(self._update_user_chip)
         self.app_state.wallet_changed.connect(self._check_due_transactions)
 
     def _init_ui(self):
@@ -163,90 +166,25 @@ class MainWindow(QMainWindow):
         # Main content widget of the app
         self.main_widget = QWidget()
         main_layout = QHBoxLayout(self.main_widget)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(0)
 
-        # Sidebar
-        self.sidebar = QFrame()
-        self.sidebar_layout = QVBoxLayout(self.sidebar)
-        self.sidebar_layout.setSpacing(10)
-
-        # User Name box
-        self.user_box_btn = PushButton(
-            text="USER", height=30, on_click=self.show_dropdown_menu
+        # Sidebar - collapsible (220 px <-> 72 px icon rail)
+        self.sidebar = CollapsibleSidebar(self.main_widget)
+        self.sidebar.page_selected.connect(self.set_current_section)
+        self.sidebar.add_transaction_clicked.connect(self.add_transaction)
+        self.sidebar.user_clicked.connect(self.show_dropdown_menu)
+        self.sidebar.set_page_visible(4, False)  # Savings - not ready yet
+        self.sidebar.set_page_visible(5, False)  # Investment - not ready yet
+        self.sidebar.set_collapsed(
+            self.settings_service.get_sidebar_collapsed(), animate=False
+        )
+        self.sidebar.collapsed_changed.connect(
+            self.settings_service.set_sidebar_collapsed
         )
 
-        self.add_transaction_btn = PushButton(
-            text="Add transaction", height=40, width=140, on_click=self.add_transaction
-        )
-        # self.add_transaction_btn.setIcon(QIcon(ADD_ICON))
-
-        # Dashboard section
-        self.dashboard_section_btn = PushButton(
-            text="Dashboard",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(0),
-        )
-
-        # Analysis section
-        self.analysis_section_btn = PushButton(
-            text="Analysis",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(1),
-        )
-        # History section
-        self.history_section_btn = PushButton(
-            text="History",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(2),
-        )
-
-        # Upcoming section
-        self.upcoming_section_btn = PushButton(
-            text="Upcoming",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(3),
-        )
-
-        # Savings section
-        self.savings_section_btn = PushButton(
-            text="Savings",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(4),
-        )
-        self.savings_section_btn.hide()
-
-        # History section
-        self.investment_section_btn = PushButton(
-            text="Investment",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(5),
-        )
-        self.investment_section_btn.hide()
-
-        # Analysis section
-        self.categories_section_btn = PushButton(
-            text="Categories",
-            height=35,
-            width=140,
-            on_click=lambda: self.set_current_section(6),
-        )
-
-        # Add widgets to layout
-        self.sidebar_layout.addWidget(self.user_box_btn)
-        self.sidebar_layout.addWidget(self.add_transaction_btn)
-        self.sidebar_layout.addWidget(self.dashboard_section_btn)
-        self.sidebar_layout.addWidget(self.analysis_section_btn)
-        self.sidebar_layout.addWidget(self.history_section_btn)
-        self.sidebar_layout.addWidget(self.upcoming_section_btn)
-        self.sidebar_layout.addWidget(self.investment_section_btn)
-        self.sidebar_layout.addWidget(self.savings_section_btn)
-        self.sidebar_layout.addWidget(self.categories_section_btn)
-        self.sidebar_layout.addStretch()
+        # User chip - opens the user menu
+        self.user_box_btn = self.sidebar.user_chip
 
         # Scroll Area dla widżetu
         self.scroll_area = QScrollArea(self)
@@ -292,11 +230,15 @@ class MainWindow(QMainWindow):
             service=self.wallet_service, app_state=self.app_state, parent=self
         )
         self.settings_window = SettingsView(
-            service=self.settings_service, app_state=self.app_state, parent=self
+            service=self.settings_service,
+            app_state=self.app_state,
+            user_name_provider=self._active_user_name,
+            parent=self,
         )
         self.profile_window = ProfileView(
             profile_service=self.profile_service, app_state=self.app_state, parent=self
         )
+        self.profile_window.user_deleted.connect(self.log_out)
         self.analysis_section = AnalysisView(
             service=self.analysis_service,
             wallet_service=self.wallet_service,
@@ -327,6 +269,30 @@ class MainWindow(QMainWindow):
 
     def set_current_section(self, section_number: int = 0) -> None:
         self.stacked_pages.setCurrentIndex(section_number)
+        # Keep the sidebar pill in sync (also for "View all" links)
+        self.sidebar.set_current(section_number)
+
+    def _update_user_chip(self, *_):
+        """Show the active user's name and wallet in the sidebar chip."""
+        user_id = self.app_state.active_user_id
+        wallet_id = self.app_state.active_wallet_id
+        if user_id is None:
+            self.sidebar.set_user(None, None)
+            return
+        user_name = self.dashboard_service.get_user_name(user_id=user_id)
+        wallet = (
+            self.dashboard_service.get_wallet(wallet_id=wallet_id)
+            if wallet_id is not None
+            else None
+        )
+        self.sidebar.set_user(user_name, wallet.name if wallet else None)
+
+    def _active_user_name(self) -> str:
+        """Return the active user's name, or an empty string when logged out."""
+        user_id = self.app_state.active_user_id
+        if user_id is None:
+            return ""
+        return self.dashboard_service.get_user_name(user_id=user_id) or ""
 
     def _init_user_menu(self):
         """
@@ -411,7 +377,7 @@ class MainWindow(QMainWindow):
             return
 
         self.root_widget.setCurrentIndex(1)
-        self.stacked_pages.setCurrentIndex(self.settings_service.get_default_page())
+        self.set_current_section(self.settings_service.get_default_page())
 
     def log_out(self):
         """
@@ -434,6 +400,18 @@ class MainWindow(QMainWindow):
             return
 
         self._due_check_done = True
+        self._show_welcome_once()
         if self.upcoming_service.get_due_count(wallet_id) > 0:
             dialog = DueTransactionDialog(service=self.upcoming_service, parent=self)
             dialog.exec()
+
+    def _show_welcome_once(self):
+        """Show the welcome tour once per user, before the due-transactions dialog.
+
+        The tour counts as seen however it was closed (finished, skipped or closed).
+        """
+        user_id = self.app_state.active_user_id
+        if user_id is None or self.settings_service.is_welcome_seen(user_id):
+            return
+        WelcomeDialog(user_name=self._active_user_name(), parent=self).exec()
+        self.settings_service.set_welcome_seen(user_id)

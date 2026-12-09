@@ -3,10 +3,14 @@ from datetime import datetime
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QWidget, QHBoxLayout, QCheckBox, QLabel
 from app.database import Transaction
-from app.core.widgets.text_input import TextInput
-from app.core.widgets.buttons import PushButton
 from app.core.enums import OperationType
 from app.core.utils import format_balance
+from app.core import (
+    TextInput,
+    PushButton,
+    DateInput,
+    MINUS_SIGN,
+)
 
 
 class OccurenceRow(QWidget):
@@ -26,12 +30,16 @@ class OccurenceRow(QWidget):
         self.checkbox_widget.setChecked(False)
         self.checkbox_widget.checkStateChanged.connect(self._on_check)
 
-        self.date_label = QLabel(self)
-        self.date_label.setObjectName("occurrenceDate")
-        self.date_label.setText(
-            self.transaction.date.strftime("%d.%m.%Y")
-        )  # assuming date is datetime
-        self.date_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # self.date_label = QLabel(self)
+        # self.date_label.setObjectName("occurrenceDate")
+        # self.date_label.setText(
+        #     self.transaction.date.strftime("%d.%m.%Y")
+        # )  # assuming date is datetime
+        # self.date_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        self.date_input = DateInput(
+            default_date=self.transaction.date.strftime("%Y-%m-%d")
+        )
 
         self.timeline_label = QLabel(self)
         self.timeline_label.setObjectName("occurrenceTimeline")
@@ -39,15 +47,6 @@ class OccurenceRow(QWidget):
         self.timeline_label.setText(self._set_timeline(self.transaction.date))
         self.timeline_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.amount_sign = QLabel(self)
-        self.amount_sign.setContentsMargins(10, 0, 0, 0)
-        self.amount_sign.setText(
-            "" if transaction.operation_type == OperationType.INCOME else "-"
-        )
-        self.amount_sign.setObjectName("dueRowAmount")
-        self.amount_sign.setProperty(
-            "operation", transaction.operation_type.name.lower()
-        )
         self.amount_input = TextInput(
             parent=self,
             default_text=format_balance(transaction.amount),
@@ -55,10 +54,19 @@ class OccurenceRow(QWidget):
         )
         self.amount_input.text_input.textEdited.connect(self._on_amount_change)
 
+        self.amount_input.text_input.setObjectName("amountInput")
+        self.amount_input.text_input.setProperty("noSign", True)
+        self.amount_input.text_input.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        operation = self.transaction.operation_type
+        sign = "+" if operation == OperationType.INCOME else MINUS_SIGN
+        self.amount_input.set_amount_style(sign, operation.name.lower())
+
         self.reset_btn = self.reset_all_btn = PushButton(
             text="Reset",
             width=60,
-            height=25,
+            height=32,
             font_size=6,
             alternate_look=True,
             object_name="neutralButton",
@@ -71,10 +79,10 @@ class OccurenceRow(QWidget):
         main_layout.setContentsMargins(15, 0, 0, 0)
 
         main_layout.addWidget(self.checkbox_widget)
-        main_layout.addWidget(self.date_label)
+        # main_layout.addWidget(self.date_label)
+        main_layout.addWidget(self.date_input)
         main_layout.addStretch()
         main_layout.addWidget(self.timeline_label)
-        main_layout.addWidget(self.amount_sign)
         main_layout.addWidget(self.amount_input)
         main_layout.addWidget(self.reset_btn)
 
@@ -147,8 +155,10 @@ class OccurenceRow(QWidget):
     def get_transaction(self) -> Transaction:
         """Returns transactions"""
         amount = self.amount_input.get_value()
+        choosen_date = self.date_input.get_value()
         new_transaction = copy.deepcopy(self.transaction)
         new_transaction.amount = amount
+        new_transaction.date = choosen_date
         return new_transaction
 
     def reset_amount(self):

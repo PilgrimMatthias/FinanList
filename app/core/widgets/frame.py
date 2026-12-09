@@ -6,26 +6,16 @@ from PySide6.QtWidgets import (
 
 class Frame(QFrame):
     """
-    Customowy QFrame wykorzystywany pod opakowanie zbioru widżetów w ramkę.
+    Custom Frame to build around widget.
     """
 
     def __init__(
-        self, parent=None, min_width=None, max_width=None, add_stylesheet=True
+        self, parent=None, min_width=None, max_width=None, add_stylesheet=False
     ):
+        # add_stylesheet is kept for call-site compatibility; styling comes from the theme QSS
         super().__init__()
 
         self.setObjectName("btn_frame")
-
-        if add_stylesheet:
-            self.setStyleSheet(
-                """
-                    QFrame#btn_frame {
-                        border: 2px solid #a6a6a6;
-                        border-radius: 8px;
-                        background-color: #FFFFFF;
-                    }
-            """
-            )
 
         if max_width is not None:
             self.setMaximumWidth(max_width)

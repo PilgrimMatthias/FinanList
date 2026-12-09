@@ -38,12 +38,13 @@ class MainCategoryRow(QWidget):
         # Main layout contentu
         main_cat_widget = QWidget()
         main_cat_layout = QHBoxLayout(main_cat_widget)
+        main_cat_widget.setFixedHeight(52)
         main_cat_layout.setContentsMargins(0, 0, 0, 0)
-        main_cat_layout.setSpacing(5)
+        main_cat_layout.setSpacing(12)
 
         self.expand_btn = ExpandToggleButton(on_click=self._on_expand_click)
 
-        self.color_circle = ColorCircle(parent=self, color=self.category.color, size=22)
+        self.color_circle = ColorCircle(parent=self, color=self.category.color, size=20)
 
         self.name_label = QLabel(self)
         self.name_label.setText(self.category.name)
@@ -52,10 +53,8 @@ class MainCategoryRow(QWidget):
         self.add_btn = PushButton(
             text="+",
             font_size=8,
-            width=35,
-            height=25,
-            bg_color="#bfbfbf",
-            bg_color_clicked="#a6a6a6",
+            width=32,
+            height=32,
             alternate_look=True,
             on_click=lambda: self.sub_add_requested.emit(self.category),
         )
@@ -63,13 +62,12 @@ class MainCategoryRow(QWidget):
         self.context_menu_btn = PushButton(
             text="⋯",
             font_size=8,
-            width=35,
-            height=25,
-            bg_color="#bfbfbf",
-            bg_color_clicked="#a6a6a6",
-            alternate_look=True,
+            width=32,
+            height=32,
+            object_name="neutralButton",
             on_click=self._on_context_menu,
         )
+        self.context_menu_btn.setProperty("ghost", True)
 
         # Add widgets
         main_cat_layout.addWidget(self.expand_btn)
@@ -82,18 +80,18 @@ class MainCategoryRow(QWidget):
         # Główny layout contentu
         self.sub_cat_widget = QWidget()
         self.sub_cat_layout = QVBoxLayout(self.sub_cat_widget)
-        self.sub_cat_layout.setContentsMargins(10, 0, 0, 5)
-        self.sub_cat_layout.setSpacing(5)
+        self.sub_cat_layout.setContentsMargins(0, 0, 0, 0)
+        self.sub_cat_layout.setSpacing(0)
 
         self.set_subcategories(self.sub_categories)
 
         sep_line = HLine()
-        sep_line.setContentsMargins(30, 0, 0, 0)
+        sep_line.setContentsMargins(0, 0, 0, 0)
 
         # row layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 2, 0, 2)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         main_layout.addWidget(main_cat_widget)
         main_layout.addWidget(sep_line)

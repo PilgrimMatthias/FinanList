@@ -217,16 +217,19 @@ class AnalysisService:
                         )
                     )
 
-                next_date = self._calculate_next_date(
-                    occurrence_date, recurring.recurrence_interval
-                )
-
-                # An interval that fails to move the date would loop forever.
-                if next_date <= occurrence_date:
+                if recurring.recurrence_interval == RecurrenceInterval.DOES_NOT_REPEAT:
                     break
+                else:
+                    next_date = self._calculate_next_date(
+                        occurrence_date, recurring.recurrence_interval
+                    )
 
-                occurrence_date = next_date
-                generated += 1
+                    # An interval that fails to move the date would loop forever.
+                    if next_date <= occurrence_date:
+                        break
+
+                    occurrence_date = next_date
+                    generated += 1
 
         return occurrences
 

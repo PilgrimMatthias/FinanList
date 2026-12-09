@@ -52,9 +52,9 @@ class DashboardView(QWidget):
 
         # Top row
         top_row = QWidget(self)
-        top_row.setFixedHeight(125)
+        top_row.setMinimumHeight(150)
         top_row_layout = QHBoxLayout(top_row)
-        top_row_layout.setSpacing(5)
+        top_row_layout.setSpacing(16)
         top_row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.balance_tile = BalanceTile()
@@ -68,9 +68,9 @@ class DashboardView(QWidget):
 
         # Middle row
         middle_row = QWidget(self)
-        middle_row.setFixedHeight(150)
+        middle_row.setMinimumHeight(170)
         middle_row_layout = QHBoxLayout(middle_row)
-        middle_row_layout.setSpacing(5)
+        middle_row_layout.setSpacing(16)
         middle_row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.category_bars = CategoryBars()
@@ -79,9 +79,9 @@ class DashboardView(QWidget):
 
         # Bottom row
         bottom_row = QWidget(self)
-        bottom_row.setFixedHeight(225)
+        bottom_row.setMinimumHeight(300)
         bottom_row_layout = QHBoxLayout(bottom_row)
-        bottom_row_layout.setSpacing(5)
+        bottom_row_layout.setSpacing(16)
         bottom_row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.recent_operations_card = RecentOperationCard()
@@ -94,15 +94,14 @@ class DashboardView(QWidget):
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(5, 10, 10, 10)
+        main_layout.setSpacing(16)
+        main_layout.setContentsMargins(24, 24, 24, 24)
 
         # Add widgets
         main_layout.addWidget(welcome_row, stretch=0)
         main_layout.addWidget(top_row)
         main_layout.addWidget(middle_row)
         main_layout.addWidget(bottom_row, stretch=1)
-        main_layout.addStretch()
 
 
     def _reload(self, wallet_id: int = None):

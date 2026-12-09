@@ -28,9 +28,6 @@ def main():
     app_state = AppState()
     settings_service = SettingsService(app_state=app_state)
 
-    theme = ThemeManager(app)
-    app_state.theme_changed.connect(theme.apply_theme)
-
     QDir.addSearchPath(
         "images",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "images"),
@@ -43,6 +40,8 @@ def main():
         "svg",
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "svg"),
     )
+    theme = ThemeManager(app)
+    app_state.theme_changed.connect(theme.apply_theme)
     theme.apply_theme(settings_service.get_theme())
 
     window = MainWindow(database=db, app_state=app_state, settings_service=settings_service)

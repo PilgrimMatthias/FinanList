@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from .buttons import PushButton
+from app.core.theme.palette import Palette
 
 
 class ColorCircle(QWidget):
@@ -21,10 +22,10 @@ class ColorCircle(QWidget):
         QWidget (_type_): _description_
     """
 
-    def __init__(self, color: str = "#378ADD", size: int = 28, parent=None):
+    def __init__(self, color: str | None = None, size: int = 28, parent=None):
         super().__init__(parent)
         self.setFixedSize(size, size)
-        self._color = QColor(color)
+        self._color = QColor(color or Palette.hex("category_fallback"))
 
     def set_color(self, color: str):
         self._color = QColor(color)
@@ -40,11 +41,12 @@ class ColorCircle(QWidget):
 
 class ColorPicker(QWidget):
     def __init__(
-        self, parent=None, text: str = "Color", default_color: str = "#378ADD"
+        self, parent=None, text: str = "Color", default_color: str | None = None
     ):
         super().__init__()
 
-        self.color = "#378ADD"
+        # New categories start on the first design-system category swatch
+        self.color = Palette.hex("cat_green")
 
         if default_color is not None:
             self.color = default_color
@@ -54,6 +56,7 @@ class ColorPicker(QWidget):
         self.widget_layout.setSpacing(0)
 
         self.label = QLabel(self)
+        self.label.setObjectName("inputLabel")
 
         if text is not None:
             self.label.setText(text)
@@ -67,7 +70,7 @@ class ColorPicker(QWidget):
         self.color_name_label = QLabel(self)
         self.color_name_label.setText(self.color)
         self.color_name_label.setFixedHeight(30)
-        self.color_name_label.setStyleSheet("color:#8d8b8b;")
+        self.color_name_label.setObjectName("inputSubLabel")
 
         self.pick_btn = PushButton(
             text="Pick color",

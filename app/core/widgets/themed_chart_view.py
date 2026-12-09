@@ -66,7 +66,7 @@ class ThemedChartView(QChartView):
             return
 
         label_color = Palette.color("text_secondary")
-        grid_color = Palette.color("separator")
+        grid_color = Palette.color("chart_grid")
         line_color = Palette.color("border")
 
         for axis in chart.axes():

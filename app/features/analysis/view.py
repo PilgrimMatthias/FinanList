@@ -67,7 +67,7 @@ class AnalysisView(QWidget):
 
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(0)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(24, 24, 24, 24)
 
         main_layout.addWidget(self._build_header())
         main_layout.addWidget(self._build_pages())
@@ -83,7 +83,7 @@ class AnalysisView(QWidget):
         header = QFrame(self)
         header.setObjectName("analysisHeader")
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(5, 16, 5, 0)
+        header_layout.setContentsMargins(0, 0, 0, 0)
         header_layout.setSpacing(14)
 
         titles = QWidget(header)

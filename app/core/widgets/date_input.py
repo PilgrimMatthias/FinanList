@@ -34,8 +34,13 @@ class DateInput(QWidget):
         self.widget_layout.setSpacing(5)
 
         self.label = QLabel(self)
+        self.label.setObjectName("inputLabel")
+
+        self.label.setObjectName("inputLabel")
+        self.label.hide()
         if text is not None:
             self.label.setText(text)
+            self.label.show()
 
         self.date_input = QDateEdit(self)
         self.date_input.setCalendarPopup(True)

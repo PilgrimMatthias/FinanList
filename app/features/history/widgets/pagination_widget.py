@@ -13,7 +13,7 @@ class PaginationWidget(QWidget):
 
     page_changed = Signal(int)
 
-    current_count_text = "Showing {count_from}-{count_to} of {total_count}"
+    current_count_text = "Showing {count_from}–{count_to} of {total_count}"
     current_page_text = "Page {current_page} of {total_pages}"
 
     def __init__(
@@ -32,11 +32,12 @@ class PaginationWidget(QWidget):
         self.page_size = page_size
 
         self.widget_layout = QHBoxLayout(self)
-        self.widget_layout.setContentsMargins(0, 5, 0, 5)
-        self.widget_layout.setSpacing(5)
+        self.widget_layout.setContentsMargins(0, 4, 0, 0)
+        self.widget_layout.setSpacing(8)
 
         # Current count
         self.current_count_label = QLabel(self)
+        self.current_count_label.setObjectName("paginationLabel")
         self.current_count_label.setText(
             self.current_count_text.format(
                 count_from=self.current_page * self.page_size - 99,
@@ -47,17 +48,19 @@ class PaginationWidget(QWidget):
 
         # Navigation buttons
         self.go_first_btn = PushButton(
-            text="<< First",
-            width=90,
-            height=25,
-            font_size=9,
+            text="« First",
+            width=96,
+            height=32,
+            font_size=8,
+            alternate_look=True,
             on_click=self._on_first_page_click,
         )
         self.go_previous_btn = PushButton(
-            text="< Prev",
-            width=90,
-            height=25,
-            font_size=9,
+            text="‹ Prev",
+            width=96,
+            height=32,
+            font_size=8,
+            alternate_look=True,
             on_click=self._on_prev_page_click,
         )
 
@@ -67,21 +70,24 @@ class PaginationWidget(QWidget):
                 current_page=self.current_page, total_pages=self.total_pages
             )
         )
+        self.current_page_label.setObjectName("paginationPageLabel")
         self.current_page_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.current_page_label.setFixedWidth(110)
 
         self.go_next_btn = PushButton(
-            text="Next >",
-            width=90,
-            height=25,
-            font_size=9,
+            text="Next ›",
+            width=96,
+            height=32,
+            font_size=8,
+            alternate_look=True,
             on_click=self._on_next_page_click,
         )
         self.go_last_btn = PushButton(
-            text="Last >>",
-            width=90,
-            height=25,
-            font_size=9,
+            text="Last »",
+            width=96,
+            height=32,
+            font_size=8,
+            alternate_look=True,
             on_click=self._on_last_page_click,
         )
 
@@ -138,7 +144,7 @@ class PaginationWidget(QWidget):
             self.current_count_text.format(
                 count_from=count_from,
                 count_to=count_to,
-                total_count=self.total_count,
+                total_count=f"{self.total_count:,}".replace(",", " "),
             )
         )
 

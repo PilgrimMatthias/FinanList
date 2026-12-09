@@ -60,6 +60,7 @@ class SummaryTile(QFrame):
         widget_layout.addWidget(self.label)
         widget_layout.addWidget(self.value_label)
         widget_layout.addWidget(self.hint_label)
+        widget_layout.addStretch()
 
     def set_value(self, value: str, tone: str = None):
         """Set the number. `tone` tags it for the theme (e.g. "danger")."""

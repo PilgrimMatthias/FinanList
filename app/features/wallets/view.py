@@ -1,21 +1,22 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QLabel,
     QDialog,
-    QScrollArea,
     QFrame,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
 )
-from app.core import show_error, show_confirmation, HLine
+
+from app.config import WALLET_WINDOW_HEIGHT, WALLET_WINDOW_WIDTH
+from app.core import HLine, show_confirmation, show_error
+from app.core.app_state import AppState
+from app.core.exceptions import ValidationError
+from app.core.widgets.buttons import PushButton
+from app.database.models import Wallet
 
 from .service import WalletService
 from .widgets.wallet_card import WalletCard
-from app.core.app_state import AppState
-from app.core.exceptions import ValidationError
-from app.database.models import Wallet
-from app.config import WALLET_WINDOW_WIDTH, WALLET_WINDOW_HEIGHT
-from app.core.widgets.buttons import PushButton
 from .widgets.wallet_form_dialog import WalletFormDialog
 
 
@@ -45,10 +46,7 @@ class WalletsView(QDialog):
         self.title_label = QLabel(self)
         self.title_label.setText("Wallets")
         self.title_label.setObjectName("transactionLabel")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        sep_line = HLine()
-        sep_line.setContentsMargins(10, 0, 10, 0)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Wallet cards
         self.scroll_area = QScrollArea(self)
@@ -60,31 +58,42 @@ class WalletsView(QDialog):
         self.scroll_area.setWidget(wallet_cards_widget)
 
         self.wallet_cards_layout = QVBoxLayout(wallet_cards_widget)
-        self.wallet_cards_layout.setSpacing(5)
-        self.wallet_cards_layout.setContentsMargins(5, 0, 5, 0)
+        self.wallet_cards_layout.setSpacing(16)
+        self.wallet_cards_layout.setContentsMargins(24, 0, 24, 16)
+
+        # Header: layout margins (QSS padding on the label would override contentsMargins)
+        header = QWidget(self)
+        header_layout = QVBoxLayout(header)
+        header_layout.setContentsMargins(24, 24, 24, 8)
+        header_layout.setSpacing(0)
+        header_layout.addWidget(self.title_label)
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(5, 10, 5, 10)
+        main_layout.setSpacing(8)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         self.add_btn = PushButton(
-            text="+ Add Wallet",
-            height=50,
-            width=WALLET_WINDOW_WIDTH - 20,
-            object_name="walletCardBtnNeutral",
+            text="+ Add wallet",
+            height=52,
+            width=WALLET_WINDOW_WIDTH - 48,
+            object_name="addWalletBtn",
             on_click=lambda: self._show_wallet_dialog(wallet=None),
         )
 
-        # Add widgets
-        main_layout.addWidget(self.title_label)
-        main_layout.addWidget(sep_line)
-        main_layout.addWidget(self.scroll_area)
-        # main_layout.addStretch()
-        main_layout.addWidget(self.add_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+        # Footer: rule + dashed add button
+        footer = QWidget(self)
+        footer_layout = QVBoxLayout(footer)
+        footer_layout.setContentsMargins(0, 0, 0, 0)
+        footer_layout.setSpacing(16)
+        footer_layout.addWidget(HLine())
+        footer_layout.addWidget(self.add_btn, alignment=Qt.AlignmentFlag.AlignCenter)
+        footer_layout.addSpacing(8)
 
-        # Set alignment of widget
-        main_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        # Add widgets
+        main_layout.addWidget(header)
+        main_layout.addWidget(self.scroll_area)
+        main_layout.addWidget(footer)
 
     # Reloading views
     def _reload(self, wallet_id: int = None):
@@ -153,9 +162,9 @@ class WalletsView(QDialog):
         impact = self.service.get_delete_impact(wallet.id)
         message = (
             f'This will permanently delete "{wallet.name}" and all its data:\n\n'
-            f'• {impact["transactions"]} transactions\n'
-            f'• {impact["recurring"]} recurring transactions\n'
-            f'• {impact["categories"]} categories\n\n'
+            f"• {impact['transactions']} transactions\n"
+            f"• {impact['recurring']} recurring transactions\n"
+            f"• {impact['categories']} categories\n\n"
             f"This action cannot be undone."
         )
 

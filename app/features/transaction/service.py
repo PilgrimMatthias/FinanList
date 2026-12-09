@@ -89,7 +89,7 @@ class TransactionService:
                 return now
 
         return None
-    
+
     def validate_end_date(self, start_date: datetime, end_date: datetime):
         """Returns corrected date if start_date is newer than end_date, end_date if it's lower."""
 
@@ -120,7 +120,7 @@ class TransactionService:
         category = self.category_repo.get_by_name_and_wallet(
             name=category_name, wallet_id=wallet.id
         )
-
+        today = (datetime.today() + relativedelta(hour = 0, minute=0, second=0, microsecond=0)).date()
         # Validation
         if amount <= 0:
             raise ValidationError("Amount must be positive")
@@ -129,7 +129,7 @@ class TransactionService:
         if operation_type is None:
             raise ValidationError("Operation type must be choosen")
 
-        if repeat_interval == RecurrenceInterval.DOES_NOT_REPEAT:
+        if repeat_interval == RecurrenceInterval.DOES_NOT_REPEAT and start_date <= today:
             self._create_one_time_transaction(
                 wallet=wallet,
                 category=category,
@@ -258,12 +258,27 @@ class TransactionService:
     def update_recurring_transaction(
         self,
         transaction: RecurringTransaction,
+        start_date_changed: bool = False
     ):
         # update next due date
-        transaction.next_due_date = set_next_due_date(
-            start_date=transaction.start_date, interval=transaction.recurrence_interval
-        )
+        if start_date_changed:
+            transaction.next_due_date = set_next_due_date(
+                start_date=transaction.start_date, interval=transaction.recurrence_interval
+            )
         self._validate_update(transaction=transaction)
         self.recurring_transaction_repo.update(recurring_transaction=transaction)
 
+        self.app_state.emit_recurring_transaction_change()
+
+    def delete_transaction(self, id: int):
+        """Method for deleting transaction from database"""
+
+        self.transaction_repo.delete_many(ids=[id])
+        self.app_state.emit_transaction_change()
+
+
+    def delete_recurring_transaction(self, id: int):
+        """Method for deleting recurring transaction from database"""
+
+        self.recurring_transaction_repo.delete_many(ids=[id])
         self.app_state.emit_recurring_transaction_change()

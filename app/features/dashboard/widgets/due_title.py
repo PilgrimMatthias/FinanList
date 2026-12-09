@@ -37,8 +37,8 @@ class DueTile(QFrame):
 
         self.review_btn = PushButton(
             text="Review",
-            width=80,
-            height=30,
+            width=90,
+            height=32,
             font_size=8,
             alternate_look=True,
             on_click=lambda: self.review_signal.emit()
@@ -48,7 +48,7 @@ class DueTile(QFrame):
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(20, 20, 20, 20)
 
         # Add widgets
         main_layout.addWidget(self.top_title)
@@ -69,7 +69,9 @@ class DueTile(QFrame):
             self.review_btn.hide()
         else:
             self.due_num_label.setText(f"{self._due_count} due")
-            self.bottom_label.setText("recurring transactions")
+            self.bottom_label.setText(
+                "recurring transaction" if self._due_count == 1 else "recurring transactions"
+            )
             self.review_btn.show()
 
         self.due_num_label.setProperty("alert", "true" if self._due_count > 0 else "false")

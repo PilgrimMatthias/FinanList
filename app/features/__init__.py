@@ -11,6 +11,7 @@ from .profile import ProfileView, ProfileService
 from .transaction import TransactionView, TransactionService
 from .auth import AuthView, AuthService
 from .importer import ImporterView, ImporterService
+from .welcome import WelcomeDialog, WelcomeShowButton
 
 __all__ = [
     "AnalysisView",
@@ -38,4 +39,6 @@ __all__ = [
     "AuthService",
     "ImporterView",
     "ImporterService",
+    "WelcomeDialog",
+    "WelcomeShowButton",
 ]

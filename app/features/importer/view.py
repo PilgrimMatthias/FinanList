@@ -144,8 +144,8 @@ class ImporterView(QMainWindow):
 
         chips_layout = QHBoxLayout()
         chips_layout.setSpacing(8)
-        chips_layout.addWidget(self.rows_chip, 0, Qt.AlignVCenter)
         chips_layout.addWidget(self.state_chip, 0, Qt.AlignVCenter)
+        chips_layout.addWidget(self.rows_chip, 0, Qt.AlignVCenter)
 
         info_layout.addLayout(actions_layout)
         info_layout.addWidget(self.info_label, 1)
@@ -396,9 +396,7 @@ class ImporterView(QMainWindow):
         self.rows_chip.setText(f"{filled} row" if filled == 1 else f"{filled} rows")
 
         if bad:
-            self.state_chip.setText(
-                "1 row needs attention" if bad == 1 else f"{bad} rows need attention"
-            )
+            self.state_chip.setText(f"{bad} to fix")
             self._set_chip_state(self.state_chip, "bad")
             self.state_chip.show()
         elif filled:

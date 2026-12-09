@@ -58,11 +58,11 @@ class RecurringTransactionRepo(BaseRepo):
     def get_by_id(self, id: int) -> RecurringTransaction | None:
         row = self.db.execute(
             f"""
-                SELECT 
-                    {RecurringTransaction.COLUMNS} 
-                FROM 
-                    RECURRING_TRANSACTIONS 
-                WHERE 
+                SELECT
+                    {RecurringTransaction.COLUMNS}
+                FROM
+                    RECURRING_TRANSACTIONS
+                WHERE
                     ID = ?""",
             (id,),
         ).fetchone()
@@ -72,11 +72,11 @@ class RecurringTransactionRepo(BaseRepo):
     def get_by_wallet_id(self, wallet_id: int) -> list[RecurringTransaction]:
         rows = self.db.execute(
             f"""
-                SELECT 
-                    {RecurringTransaction.COLUMNS} 
-                FROM 
-                    RECURRING_TRANSACTIONS 
-                WHERE 
+                SELECT
+                    {RecurringTransaction.COLUMNS}
+                FROM
+                    RECURRING_TRANSACTIONS
+                WHERE
                     WALLET_ID = ?
             """,
             (wallet_id,),
@@ -141,9 +141,9 @@ class RecurringTransactionRepo(BaseRepo):
         with self.db.transaction():
             self.db.execute(
                 """
-                UPDATE 
-                    RECURRING_TRANSACTIONS 
-                SET 
+                UPDATE
+                    RECURRING_TRANSACTIONS
+                SET
                     CATEGORY_ID = ?,
                     TITLE = ?,
                     DESCRIPTION = ?,
@@ -155,7 +155,7 @@ class RecurringTransactionRepo(BaseRepo):
                     END_DATE = ?,
                     NEXT_DUE_DATE = ?,
                     IS_ACTIVE = ?
-                WHERE 
+                WHERE
                     ID = ?
                 """,
                 (
@@ -171,7 +171,7 @@ class RecurringTransactionRepo(BaseRepo):
                     recurring_transaction.next_due_date,
                     recurring_transaction.is_active,
                     recurring_transaction.id,
-                ),
+                )
             )
 
         return self.get_by_id(id=recurring_transaction.id)
@@ -225,10 +225,10 @@ class RecurringTransactionRepo(BaseRepo):
         if sort_by == "amount":
             # Sort by signed amount so expenses and income order intuitively
             sort_column = """
-            CASE 
+            CASE
                 WHEN T.OPERATION_TYPE = 'Income' then T.AMOUNT
                 ELSE -T.AMOUNT
-            END 
+            END
             """
 
         sort_direction = "DESC" if sort_order.upper() == "DESC" else "ASC"
@@ -256,7 +256,7 @@ class RecurringTransactionRepo(BaseRepo):
                 WALLETS.CURRENCY AS CURRENCY
             FROM
                 RECURRING_TRANSACTIONS T
-            LEFT JOIN CATEGORIES SUB_CAT 
+            LEFT JOIN CATEGORIES SUB_CAT
             ON
                 T.CATEGORY_ID == SUB_CAT.ID
             LEFT JOIN CATEGORIES MAIN_CAT
@@ -340,9 +340,9 @@ class RecurringTransactionRepo(BaseRepo):
                 SUB_CAT.NAME AS SUB_MAIN,
                 SUB_CAT.COLOR AS SUB_COLOR,
                 WALLETS.CURRENCY AS CURRENCY
-            FROM 
+            FROM
                 RECURRING_TRANSACTIONS T
-            LEFT JOIN CATEGORIES SUB_CAT 
+            LEFT JOIN CATEGORIES SUB_CAT
             ON
                 T.CATEGORY_ID == SUB_CAT.ID
             LEFT JOIN CATEGORIES MAIN_CAT
@@ -458,7 +458,7 @@ class RecurringTransactionRepo(BaseRepo):
                 T.NEXT_DUE_DATE,
                 T.IS_ACTIVE,
                 T.CREATED_AT
-            FROM 
+            FROM
                 RECURRING_TRANSACTIONS T
             WHERE T.WALLET_ID = ?
                 AND T.IS_ACTIVE = 1

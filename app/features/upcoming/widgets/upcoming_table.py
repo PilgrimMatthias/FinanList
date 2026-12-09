@@ -1,4 +1,5 @@
 import math
+from PySide6.QtGui import QFont
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
 from PySide6.QtGui import QColor
 from ..service import UpcomingService
@@ -14,7 +15,7 @@ from app.core.utils import cast_date_to_proper_format
 class UpcomingTableModel(QAbstractTableModel):
     checkbox_clicked = Signal()
 
-    COLUMNS = ["", "Name", "Interval", "Next Due", "Category", "Amount", "Active"]
+    COLUMNS = ["", "Name", "Interval", "Next due", "Category", "Amount", "Active"]
     CHECKBOX_COL = 0
     CATEGORY_COL = 4
     ACTIVE_COL = 6
@@ -90,32 +91,39 @@ class UpcomingTableModel(QAbstractTableModel):
             if col == 5:
                 amount = row.recurring.amount
                 op_type = row.recurring.operation_type
-                sign = "+" if op_type == OperationType.INCOME else "-"
+                sign = "+" if op_type == OperationType.INCOME else "−"
                 return f"{sign}{amount:,.2f}".replace(",", " ").replace(".", ",")
             if col == 2:
                 return row.recurring.recurrence_interval
             if col == 3:
                 if not row.recurring.is_active: 
-                    return "-"
+                    return "—"
                 if row.is_overdue:
-                    return "{0} (overdue)".format(cast_date_to_proper_format(row.recurring.next_due_date))
+                    return "{0} · overdue".format(cast_date_to_proper_format(row.recurring.next_due_date))
                 
                 return cast_date_to_proper_format(row.recurring.next_due_date)
 
         if role == Qt.TextAlignmentRole:
-            if col in [
-                1,
-                2,
-            ]:
-                return int(Qt.AlignVCenter | Qt.AlignLeft)
-            else:
+            # text columns left, money right, toggle centred
+            if col == 5:
+                return int(Qt.AlignVCenter | Qt.AlignRight)
+            if col == self.ACTIVE_COL:
                 return int(Qt.AlignCenter)
+            return int(Qt.AlignVCenter | Qt.AlignLeft)
+
+        if role == Qt.FontRole:
+            if col == 5 or (col == 3 and row.is_overdue and row.recurring.is_active):
+                font = QFont()
+                font.setWeight(QFont.Weight.DemiBold)
+                return font
 
         if role == Qt.ForegroundRole:
             if not row.recurring.is_active and col in [1,2,3,4,5]:
                 return Palette.color("text_muted") 
             if col == 3 and row.is_overdue:
                 return Palette.color("danger") 
+            if col in (2, 3):  # secondary columns: interval, next due
+                return Palette.color("text_secondary")
             if col == 5:
                 return Palette.operation(
                     row.recurring.operation_type
@@ -125,6 +133,12 @@ class UpcomingTableModel(QAbstractTableModel):
 
     def headerData(self, section: int, orientation, role: int = Qt.DisplayRole):
         """What's the header text for this column?"""
+        if orientation == Qt.Horizontal and role == Qt.TextAlignmentRole:
+            if section == 5:
+                return int(Qt.AlignVCenter | Qt.AlignRight)
+            if section == self.ACTIVE_COL:
+                return int(Qt.AlignCenter)
+            return int(Qt.AlignVCenter | Qt.AlignLeft)
         if role != Qt.DisplayRole:
             return None
         if orientation == Qt.Horizontal:

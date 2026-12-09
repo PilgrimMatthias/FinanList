@@ -77,14 +77,14 @@ class HistoryView(QWidget):
         # Top Buttons frame
         top_btn_frame = Frame(self, add_stylesheet=False)
         top_btn_layout = QHBoxLayout(top_btn_frame)
-        top_btn_layout.setSpacing(5)
-        top_btn_layout.setContentsMargins(0, 0, 0, 10)
+        top_btn_layout.setSpacing(8)
+        top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
             text="Select",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._set_selection_mode,
         )
@@ -92,8 +92,8 @@ class HistoryView(QWidget):
         self.select_all_btn = PushButton(
             text="Select all",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_select_all,
         )
@@ -102,8 +102,8 @@ class HistoryView(QWidget):
         self.export_btn = PushButton(
             text="Export",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_export_clicked,
         )
@@ -111,8 +111,8 @@ class HistoryView(QWidget):
         self.import_btn = PushButton(
             text="Import",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_import_clicked,
         )
@@ -120,16 +120,17 @@ class HistoryView(QWidget):
 
         self.delete_btn = PushButton(
             text="Delete",
-            alternate_look=True,
-            width=100,
-            height=30,
+            object_name="dangerButton",
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_delete_clicked,
         )
         self.delete_btn.hide()
 
         self.search_box = QLineEdit(self)
-        self.search_box.setPlaceholderText("Search transactions...")
+        self.search_box.setObjectName("searchInput")
+        self.search_box.setPlaceholderText("Search transactions…")
         self.search_box.setMinimumWidth(250)
         self.search_box.setMaximumWidth(400)
         self.search_box.editingFinished.connect(self._on_editing_finished)
@@ -139,9 +140,9 @@ class HistoryView(QWidget):
 
         top_btn_layout.addWidget(self.select_btn)
         top_btn_layout.addWidget(self.select_all_btn)
+        top_btn_layout.addWidget(self.delete_btn)
         top_btn_layout.addWidget(self.export_btn)
         top_btn_layout.addWidget(self.import_btn)
-        top_btn_layout.addWidget(self.delete_btn)
         top_btn_layout.addStretch()
         top_btn_layout.addWidget(self.search_box)
 
@@ -156,7 +157,7 @@ class HistoryView(QWidget):
         self.history_table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.history_table.setShowGrid(False)
         self.history_table.verticalHeader().hide()
-        self.history_table.verticalHeader().setDefaultSectionSize(45)
+        self.history_table.verticalHeader().setDefaultSectionSize(48)
         self.history_table.horizontalHeader().setStretchLastSection(True)
         self.history_table.horizontalHeader().setSectionResizeMode(
             # QHeaderView.Stretch
@@ -183,7 +184,7 @@ class HistoryView(QWidget):
         )
 
         self.history_table.setColumnHidden(0, True)
-        self.history_table.setColumnWidth(0, 10)
+        self.history_table.setColumnWidth(0, 50)
         self.history_table.doubleClicked.connect(self._on_edit_transaction)
 
         # State - no transactions found
@@ -228,8 +229,8 @@ class HistoryView(QWidget):
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(0, 10, 10, 10)
+        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(24, 24, 24, 20)
 
         # Add widgets
         main_layout.addWidget(top_btn_frame)
@@ -242,8 +243,7 @@ class HistoryView(QWidget):
 
     def _reload(self, wallet_id: int = None):
         """Full reload — model + UI"""
-        wallet_id = wallet_id or self.app_state.active_wallet_id 
-        print(f"wallet_id = {wallet_id}")
+        wallet_id = wallet_id or self.app_state.active_wallet_id
         if wallet_id is None:
             return
 
@@ -252,8 +252,12 @@ class HistoryView(QWidget):
         self._total_wallet_count = self.service.get_count(wallet_id=wallet_id)
 
         # Update column width
-        for i in range(1, self.history_table_model.columnCount()):
-            self.history_table.setColumnWidth(i, 125)
+        # Name takes the spare room, the rest get fixed comfortable widths
+        header = self.history_table.horizontalHeader()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        for col, width in {1:50, 2: 150, 3: 120, 4: 130, 5: 220, 6: 130}.items():
+            self.history_table.setColumnWidth(col, width)
 
         self._update_ui()
 

@@ -69,30 +69,38 @@ class UpcomingView(QWidget):
         # Top Buttons frame
         top_btn_frame = Frame(self, add_stylesheet=False)
         top_btn_layout = QHBoxLayout(top_btn_frame)
-        top_btn_layout.setSpacing(5)
-        top_btn_layout.setContentsMargins(0, 0, 0, 10)
+        top_btn_layout.setSpacing(8)
+        top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
             text="Select",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._set_selection_mode,
         )
         self.show_due_dialog = PushButton(
             text="Show due transactions",
             alternate_look=False,
-            width=150,
-            height=30,
+            width=220,
+            height=32,
             font_size=9,
             on_click=self._show_due_dialog,
         )
+        # Count badge inside the button (right side)
+        self.due_badge = QLabel(self.show_due_dialog)
+        self.due_badge.setObjectName("countBadge")
+        self.due_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.due_badge.setFixedSize(20, 20)
+        self.due_badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.due_badge.move(220 - 20 - 10, 6)
+        self.show_due_dialog.setProperty("badge", True)  # QSS reserves room on the right
         self.select_all_btn = PushButton(
             text="Select all",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_select_all,
         )
@@ -100,16 +108,17 @@ class UpcomingView(QWidget):
 
         self.delete_btn = PushButton(
             text="Delete",
-            alternate_look=True,
-            width=100,
-            height=30,
+            object_name="dangerButton",
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_delete_clicked,
         )
         self.delete_btn.hide()
 
         self.search_box = QLineEdit(self)
-        self.search_box.setPlaceholderText("Search recurring...")
+        self.search_box.setObjectName("searchInput")
+        self.search_box.setPlaceholderText("Search recurring…")
         self.search_box.setMinimumWidth(250)
         self.search_box.setMaximumWidth(400)
         self.search_box.editingFinished.connect(self._on_editing_finished)
@@ -120,7 +129,6 @@ class UpcomingView(QWidget):
         top_btn_layout.addWidget(self.show_due_dialog)
         top_btn_layout.addWidget(self.select_btn)
         top_btn_layout.addWidget(self.select_all_btn)
-
         top_btn_layout.addWidget(self.delete_btn)
         top_btn_layout.addStretch()
         top_btn_layout.addWidget(self.search_box)
@@ -136,7 +144,7 @@ class UpcomingView(QWidget):
         self.upcoming_table.setSelectionMode(QAbstractItemView.SingleSelection)
         self.upcoming_table.setShowGrid(False)
         self.upcoming_table.verticalHeader().hide()
-        self.upcoming_table.verticalHeader().setDefaultSectionSize(45)
+        self.upcoming_table.verticalHeader().setDefaultSectionSize(48)
         self.upcoming_table.horizontalHeader().setStretchLastSection(True)
         self.upcoming_table.horizontalHeader().setSectionResizeMode(
             # QHeaderView.Stretch
@@ -164,7 +172,7 @@ class UpcomingView(QWidget):
         )
 
         self.upcoming_table.setColumnHidden(0, True)
-        self.upcoming_table.setColumnWidth(0, 10)
+        self.upcoming_table.setColumnWidth(0, 50)
         self.upcoming_table.doubleClicked.connect(self._on_edit_recurring)
 
         # State - no transactions found
@@ -209,8 +217,8 @@ class UpcomingView(QWidget):
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(0, 10, 10, 10)
+        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(24, 24, 24, 20)
 
         # Add widgets
         main_layout.addWidget(top_btn_frame)
@@ -232,8 +240,12 @@ class UpcomingView(QWidget):
         self._total_wallet_count = self.service.get_count(wallet_id=wallet_id)
 
         # Update column width
-        for i in range(1, self.upcoming_table_model.columnCount()):
-            self.upcoming_table.setColumnWidth(i, 125)
+        # Name takes the spare room, the rest get fixed comfortable widths
+        header = self.upcoming_table.horizontalHeader()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        for col, width in {1:50, 2: 110, 3: 190, 4: 220, 5: 120, 6: 90}.items():
+            self.upcoming_table.setColumnWidth(col, width)
 
         self._due_count = self.service.get_due_count(wallet_id)
 
@@ -263,6 +275,7 @@ class UpcomingView(QWidget):
         if self._due_count== 0:
             self.show_due_dialog.hide()
         else:
+            self.due_badge.setText(str(self._due_count) if self._due_count < 100 else "99+")
             self.show_due_dialog.show()
 
     def _update_select_all_btn(self):
@@ -420,10 +433,10 @@ class UpcomingView(QWidget):
 
     def _show_due_dialog(self):
         """Shows due dialog to confirm transactions"""
-    
+
         if self._due_count > 0:
             dialog = DueTransactionDialog(
                 service=self.service,
                 parent=self,
             )
-            dialog.exec()  
+            dialog.exec()

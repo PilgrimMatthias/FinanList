@@ -54,3 +54,20 @@ class ProfileService:
             self.user_profile_repo.update_no_commit(user_profile=user_profile)
 
         self.app_state.emit_user_change() 
+
+    def delete_user(self, user_id: int) -> None:
+        """Delete the user and all their data.
+
+        Profile, wallets, categories, transactions and recurring transactions are
+        removed by ON DELETE CASCADE from USERS.
+
+        Args:
+            user_id (int): Id of the user to delete.
+
+        Raises:
+            ValidationError: User does not exist.
+        """
+        if self.get_user(user_id=user_id) is None:
+            raise ValidationError("User does not exist!")
+
+        self.user_repo.delete_by_id(id=user_id)

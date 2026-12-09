@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QVBoxLayout, QLabel, QFrame, QWidget, QHBoxLayout
 from app.core.widgets.line_frames import HLine
 from app.core.widgets.buttons import PushButton
 from app.features.upcoming.models import RecurringTransactionDisplay
-from app.core.utils import format_balance, cast_date_to_proper_format
+from app.core.utils import format_balance, cast_date_to_proper_format, set_tabular, MINUS_SIGN
 from app.core.enums import OperationType
 
 
@@ -31,7 +31,7 @@ class UpcomingCard(QFrame):
         self.top_title.setObjectName("upcCardTitle")
 
         self.view_all_btn = PushButton(
-            text="View all ->",
+            text="View all →",
             width=90,
             height=30,
             font_size=8,
@@ -46,7 +46,7 @@ class UpcomingCard(QFrame):
 
         self.bottom_row = QWidget(self)
         self.bottom_layout = QVBoxLayout(self.bottom_row)
-        self.bottom_layout.setSpacing(10)
+        self.bottom_layout.setSpacing(0)
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
         self.empty_state_label = QLabel(self)
@@ -58,10 +58,11 @@ class UpcomingCard(QFrame):
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(20, 20, 20, 20)
 
         # Add widgets
         main_layout.addWidget(top_row)
+        main_layout.addWidget(HLine())
         main_layout.addWidget(self.bottom_row)
         main_layout.addWidget(self.empty_state_label)
         main_layout.addStretch()
@@ -94,10 +95,11 @@ class UpcomingCard(QFrame):
         """
         row = QWidget(self)
         row_layout = QVBoxLayout(row)
-        row_layout.setSpacing(5)
+        row_layout.setSpacing(0)
         row_layout.setContentsMargins(0,0,0,0)
 
         upcoming_widget = QWidget(self)
+        upcoming_widget.setFixedHeight(44)
         upcoming_layout = QHBoxLayout(upcoming_widget)
         upcoming_layout.setSpacing(5)
         upcoming_layout.setContentsMargins(0,0,0,0)
@@ -105,20 +107,23 @@ class UpcomingCard(QFrame):
         name_label = QLabel(self)
         name_label.setText(upcoming.recurring.title)
         name_label.setMinimumWidth(120)
-        name_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        name_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         name_label.setObjectName("upcCardRowTitle")
 
         operation_date_label = QLabel(self)
         operation_date_label.setText(f"{cast_date_to_proper_format(upcoming.recurring.next_due_date, '%d.%m')}")
         operation_date_label.setMinimumWidth(80)
-        operation_date_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        operation_date_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         operation_date_label.setObjectName("upcCardRowDate")
 
         amount_label = QLabel(self)
-        sign = "+" if upcoming.recurring.operation_type == OperationType.INCOME else "-"
+        sign = "+" if upcoming.recurring.operation_type == OperationType.INCOME else MINUS_SIGN
         amount_label.setText(f"{sign}{format_balance(upcoming.recurring.amount)}")
         amount_label.setProperty("positive", "true" if upcoming.recurring.operation_type == OperationType.INCOME else "false")
-        amount_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        # colour by operation type (income / expense / saving / investment)
+        amount_label.setProperty("operation", upcoming.recurring.operation_type.name.lower())
+        set_tabular(amount_label)
+        amount_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         amount_label.setObjectName("upcCardRowAmount")
         amount_label.setMinimumWidth(90)
         amount_label.style().unpolish(amount_label)

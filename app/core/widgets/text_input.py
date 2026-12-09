@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt, QEvent, QRect, QLocale
-from PySide6.QtGui import QDoubleValidator, QPainter, QColor, QPen
+from PySide6.QtGui import QDoubleValidator, QPainter, QPen
+from app.core.theme.palette import Palette
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
@@ -47,6 +48,7 @@ class TextInput(QWidget):
         title_layout.setSpacing(5)
 
         self.label = QLabel(self)
+        self.label.setObjectName("inputLabel")
         self.sub_label = QLabel(self)
         self.sub_label.setObjectName("inputSubLabel")
         self.sub_label.setAlignment(
@@ -77,7 +79,8 @@ class TextInput(QWidget):
             self._set_number_validator()
 
         self.error_label = QLabel(self)
-        self.error_label.setStyleSheet("color:red; font-size:10pt;")
+        self.error_label.setObjectName("inputSubLabel")
+        self.error_label.setProperty("state", "error")
         self.error_label.hide()
         if error_text is not None:
             self.error_label.setText(error_text)
@@ -88,6 +91,50 @@ class TextInput(QWidget):
         self.widget_layout.addWidget(title_widget)
         self.widget_layout.addWidget(self.text_input)
         self.widget_layout.addWidget(self.error_label)
+
+    def set_helper_text(self, text: str):
+        """Helper sentence under the field (caption, ink-subtle)."""
+        if not hasattr(self, "_helper_label"):
+            self._helper_label = QLabel(self)
+            self._helper_label.setObjectName("inputSubLabel")
+            self._helper_label.setWordWrap(True)
+            index = self.widget_layout.indexOf(self.text_input)
+            self.widget_layout.insertWidget(index + 1, self._helper_label)
+        self._helper_label.setText(text)
+        self._helper_label.setVisible(bool(text))
+
+    def set_amount_style(self, sign: str | None = None, operation: str | None = None):
+        """Amount field look: value right-aligned and bold, sign shown at the left.
+
+        `operation` (income / expense / saving / investment) colours the sign
+        through QSS (QLabel#amountSign[operation=...]).
+        """
+        if not isinstance(self.text_input, QLineEdit):
+            return
+        self.text_input.setObjectName("amountInput")
+        self.text_input.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        if not hasattr(self, "_sign_label"):
+            self._sign_label = QLabel(self.text_input)
+            self._sign_label.setObjectName("amountSign")
+            self._sign_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            self.text_input.installEventFilter(self)
+        self._sign_label.setText(sign or "")
+        self._sign_label.setProperty("operation", operation)
+        self._sign_label.style().unpolish(self._sign_label)
+        self._sign_label.style().polish(self._sign_label)
+        self._sign_label.adjustSize()
+        self._place_sign()
+
+    def _place_sign(self):
+        label = getattr(self, "_sign_label", None)
+        if label is None:
+            return
+        label.move(14, (self.text_input.height() - label.height()) // 2)
+
+    def eventFilter(self, obj, event):
+        if obj is self.text_input and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+            self._place_sign()
+        return super().eventFilter(obj, event)
 
     def get_value(self):
         """get value from line edit"""
@@ -118,6 +165,10 @@ class TextInput(QWidget):
 
     def toggle_error(self, enabled):
         self.error_label.setVisible(enabled)
+        # 2px expense border on the field itself (QSS [state="error"])
+        self.text_input.setProperty("state", "error" if enabled else None)
+        self.text_input.style().unpolish(self.text_input)
+        self.text_input.style().polish(self.text_input)
 
     def error_visibility(self) -> bool:
         return self.error_label.isVisible()
@@ -239,7 +290,7 @@ class ResizableTextEdit(QTextEdit):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
 
         rect = self.viewport().rect()
-        grip_color = QColor("#bfbfbf")
+        grip_color = Palette.color("checkbox_border")
         pen = QPen(grip_color, 1)
         painter.setPen(pen)
 

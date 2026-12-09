@@ -18,8 +18,11 @@ from app.core import (
     ComboBox,
     DateInput,
     HLine,
+    DialogFooter,
+    MINUS_SIGN,
     show_error,
-    cast_datetime_to_str
+    cast_datetime_to_str,
+    show_confirmation
 )
 
 from app.core.enums import OperationType, RecurrenceInterval
@@ -31,6 +34,8 @@ from app.config import (
 from app.core.exceptions import ValidationError, AppError
 from app.database.models import Transaction, RecurringTransaction
 from enum import StrEnum
+
+from app.core.utils import cast_str_to_datetime
 
 
 class CREATION_TYPE(StrEnum):
@@ -82,8 +87,8 @@ class TransactionView(QDialog):
         self.content = QWidget()
         self.content.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.content_layout = QVBoxLayout(self.content)
-        self.content_layout.setContentsMargins(5, 10, 5, 10)
-        self.content_layout.setSpacing(5)
+        self.content_layout.setContentsMargins(24, 24, 24, 8)
+        self.content_layout.setSpacing(16)
 
         self.scroll_area.setWidget(self.content)
 
@@ -93,12 +98,12 @@ class TransactionView(QDialog):
             "New transaction" if self.transaction is None else "Edit transaction"
         )
         self.title_label.setObjectName("transactionLabel")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Logo
         inputs_frame = Frame(self, add_stylesheet=False)
         input_layout = QVBoxLayout(inputs_frame)
-        input_layout.setSpacing(0)
+        input_layout.setSpacing(4)
         input_layout.setContentsMargins(0, 0, 0, 0)
 
         # Transaction name input
@@ -129,7 +134,7 @@ class TransactionView(QDialog):
         wallet_type_frame = Frame(self, add_stylesheet=False)
         wallet_type_layout = QHBoxLayout(wallet_type_frame)
         wallet_type_layout.setContentsMargins(0, 0, 0, 0)
-        wallet_type_layout.setSpacing(10)
+        wallet_type_layout.setSpacing(16)
 
         self.wallet_input = ComboBox(
             parent=self,
@@ -156,11 +161,11 @@ class TransactionView(QDialog):
         category_frame = Frame(self, add_stylesheet=False)
         category_layout = QHBoxLayout(category_frame)
         category_layout.setContentsMargins(0, 0, 0, 0)
-        category_layout.setSpacing(10)
+        category_layout.setSpacing(16)
 
         self.main_category_input = ComboBox(
             parent=self,
-            text="Main Category",
+            text="Main category",
             placeholder="Choose category",
             values=[(category.id, category.name) for category in self.main_categories],
             default_value=self._set_main_category(),
@@ -186,6 +191,10 @@ class TransactionView(QDialog):
             validate_number=True,
             default_text=self._set_amount(),
         )
+        self.operation_type_input.combo_box.currentIndexChanged.connect(
+            self._update_amount_sign
+        )
+        self._update_amount_sign()
 
         date_frame = Frame(self, add_stylesheet=False)
         date_layout = QHBoxLayout(date_frame)
@@ -231,45 +240,40 @@ class TransactionView(QDialog):
         input_layout.addWidget(date_frame)
         input_layout.addWidget(self.end_date_input)
 
-        button_frame = Frame(self, add_stylesheet=False)
-        button_layout = QHBoxLayout(button_frame)
-        button_layout.setSpacing(5)
-        button_layout.setContentsMargins(0, 5, 0, 0)
-
-        self.hline = HLine()
-
         self.cancel_btn = PushButton(
-            text="Cancel", alternate_look=True, on_click=self.close
+            text="Cancel", width=110, object_name="dangerButton", on_click=self.close
         )
 
         self.create_btn = PushButton(
             text="Create" if self._mode == CREATION_TYPE.CREATE else "Save",
+            width=110,
         )
 
-        button_layout.addWidget(self.cancel_btn, alignment=Qt.AlignmentFlag.AlignRight)
-        button_layout.addWidget(self.create_btn, alignment=Qt.AlignmentFlag.AlignRight)
-
-        button_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
+        self.delete_btn = PushButton(
+            text="Delete",
+            width=110,
+             object_name="dangerButton",
+            on_click=self._delete_transaction
+        )
+        self.delete_btn.hide()
 
         self.content_layout.addWidget(self.title_label)
         self.content_layout.addWidget(inputs_frame)
         self.content_layout.addStretch()
-        self.content_layout.addWidget(self.hline)
-        self.content_layout.addWidget(button_frame)
+
+        # Footer: full-width rule + right-aligned actions (primary last)
+        self.footer = DialogFooter(self.delete_btn, self.cancel_btn, self.create_btn, parent=self)
 
         # Main layout
         main_layout = QVBoxLayout(self)
         self.setLayout(main_layout)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Add widgets
-        main_layout.addWidget(
-            self.scroll_area,
-        )
+        main_layout.addWidget(self.scroll_area)
+        main_layout.addWidget(self.footer)
 
-        # Set alignment of widget
-        main_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         match self._mode:
             case CREATION_TYPE.CREATE:
@@ -280,13 +284,26 @@ class TransactionView(QDialog):
                 self.create_btn.set_on_click(
                     on_click=self._update_recurring_transaction
                 )
+                self.delete_btn.show()
             case CREATION_TYPE.EDIT_ONE_TIME:
                 self.transaction_repeat_input.hide()
                 self.end_date_input.hide()
                 self.start_date_input.set_label_text(text="Date")
                 self.create_btn.set_on_click(on_click=self._update_transaction)
+                self.delete_btn.show()
 
         self._on_repeat_change()
+
+    def _update_amount_sign(self, *_):
+        """Sign before the amount follows the type: + income, − everything else."""
+        value = self.operation_type_input.get_data()
+        try:
+            operation = OperationType(value)
+        except ValueError:
+            self.amount_input.set_amount_style(None, None)
+            return
+        sign = "+" if operation == OperationType.INCOME else MINUS_SIGN
+        self.amount_input.set_amount_style(sign, operation.name.lower())
 
     def _set_title(self) -> str:
         return self.transaction.title if self.transaction is not None else None
@@ -531,10 +548,31 @@ class TransactionView(QDialog):
             self.transaction_repeat_input.get_value()
         )
 
+        start_date_changed = False
+        if self.start_date_input.get_value() != cast_str_to_datetime(self.transaction.start_date).date():
+            start_date_changed = True
+
         try:
-            self.service.update_recurring_transaction(transaction=updated_transaction)
+            self.service.update_recurring_transaction(transaction=updated_transaction, start_date_changed = start_date_changed)
             self.close()
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
             self._show_error(f"Something went wrong: {e}")
+
+    def _delete_transaction(self):
+        """Method for deleting selected transaction from database"""
+
+        message = f"Are you sure you want to delete transaction?\n\n"
+        if show_confirmation(
+            self, message, title="Delete transaction", confirm_text="Delete"
+        ):
+            try:
+                match self._mode:
+                    case CREATION_TYPE.EDIT_ONE_TIME:
+                        self.service.delete_transaction(id=self.transaction.id)
+                    case CREATION_TYPE.EDIT_RECURRING:
+                        self.service.delete_recurring_transaction(id=self.transaction.id)
+                self.close()
+            except ValidationError as e:
+                show_error(self, str(e))

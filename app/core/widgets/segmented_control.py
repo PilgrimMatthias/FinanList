@@ -58,7 +58,10 @@ class SegmentedControl(QWidget):
         self.sub_label = QLabel(self)
         self.sub_label.setObjectName("inputSubLabel")
         self.sub_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignCenter)
-        self.sub_label.setWordWrap(label_position != "left")
+        # wraps instead of clipping when the caption is long (e.g. "Not enough history…")
+        self.sub_label.setWordWrap(True)
+        if label_position == "left":
+            self.sub_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         self.sub_label.hide()
 
         self.end_label = QLabel(self)

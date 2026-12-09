@@ -7,6 +7,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QWidget,
+    QScrollArea,
+    QFrame,
 )
 from ..service import WalletService
 from app.database.models import Wallet
@@ -19,6 +21,8 @@ from app.core import (
     HLine,
     SegmentedControl,
     show_error,
+    DialogFooter,
+    MINUS_SIGN,
 )
 from app.core.utils import format_balance
 from app.core.enums import Currency
@@ -50,6 +54,7 @@ class WalletFormDialog(QDialog):
     - Currency
     - Initial balance
     - Monthly plan (net salary, everyday spending) used by the forecast
+    - Forecast floor: lowest balance the user wants to keep (red line in Forecast)
 
     Everyday spending is only the part that is NOT scheduled. The forecast
     adds scheduled bills and transfers separately, so including them here
@@ -81,13 +86,13 @@ class WalletFormDialog(QDialog):
         self.title_label = QLabel(self)
         self.title_label.setText("New wallet" if not self.wallet else "Edit wallet")
         self.title_label.setObjectName("transactionLabel")
-        self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Logo
         inputs_frame = Frame(self, add_stylesheet=False)
         input_layout = QVBoxLayout(inputs_frame)
-        input_layout.setSpacing(0)
-        input_layout.setContentsMargins(0, 0, 0, 0)
+        input_layout.setSpacing(4)
+        input_layout.setContentsMargins(0, 0, 14, 0)  # gutter for the scrollbar
 
         # Transaction name input
         self.name_input = TextInput(
@@ -103,7 +108,7 @@ class WalletFormDialog(QDialog):
             text="Currency",
             placeholder="Choose currency",
             values=[
-                (currency.value, "{0} - {1}".format(currency.name, currency.value))
+                (currency.value, "{0} · {1}".format(currency.name, currency.value))
                 for currency in Currency
             ],
             default_value=self._set_currency(),
@@ -115,7 +120,7 @@ class WalletFormDialog(QDialog):
         # Balance input
         self.in_balance_input = TextInput(
             parent=self,
-            text="Initial Balance",
+            text="Initial balance",
             placeholder="0,00",
             validate_number=True,
             default_text=self._set_initial_balance(),
@@ -135,7 +140,6 @@ class WalletFormDialog(QDialog):
         self.net_salary_edit = TextInput(
             self,
             text="Planned monthly income",
-            sub_text="monthly",
             default_text=self._set_net_salary(),
             validate_number=True,
         )
@@ -148,11 +152,14 @@ class WalletFormDialog(QDialog):
         self.expenses_edit = TextInput(
             self,
             text="Everyday spending",
-            sub_text="monthly, excluding scheduled bills and transfers",
             default_text=self._set_everyday_spending(),
             validate_number=True,
         )
+        self.expenses_edit.set_helper_text("Monthly, excluding scheduled bills and transfers")
         self.expenses_edit.toggle_error(False)
+        for amount_field in (self.in_balance_input, self.net_salary_edit, self.expenses_edit):
+            amount_field.set_amount_style()
+        self.month_control.label.setObjectName("formSectionLabel")
         self.expenses_edit.text_input.textEdited.connect(self._update_summary)
 
         self.expenses_hint, self.expenses_hint_label, self.expenses_hint_btn = (
@@ -162,8 +169,8 @@ class WalletFormDialog(QDialog):
         summary_widget = QWidget(self)
         summary_widget.setObjectName("profileSummary")
         summary_layout = QHBoxLayout(summary_widget)
-        summary_layout.setSpacing(5)
-        summary_layout.setContentsMargins(10, 10, 10, 10)
+        summary_layout.setSpacing(16)
+        summary_layout.setContentsMargins(16, 14, 16, 14)
 
         left_month_widget = QWidget(self)
         left_month_layout = QVBoxLayout(left_month_widget)
@@ -208,44 +215,66 @@ class WalletFormDialog(QDialog):
         input_layout.addWidget(self.expenses_hint)
         input_layout.addWidget(summary_widget)
 
-        button_frame = Frame(self, add_stylesheet=False)
-        button_layout = QHBoxLayout(button_frame)
-        button_layout.setSpacing(5)
-        button_layout.setContentsMargins(0, 0, 0, 0)
+        # --- Forecast floor ----------------------------------------------
+        floor_section_label = QLabel("Forecast", self)
+        floor_section_label.setObjectName("formSectionLabel")
 
-        self.hline = HLine()
+        self.floor_input = TextInput(
+            self,
+            text="Balance floor",
+            placeholder="Not set",
+            default_text=self._set_forecast_floor(),
+            validate_number=True,
+        )
+        self.floor_input.set_amount_style()
+        self.floor_input.set_helper_text(
+            "The lowest balance you want to keep. Forecast draws it as a red line "
+            "and flags months that would fall below it. Leave empty to turn it off."
+        )
+        self.floor_input.toggle_error(False)
+
+        input_layout.addSpacing(12)
+        input_layout.addWidget(floor_section_label)
+        input_layout.addWidget(self.floor_input)
 
         self.cancel_btn = PushButton(
             text="Cancel",
             object_name="dangerButton",
-            width=80,
-            height=30,
+            width=100,
             on_click=self.close,
         )
 
         self.create_btn = PushButton(
             text="Create" if self.dialog_type == DialogType.CREATE else "Save",
-            width=80,
-            height=30,
+            width=90,
             object_name="primaryButton",
             on_click=self._create_or_save,
         )
 
-        button_layout.addWidget(self.cancel_btn, alignment=Qt.AlignmentFlag.AlignRight)
-        button_layout.addWidget(self.create_btn, alignment=Qt.AlignmentFlag.AlignRight)
+        # Form body
+        body = QWidget(self)
+        body_layout = QVBoxLayout(body)
+        body_layout.setSpacing(16)
+        body_layout.setContentsMargins(24, 24, 10, 8)
+        body_layout.addWidget(self.title_label)
 
-        button_layout.setAlignment(Qt.AlignmentFlag.AlignRight)
+        # The form is taller than the dialog with the floor section - scroll it
+        scroll_area = QScrollArea(self)
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+        scroll_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        scroll_area.setObjectName("settingsScrollArea")
+        scroll_area.setWidget(inputs_frame)
+        body_layout.addWidget(scroll_area, 1)
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(10)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Add widgets
-        main_layout.addWidget(self.title_label)
-        main_layout.addWidget(inputs_frame)
-        main_layout.addStretch()
-        main_layout.addWidget(self.hline)
-        main_layout.addWidget(button_frame)
+        main_layout.addWidget(body)
+        main_layout.addWidget(DialogFooter(self.cancel_btn, self.create_btn, parent=self))
 
         self._init_suggestions()
         self._update_summary()
@@ -260,7 +289,7 @@ class WalletFormDialog(QDialog):
     def _set_currency(self):
         """Set currency for wallet - if wallet provided"""
         if self.dialog_type == DialogType.EDIT and self.wallet is not None:
-            return "{0} - {1}".format(
+            return "{0} · {1}".format(
                 self.wallet.currency.name, self.wallet.currency.value
             )
         return None
@@ -281,6 +310,12 @@ class WalletFormDialog(QDialog):
         """Set everyday spending for wallet - if wallet provided"""
         if self.dialog_type == DialogType.EDIT and self.wallet is not None:
             return self._format_amount(self.wallet.everyday_spending_monthly)
+        return None
+
+    def _set_forecast_floor(self):
+        """Set forecast floor for wallet - if wallet provided and the floor is set"""
+        if self.dialog_type == DialogType.EDIT and self.wallet is not None:
+            return self._format_amount(self.wallet.forecast_floor)
         return None
 
     @staticmethod
@@ -437,6 +472,7 @@ class WalletFormDialog(QDialog):
                 initial_balance=self.in_balance_input.get_value(),
                 net_salary_monthly=self._plan_value(self.net_salary_edit),
                 everyday_spending_monthly=self._plan_value(self.expenses_edit),
+                forecast_floor=self._plan_value(self.floor_input),
             )
             self.close()
         except ValidationError as e:
@@ -452,6 +488,7 @@ class WalletFormDialog(QDialog):
         updated_wallet.initial_balance = self.in_balance_input.get_value()
         updated_wallet.net_salary_monthly = self._plan_value(self.net_salary_edit)
         updated_wallet.everyday_spending_monthly = self._plan_value(self.expenses_edit)
+        updated_wallet.forecast_floor = self._plan_value(self.floor_input)
 
         try:
             self.service.update_wallet(wallet=updated_wallet)
@@ -484,16 +521,16 @@ class WalletFormDialog(QDialog):
             recurring_outflow=self.recurring_outflow,
         )
 
-        sign = "+" if self.wallet_summary.left_each_month >= 0 else "-"
+        sign = "+" if self.wallet_summary.left_each_month >= 0 else MINUS_SIGN
         self.left_amount.setText(
             f"{sign}{format_balance(abs(self.wallet_summary.left_each_month))} "
             f"{self._currency_code()}"
         )
 
         self.savings_rate_amount.setText(
-            f"{format_balance(self.wallet_summary.savings_rate * 100)}%"
+            f"{self.wallet_summary.savings_rate * 100:.1f}%".replace(".", ",")
             if self.wallet_summary.savings_rate is not None
-            else "-"
+            else "—"
         )
 
         positive = "true" if self.wallet_summary.left_each_month >= 0 else "false"

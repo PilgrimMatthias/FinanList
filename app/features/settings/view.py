@@ -2,10 +2,12 @@ from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QWidget, QHBoxLayout
 from PySide6.QtCore import Qt
 from app.core.widgets.line_frames import HLine
 from app.core.widgets.buttons import PushButton
+from app.core.widgets.dialog_footer import DialogFooter
 from app.core.widgets.combo_box import ComboBox
 from app.core.widgets.radio_input import RadioInput
 from app.core.widgets.toggle_switch import SwitchInput
 from .service import SettingsService
+from ..welcome import WelcomeShowButton
 from app.core.app_state import AppState
 
 _THEMES = [["dark", "dark"], ["light", "light"]]
@@ -15,11 +17,12 @@ _LANGUAGES = [["en", "English"]]
 _DATE_FORMATS = [["%d.%m.%Y", "DD.MM.YYYY"], ["%d-%m-%Y", "DD-MM-YYYY"]]
 
 class SettingsView(QDialog):
-    def __init__(self, service: SettingsService, app_state: AppState, parent=None):
+    def __init__(self, service: SettingsService, app_state: AppState, user_name_provider=None, parent=None):
         super().__init__(parent)
 
         self.service = service
         self.app_state = app_state
+        self.user_name_provider = user_name_provider  # active user's name for the welcome tour
 
         self._init_window()
 
@@ -30,14 +33,12 @@ class SettingsView(QDialog):
         title_label = QLabel(self)
         title_label.setText("Settings")
         title_label.setObjectName("settingsDialogTitle")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         subtitle_label = QLabel(self)
         subtitle_label.setText("Preferences for the application")
         subtitle_label.setObjectName("settingsDialogSubtitle")
-        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-
-        top_hline = HLine()
+        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         scroll_area = QScrollArea(self)
         scroll_area.setWidgetResizable(True)
@@ -46,8 +47,8 @@ class SettingsView(QDialog):
 
         settings_widget = QWidget()
         settings_layout = QVBoxLayout(settings_widget)
-        settings_layout.setSpacing(5)
-        settings_layout.setContentsMargins(5,0,5,0)
+        settings_layout.setSpacing(8)
+        settings_layout.setContentsMargins(24, 8, 24, 16)
 
         scroll_area.setWidget(settings_widget)
 
@@ -56,7 +57,6 @@ class SettingsView(QDialog):
         appearance_label.setText("APPEARANCE")
         appearance_label.setObjectName("settingsSectionLabel")
 
-        appearance_hline = HLine()
 
         self.theme_box = ComboBox(
             values=_THEMES,
@@ -70,7 +70,6 @@ class SettingsView(QDialog):
         startup_label.setText("STARTUP")
         startup_label.setObjectName("settingsSectionLabel")
 
-        startup_hline = HLine()
 
         self.remeber_last_user_input = SwitchInput(
             text="Remember last user",
@@ -78,6 +77,7 @@ class SettingsView(QDialog):
             default_value=self.service.get_remember_last_user(),
             on_change=self.service.set_remember_last_user,
         )
+        self.remeber_last_user_input.label.setObjectName("formSectionLabel")
         self.startup_box = ComboBox(
             values=_SECTIONS,
             text="Open on",
@@ -90,7 +90,6 @@ class SettingsView(QDialog):
         data_label.setText("DATA")
         data_label.setObjectName("settingsSectionLabel")
 
-        data_hline = HLine()
 
         rows_page_box = ComboBox(
             values=_ROWS_PER_PAGE,
@@ -99,13 +98,15 @@ class SettingsView(QDialog):
             default_value=str(self.service.get_page_size()),
             on_change=self._set_page_size
         )
+        # helper text sits under the box
+        rows_page_box.widget_layout.removeWidget(rows_page_box.sub_label)
+        rows_page_box.widget_layout.addWidget(rows_page_box.sub_label)
 
         # Regional
         regional_label = QLabel()
         regional_label.setText("REGIONAL")
         regional_label.setObjectName("settingsSectionLabel")
 
-        regional_hline = HLine()
 
         self.language_box = ComboBox(
             values=_LANGUAGES,
@@ -121,55 +122,58 @@ class SettingsView(QDialog):
             on_change=self._set_date_format
         )
 
-        bottom_hline = HLine()
+        # Help
+        help_label = QLabel()
+        help_label.setText("HELP")
+        help_label.setObjectName("settingsSectionLabel")
 
-        settings_layout.addWidget(appearance_label)
-        settings_layout.addWidget(appearance_hline)
-        settings_layout.addWidget(self.theme_box)
-        settings_layout.addWidget(startup_label)
-        settings_layout.addWidget(startup_hline)
-        settings_layout.addWidget(self.remeber_last_user_input)
-        settings_layout.addWidget(self.startup_box)
-        settings_layout.addWidget(data_label)
-        settings_layout.addWidget(data_hline)
-        settings_layout.addWidget(rows_page_box)
-        settings_layout.addWidget(regional_label)
-        settings_layout.addWidget(regional_hline)
-        settings_layout.addWidget(self.language_box)
-        settings_layout.addWidget(self.date_format_box)
+        self.welcome_btn = WelcomeShowButton(
+            user_name_provider=self.user_name_provider, parent=self
+        )
+
+        # Sections: overline, fields; a rule *between* sections
+        sections = [
+            (appearance_label, [self.theme_box]),
+            (startup_label, [self.remeber_last_user_input, self.startup_box]),
+            (data_label, [rows_page_box]),
+            (regional_label, [self.language_box, self.date_format_box]),
+            (help_label, [self.welcome_btn]),
+        ]
+        for idx, (label, fields) in enumerate(sections):
+            if idx > 0:
+                settings_layout.addSpacing(8)
+                settings_layout.addWidget(HLine())
+                settings_layout.addSpacing(8)
+            settings_layout.addWidget(label)
+            for field in fields:
+                settings_layout.addWidget(field)
+        settings_layout.addStretch()
 
 
-        button_widget = QWidget(self)
-        button_layout = QHBoxLayout(button_widget)
-        button_layout.setSpacing(5)
-        button_layout.setContentsMargins(0,0,0,0)
-
-        cancel_btn = PushButton(
-            text = "Close",
-            width=80,
-            height=30,
-            font_size=10,
-            object_name="dangerButton",
+        close_btn = PushButton(
+            text="Close",
+            width=100,
+            alternate_look=True,
             on_click=lambda: self.close()
         )
 
-        button_layout.addStretch()
-        button_layout.addWidget(cancel_btn)
-
+        header = QWidget(self)
+        header_layout = QVBoxLayout(header)
+        header_layout.setSpacing(4)
+        header_layout.setContentsMargins(24, 24, 24, 8)
+        header_layout.addWidget(title_label)
+        header_layout.addWidget(subtitle_label)
 
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(5)
-        main_layout.setContentsMargins(5, 10, 5, 10)
+        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Add widgets
-        main_layout.addWidget(title_label)
-        main_layout.addWidget(subtitle_label)
-        main_layout.addWidget(top_hline)
+        main_layout.addWidget(header)
         main_layout.addWidget(scroll_area)
-        main_layout.addWidget(bottom_hline)
-        main_layout.addWidget(button_widget)
-        
+        main_layout.addWidget(DialogFooter(close_btn, parent=self))
+
 
     # Helpers
     def _set_default_section_text(self, section_num:int):

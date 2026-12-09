@@ -190,3 +190,34 @@ def month_window(months: int, today: date = None) -> tuple[str, str]:
     end = date(today.year, today.month, 1)
     start_year, start_month = shift_month(today.year, today.month, -months)
     return date(start_year, start_month, 1).isoformat(), end.isoformat()
+
+
+# --- Amount presentation (design system "Amount") -------------------------
+MINUS_SIGN = "−"  # typographic minus for money out
+
+
+def format_signed(amount: float, positive: bool | None = None) -> str:
+    """Format an amount with its sign: `+` money in, `−` money out, no sign for zero.
+
+    `positive` forces the direction (e.g. outgoing totals stored as positive
+    numbers); when omitted the sign of `amount` decides.
+    """
+    if round(amount, 2) == 0:
+        return format_balance(0)
+    if positive is None:
+        positive = amount > 0
+    return f"{'+' if positive else MINUS_SIGN}{format_balance(abs(amount))}"
+
+
+def set_tabular(widget):
+    """Give a widget's font tabular figures so amounts line up (Qt >= 6.7)."""
+    from PySide6.QtGui import QFont
+
+    font = QFont(widget.font())
+    try:
+        font.setFeature(QFont.Tag("tnum"), 1)
+    except (AttributeError, TypeError):
+        # Older Qt / PySide builds cannot build a feature tag from a string
+        return widget
+    widget.setFont(font)
+    return widget

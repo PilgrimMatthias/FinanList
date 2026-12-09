@@ -103,6 +103,7 @@ class WalletService:
         initial_balance: float,
         net_salary_monthly: float,
         everyday_spending_monthly: float,
+        forecast_floor: float | None = None,
     ) -> Wallet:
         """Creates wallet in database"""
         # Validation
@@ -121,6 +122,7 @@ class WalletService:
             initial_balance=initial_balance,
             net_salary_monthly=net_salary_monthly,
             everyday_spending_monthly=everyday_spending_monthly,
+            forecast_floor=forecast_floor,
         )
 
         wallet = self.wallet_repo.create(wallet=wallet)

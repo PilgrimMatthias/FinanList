@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QVBoxLayout, QLabel, QFrame, QWidget, QHBoxLayout
 from app.core.widgets.line_frames import HLine
 from app.core.widgets.buttons import PushButton
 from app.features.history.models import TransactionDisplay
-from app.core.utils import format_balance, cast_date_to_proper_format
+from app.core.utils import format_balance, cast_date_to_proper_format, set_tabular, MINUS_SIGN
 from app.core.enums import OperationType
 
 
@@ -30,7 +30,7 @@ class RecentOperationCard(QFrame):
         self.top_title.setObjectName("recOperTitle")
 
         self.view_all_btn = PushButton(
-            text="View all ->",
+            text="View all →",
             width=90,
             height=30,
             font_size=8,
@@ -45,7 +45,7 @@ class RecentOperationCard(QFrame):
 
         self.bottom_row = QWidget(self)
         self.bottom_layout = QVBoxLayout(self.bottom_row)
-        self.bottom_layout.setSpacing(10)
+        self.bottom_layout.setSpacing(0)
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
         self.empty_state_label = QLabel(self)
@@ -57,10 +57,11 @@ class RecentOperationCard(QFrame):
         # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(5)
-        main_layout.setContentsMargins(10, 10, 10, 10)
+        main_layout.setContentsMargins(20, 20, 20, 20)
 
         # Add widgets
         main_layout.addWidget(top_row)
+        main_layout.addWidget(HLine())
         main_layout.addWidget(self.bottom_row)
         main_layout.addWidget(self.empty_state_label)
         main_layout.addStretch()
@@ -93,10 +94,11 @@ class RecentOperationCard(QFrame):
         """
         row = QWidget(self)
         row_layout = QVBoxLayout(row)
-        row_layout.setSpacing(5)
+        row_layout.setSpacing(0)
         row_layout.setContentsMargins(0,0,0,0)
 
         transaction_widget = QWidget(self)
+        transaction_widget.setFixedHeight(44)
         transaction_layout = QHBoxLayout(transaction_widget)
         transaction_layout.setSpacing(5)
         transaction_layout.setContentsMargins(0,0,0,0)
@@ -109,20 +111,23 @@ class RecentOperationCard(QFrame):
         operation_date_label = QLabel(self)
         operation_date_label.setText(f"{cast_date_to_proper_format(transaction.transaction.date, '%d.%m')}")
         operation_date_label.setMinimumWidth(80)
-        operation_date_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        operation_date_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         operation_date_label.setObjectName("recOperRowDate")
 
         merchant_label = QLabel(self)
         merchant_label.setText(transaction.transaction.merchant or "—")
         merchant_label.setMinimumWidth(80)
-        merchant_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        merchant_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         merchant_label.setObjectName("recOperRowMerchant")
 
-        sign = "+" if transaction.transaction.operation_type == OperationType.INCOME else "-"
+        sign = "+" if transaction.transaction.operation_type == OperationType.INCOME else MINUS_SIGN
         amount_label = QLabel(self)
         amount_label.setText(f"{sign}{format_balance(transaction.transaction.amount)}")
         amount_label.setProperty("positive", "true" if transaction.transaction.operation_type == OperationType.INCOME else "false")
-        amount_label.setAlignment(Qt.AlignmentFlag.AlignRight)
+        # colour by operation type (income / expense / saving / investment)
+        amount_label.setProperty("operation", transaction.transaction.operation_type.name.lower())
+        set_tabular(amount_label)
+        amount_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         amount_label.setObjectName("recOperRowAmount")
         amount_label.setMinimumWidth(90)
         amount_label.style().unpolish(amount_label)

@@ -4,6 +4,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QHBoxLayout,
     QSizePolicy,
+    QFrame,
 )
 from app.core import Frame, PushButton, show_error, show_confirmation
 
@@ -37,14 +38,14 @@ class CategoriesView(QWidget):
         # Top Buttons frame
         top_btn_frame = Frame(self, add_stylesheet=False)
         top_btn_layout = QHBoxLayout(top_btn_frame)
-        top_btn_layout.setSpacing(5)
-        top_btn_layout.setContentsMargins(0, 0, 0, 10)
+        top_btn_layout.setSpacing(8)
+        top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
             text="Select",
             alternate_look=True,
-            width=100,
-            height=30,
+            width=96,
+            height=32,
             font_size=9,
             on_click=self._on_select_categories,
         )
@@ -53,7 +54,7 @@ class CategoriesView(QWidget):
             text="Select all",
             alternate_look=True,
             width=100,
-            height=30,
+            height=32,
             font_size=9,
             on_click=self._on_select_all_clicked,
         )
@@ -61,21 +62,20 @@ class CategoriesView(QWidget):
 
         self.delete_btn = PushButton(
             text="Delete selected",
-            bg_color="#ff9999",
-            bg_color_clicked="#ff3333",
             font_size=9,
+            object_name="dangerButton",
             width=150,
-            height=30,
+            height=32,
             on_click=self._on_delete_selected,
         )
         self.delete_btn.hide()
 
         self.create_category = PushButton(
-            text="+ Add Category",
+            text="+ Add category",
             on_click=lambda: self._on_add_category(category=None),
             font_size=9,
             width=150,
-            height=30,
+            height=32,
         )
 
         top_btn_layout.addWidget(self.select_btn)
@@ -85,20 +85,29 @@ class CategoriesView(QWidget):
         top_btn_layout.addWidget(self.create_category)
 
         # Categories frame
+        # The list sits in one card; rows are split by hairlines
+        categories_card = QFrame(self)
+        categories_card.setObjectName("categoryListCard")
+        card_layout = QVBoxLayout(categories_card)
+        card_layout.setSpacing(0)
+        card_layout.setContentsMargins(16, 8, 16, 16)
+
         categories_frame = Frame(self, add_stylesheet=False)
         self.categories_layout = QVBoxLayout(categories_frame)
         self.categories_layout.setSpacing(0)
         self.categories_layout.setContentsMargins(0, 0, 0, 0)
 
+        card_layout.addWidget(categories_frame)
+        card_layout.addStretch()
+
         # Main layout
         main_layout = QVBoxLayout(self)
-        main_layout.setSpacing(10)
-        main_layout.setContentsMargins(0, 10, 10, 10)
+        main_layout.setSpacing(12)
+        main_layout.setContentsMargins(24, 24, 24, 24)
 
         # Add widgets
         main_layout.addWidget(top_btn_frame)
-        main_layout.addWidget(categories_frame)
-        main_layout.addStretch()
+        main_layout.addWidget(categories_card, stretch=1)
 
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)

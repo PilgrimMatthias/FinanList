@@ -85,8 +85,8 @@ class DueTransactionRow(QFrame):
 
         self.confirm_all_btn = PushButton(
             text="Select all",
-            width=85,
-            height=25,
+            width=100,
+            height=32,
             font_size=8,
             alternate_look=True,
             on_click=self._confirm_all,
@@ -94,7 +94,7 @@ class DueTransactionRow(QFrame):
         self.skip_all_btn = PushButton(
             text="Clear",
             width=80,
-            height=25,
+            height=32,
             font_size=8,
             alternate_look=True,
             object_name="dueSkipButton",
@@ -102,8 +102,8 @@ class DueTransactionRow(QFrame):
         )
         self.reset_all_btn = PushButton(
             text="Reset amounts",
-            width=110,
-            height=25,
+            width=130,
+            height=32,
             font_size=8,
             alternate_look=True,
             object_name="dueSkipButton",
@@ -111,8 +111,8 @@ class DueTransactionRow(QFrame):
         )
         self.review_btn = PushButton(
             text="Review",
-            width=80,
-            height=25,
+            width=90,
+            height=32,
             font_size=8,
             alternate_look=False,
             on_click=self._on_review_click,
@@ -302,7 +302,8 @@ class DueTransactionRow(QFrame):
     def _update_count_label(self):
         total = len(self._occurrences)
         selected = len(self._checked)
-        self.count_label.setText(f"{total} occurrences · {selected} selected")
+        noun = "occurrence" if total == 1 else "occurrences"
+        self.count_label.setText(f"{total} {noun} · {selected} selected")
 
     def _set_amount(
         self, recurring: RecurringTransaction, currency: Currency, amount: float = None
@@ -311,7 +312,7 @@ class DueTransactionRow(QFrame):
             return "Nothing selected"
         else:
             amount = amount or recurring.amount
-            sign = "+" if recurring.operation_type == OperationType.INCOME else "-"
+            sign = "+" if recurring.operation_type == OperationType.INCOME else "\u2212"
             return f"{sign}{amount:,.2f} {currency.name}".replace(",", " ").replace(
                 ".", ","
             )

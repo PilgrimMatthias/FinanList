@@ -25,6 +25,9 @@ class RadioInput(QWidget):
         self.widget_layout.setSpacing(5)
 
         self.label = QLabel(self)
+        self.label.setObjectName("inputLabel")
+
+        self.label.setObjectName("inputLabel")
 
         if text is not None:
             self.label.setText(text)

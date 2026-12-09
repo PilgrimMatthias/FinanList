@@ -26,20 +26,21 @@ class TypePillDelegate(QStyledItemDelegate):
 
         # Set up font and measure
         font = QFont(option.font)
-        font.setPointSize(10)
+        font.setPixelSize(12)
+        font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
         metrics = painter.fontMetrics()
         text_width = metrics.horizontalAdvance(text)
         text_height = metrics.height()
 
         # Pill dimensions
-        padding_h = 10
+        padding_h = 12
         padding_v = 3
         pill_width = text_width + padding_h * 2
-        pill_height = text_height + padding_v * 2
+        pill_height = 26  # TypePill height
 
         # Center pill vertically and align left in cell
-        x = option.rect.x() + (option.rect.width() - pill_width) // 2
+        x = option.rect.x() + 12
         y = option.rect.y() + (option.rect.height() - pill_height) // 2
         pill_rect = QRect(x, y, pill_width, pill_height)
 

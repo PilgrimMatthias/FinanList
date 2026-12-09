@@ -2,6 +2,8 @@ from PySide6.QtCore import Qt, QRect, QSize
 from PySide6.QtGui import QPainter, QColor
 from PySide6.QtWidgets import QStyledItemDelegate
 
+from app.core.theme.palette import Palette
+
 
 class CategoryDotDelegate(QStyledItemDelegate):
     DOT_SIZE = 8
@@ -10,7 +12,6 @@ class CategoryDotDelegate(QStyledItemDelegate):
     RIGHT_PADDING = 8
     LINE_SPACING = 2
     MAX_LINES = 2
-    OFF_COLOR = QColor("#808080")
 
     def paint(self, painter, option, index):
         super().paint(painter, option, index)
@@ -44,11 +45,11 @@ class CategoryDotDelegate(QStyledItemDelegate):
             self.DOT_SIZE,
         )
         painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(color_hex) if is_active else self.OFF_COLOR)
+        painter.setBrush(QColor(color_hex) if is_active else Palette.color("text_disabled"))
         painter.drawEllipse(dot_rect)
 
         # Draw each line
-        painter.setPen(QColor(option.palette.text().color()) if is_active else self.OFF_COLOR)
+        painter.setPen(QColor(option.palette.text().color()) if is_active else Palette.color("text_disabled"))
         for i, line in enumerate(lines):
             line_y = block_y + i * (line_height + self.LINE_SPACING)
             line_rect = QRect(text_x, line_y, available_width, line_height)

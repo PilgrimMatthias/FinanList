@@ -9,6 +9,7 @@ class UserProfileWidget(QWidget):
         initial: str = "",
         username: str = "+",
         on_click=None,
+        add: bool = False,
     ):
         """
         User profile widget - displayes username initials in circle button with username below.
@@ -17,22 +18,26 @@ class UserProfileWidget(QWidget):
             initial (str, optional): letter to display in circle. Defaults to "".
             username (str, optional): name of the user to display below circle button. Defaults to "+".
             on_click (_type_, optional): on click method. Defaults to None.
+            add (bool, optional): dashed "create user" tile. Defaults to False.
         """
         super().__init__()
         self.widget_layout = QVBoxLayout(self)
-        self.widget_layout.setSpacing(5)
+        self.widget_layout.setSpacing(12)
         self.widget_layout.setContentsMargins(10, 10, 10, 10)
 
         self.profile_btn = QPushButton(self)
         self.profile_btn.setText(initial)
-        self.profile_btn.setFixedSize(120, 120)
+        self.profile_btn.setFixedSize(160, 160)  # avatar-lg
         self.profile_btn.setObjectName("profileCircleButton")
+        if add:
+            self.profile_btn.setProperty("add", True)
 
         self.name_label = QLabel(self)
         self.name_label.setObjectName("profileNameLabel")
         self.name_label.setText(username)
-        self.name_label.setFixedWidth(120)
-        self.name_label.setStyleSheet("font-size: 15pt;")
+        self.name_label.setFixedWidth(160)
+        if add:
+            self.name_label.setProperty("add", True)
         self.name_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         if on_click is not None:
