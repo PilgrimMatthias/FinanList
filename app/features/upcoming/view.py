@@ -437,6 +437,7 @@ class UpcomingView(QWidget):
         if self._due_count > 0:
             dialog = DueTransactionDialog(
                 service=self.service,
+                transaction_service=self.transaction_service,
                 parent=self,
             )
             dialog.exec()

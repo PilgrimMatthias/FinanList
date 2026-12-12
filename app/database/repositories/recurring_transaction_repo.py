@@ -387,6 +387,24 @@ class RecurringTransactionRepo(BaseRepo):
             )
         return self.get_by_id(id=recurring_id)
 
+    def set_active(self, recurring_id: int, is_active: bool) -> RecurringTransaction:
+        """
+        Set is_active flag to an explicit value.
+
+        Args:
+            recurring_id (int): Recurring transaction id.
+            is_active (bool): New flag value.
+
+        Returns:
+            RecurringTransaction: Updated recurring transaction.
+        """
+        with self.db.transaction():
+            self.db.execute(
+                "UPDATE RECURRING_TRANSACTIONS SET IS_ACTIVE = ? WHERE ID = ?",
+                (1 if is_active else 0, recurring_id),
+            )
+        return self.get_by_id(id=recurring_id)
+
     def get_upcomings(
         self, wallet_id: int, date_from: str, limit: int = 5
     ) -> list[tuple]:

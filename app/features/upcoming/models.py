@@ -6,6 +6,28 @@ from .enums import OccurenceAction
 
 
 @dataclass
+class OccurenceDesision:
+    """
+    Represents occurence transactions decision.
+    """
+    recurring_id:int
+    scheduled_date:date
+    transaction: Transaction | None
+    action: OccurenceAction = OccurenceAction.ACCEPT
+
+    @property
+    def amount(self) -> float:
+        return self.transaction.amount
+
+    @property
+    def date(self) -> float:
+        return self.transaction.date
+
+    def to_transaction(self) -> Transaction:
+        """The transaction as it should be saved."""
+        return replace(self.transaction, amount=self.amount)
+
+@dataclass
 class RecurringTransactionDisplay:
     """
     Represents recurring ransaction used for display in upcomings table.
@@ -19,19 +41,8 @@ class RecurringTransactionDisplay:
     sub_category_color: str
     days_until_due: int  # negative if overdue
     currency: Currency
-    occurrences: list[Transaction] = field(default_factory=list)
+    occurrences: list[OccurenceDesision] = field(default_factory=list)
 
     @property
     def is_overdue(self) -> bool:
         return self.days_until_due < 0
-
-
-@dataclass(frozen=True)
-class OccurenceDesision:
-    """
-    Represents occurence transactions decision.
-    """
-    recurring_id:int
-    scheduled_date:date
-    action: OccurenceAction
-    transaction: Transaction | None

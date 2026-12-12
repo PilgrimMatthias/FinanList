@@ -1,41 +1,61 @@
-from datetime import datetime
-from PySide6.QtCore import Signal, Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QFrame,
-    QVBoxLayout,
     QHBoxLayout,
-    QWidget,
     QLabel,
     QScrollArea,
     QSizePolicy,
+    QVBoxLayout,
+    QWidget,
 )
-from ..models import RecurringTransactionDisplay
-from app.database.models import RecurringTransaction, Transaction
-from app.core.enums import OperationType, Currency
-from app.core import ExpandToggleButton, PushButton, HLine
+
+from app.core import ExpandToggleButton, HLine, PushButton
+from app.core.enums import Currency, OperationType
+from app.database.models import RecurringTransaction
+
+from ..models import OccurenceDesision, RecurringTransactionDisplay
 from .occurence_row import OccurenceRow
+from .recurring_actions import RecurringMenuButton
 
 
 class DueTransactionRow(QFrame):
+    """
+    Card with all pending occurrences of one recurring transaction.
+
+    Header holds the title, interval, amount and the "⋯" menu (edit / pause / delete
+    recurring). Each occurrence row can be accepted, skipped or deleted (cancelled).
+    """
+
     selection_changed = Signal()
+    edit_requested = Signal(int)
+    pause_requested = Signal(int)
+    delete_requested = Signal(int)
+
     ROW_LIMIT = 10
     COLLAPSE_THRESHOLD = 30
 
     def __init__(self, recurring_display: RecurringTransactionDisplay, parent=None):
         super().__init__(parent)
+
+        # here place variables used in class
         self.rec_display = recurring_display
         self._occurrences = recurring_display.occurrences
 
         # Single source of truth: indices of checked occurrences (checked by default)
         self._checked: set[int] = set(range(len(self._occurrences)))
+        # Indices of deleted (OccurenceAction.CANCEL) occurrences
+        self._cancelled: set[int] = set()
         self.occurences_rows: list[OccurenceRow] = []
         self._rendered = False
 
-        self._create_row()
+        self._init_view()
 
-    def _create_row(self):
+    def _init_view(self):
+        """Build header, buttons row and the occurrence list."""
         self.setObjectName("dueTransactionRow")
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Maximum)
+
+        recurring = self.rec_display.recurring
 
         # Title row
         title_widget = QWidget(self)
@@ -48,23 +68,43 @@ class DueTransactionRow(QFrame):
 
         self.title_label = QLabel(self)
         self.title_label.setObjectName("dueRowTitle")
-        self.title_label.setText(self.rec_display.recurring.title)
+        self.title_label.setText(recurring.title)
 
         self.interval_label = QLabel(self)
         self.interval_label.setObjectName("dueRowInterval")
-        self.interval_label.setText(self.rec_display.recurring.recurrence_interval)
+        self.interval_label.setText(recurring.recurrence_interval)
 
         self.amount_label = QLabel(self)
         self.amount_label.setText(
             self._set_amount(
-                recurring=self.rec_display.recurring,
+                recurring=recurring,
                 currency=self.rec_display.currency,
-                amount=self.rec_display.recurring.amount * len(self._occurrences),
+                amount=recurring.amount * len(self._occurrences),
             )
         )
         self.amount_label.setObjectName("dueRowAmount")
         self.amount_label.setProperty(
-            "operation", self.rec_display.recurring.operation_type.name.lower()
+            "operation", recurring.operation_type.name.lower()
+        )
+
+        self.more_btn = RecurringMenuButton(
+            name=recurring.title,
+            interval=recurring.recurrence_interval,
+            amount_text=self._format_amount(
+                recurring, self.rec_display.currency, recurring.amount
+            ),
+            operation=recurring.operation_type.name.lower(),
+            pending_count=self.pending_count,
+            parent=self,
+        )
+        self.more_btn.edit_requested.connect(
+            lambda: self.edit_requested.emit(self.get_recurring_id())
+        )
+        self.more_btn.pause_requested.connect(
+            lambda: self.pause_requested.emit(self.get_recurring_id())
+        )
+        self.more_btn.delete_requested.connect(
+            lambda: self.delete_requested.emit(self.get_recurring_id())
         )
 
         title_layout.addWidget(self.expand_btn)
@@ -72,6 +112,8 @@ class DueTransactionRow(QFrame):
         title_layout.addWidget(self.interval_label)
         title_layout.addStretch()
         title_layout.addWidget(self.amount_label)
+        title_layout.addSpacing(8)
+        title_layout.addWidget(self.more_btn)
 
         # Buttons row
         buttons_widget = QWidget(self)
@@ -126,13 +168,13 @@ class DueTransactionRow(QFrame):
         buttons_layout.addWidget(self.reset_all_btn)
         buttons_layout.addWidget(self.review_btn)
 
-        # --- Summary (shown instead of rows for capped groups) ---
+        # Summary (shown instead of rows for capped groups)
         self._summary_widget = QLabel("")
         self._summary_widget.setObjectName("dueRowSummary")
         self._summary_widget.setContentsMargins(10, 10, 0, 0)
         self._summary_widget.hide()
 
-        # --- Scroll area holding occurrence rows ---
+        # Scroll area holding occurrence rows
         self.scroll_area = InnerScrollArea()
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setFrameShape(QFrame.NoFrame)
@@ -161,7 +203,7 @@ class DueTransactionRow(QFrame):
         self.hline_1 = HLine()
         self.hline_2 = HLine()
 
-        # --- Main layout ---
+        # Main layout
         main_layout = QVBoxLayout(self)
         main_layout.setSpacing(0)
         main_layout.setContentsMargins(10, 10, 10, 10)
@@ -173,22 +215,35 @@ class DueTransactionRow(QFrame):
         main_layout.addWidget(self._summary_widget)
         main_layout.addWidget(self.scroll_area)
 
+    # ui manipulations
     def reset_all(self):
+        """Reset the amount of every remaining occurrence."""
         for row in self.occurences_rows:
-            row.reset_amount()
+            if not row.is_cancelled():
+                row.reset_amount()
 
-    # Rendering
+    def set_occurences_checked(self, checked: bool):
+        """
+        Check or uncheck all remaining occurrences (dialog-level Select all).
+
+        Args:
+            checked (bool): New checked state.
+        """
+        self._set_all_checked(checked)
+
     def _render_rows(self):
         """Build occurrence row widgets and sync their checkbox to self._checked."""
         if self._rendered:
             return
 
-        for idx, transaction in enumerate(self._occurrences):
-            row = OccurenceRow(transaction=transaction)
+        for idx, occ_decision in enumerate(self._occurrences):
+            row = OccurenceRow(occurence_decision=occ_decision)
             row.set_checked(idx in self._checked)
 
             row.selection_changed.connect(lambda i=idx: self._on_row_toggled(i))
             row.amount_changed.connect(self._on_row_amount_change)
+            row.delete_requested.connect(lambda i=idx: self._on_row_delete(i))
+            row.restore_requested.connect(lambda i=idx: self._on_row_restore(i))
             self.occurences_rows.append(row)
             self.occurences_layout.addWidget(row)
 
@@ -198,13 +253,202 @@ class DueTransactionRow(QFrame):
         self._rendered = True
 
     def _apply_scroll_height(self):
+        """Fit the scroll area to its rows, capped at ROW_LIMIT rows."""
         self.occurences_widget.adjustSize()
         content_h = self.occurences_widget.sizeHint().height()
         cap_h = self._calc_max_height(self.occurences_layout, self.ROW_LIMIT)
         self.scroll_area.setFixedHeight(min(content_h, cap_h))
 
+    def _on_row_toggled(self, idx: int):
+        """
+        Update selection state after a row checkbox changed.
+
+        Args:
+            idx (int): Occurrence index.
+        """
+        if self.occurences_rows[idx].is_checked():
+            self._checked.add(idx)
+        else:
+            self._checked.discard(idx)
+
+        self._update_count_label()
+        self._on_row_amount_change()
+        self.selection_changed.emit()
+
+    def _on_row_delete(self, idx: int):
+        """
+        Delete (cancel) one occurrence: the row stays, crossed out. It is saved
+        when the dialog is confirmed.
+
+        Args:
+            idx (int): Occurrence index.
+        """
+        self.occurences_rows[idx].cancel()
+        self._cancelled.add(idx)
+        self._checked.discard(idx)
+
+        self._update_count_label()
+        self._on_row_amount_change()
+        self.selection_changed.emit()
+
+    def _on_row_restore(self, idx: int):
+        """
+        Restore a crossed-out occurrence as checked.
+
+        Args:
+            idx (int): Occurrence index.
+        """
+        self.occurences_rows[idx].restore()
+        self._cancelled.discard(idx)
+        self._checked.add(idx)
+
+        self._update_count_label()
+        self._on_row_amount_change()
+        self.selection_changed.emit()
+
+    def _confirm_all(self):
+        """Check every remaining occurrence in this group."""
+        self._set_all_checked(True)
+
+    def _skip_all(self):
+        """Uncheck every occurrence in this group."""
+        self._set_all_checked(False)
+
+    def _set_all_checked(self, checked: bool):
+        """
+        Set the checked state of all remaining occurrences.
+
+        Args:
+            checked (bool): New checked state.
+        """
+        self._checked = set(self._active_indices()) if checked else set()
+        if self._rendered:
+            for i, row in enumerate(self.occurences_rows):
+                row.set_checked(i in self._checked)
+        self._update_count_label()
+        self._on_row_amount_change()
+        self.selection_changed.emit()
+
+    def _is_collapsed(self):
+        """Toggle the occurrence list from the expand button."""
+        if not self._rendered:
+            self._on_review_click()
+            return
+
+        self.expand_btn.toggle()
+        self.scroll_area.setVisible(self.expand_btn.is_expanded())
+
+        show = self.scroll_area.isHidden()
+        self.review_btn.setText("Collapse" if not show else "Review")
+        self._summary_widget.setVisible(show)
+
+    def _on_review_click(self):
+        """Render rows on first use and toggle between rows and summary."""
+        if not self._rendered:
+            self._render_rows()
+            self._apply_scroll_height()
+
+        show = self.scroll_area.isHidden()
+        self.scroll_area.setVisible(show)
+        self._summary_widget.setVisible(not show)
+        self.expand_btn.set_expanded(show)
+        self.review_btn.setText("Collapse" if show else "Review")
+
+    def _on_row_amount_change(self):
+        """Recalculate the header amount from checked rows."""
+        if not self._rendered:
+            return
+
+        amount = 0
+        for row in self.occurences_rows:
+            if row.is_checked():
+                amount += row.get_transaction().transaction.amount
+
+        self.amount_label.setText(
+            self._set_amount(
+                recurring=self.rec_display.recurring,
+                currency=self.rec_display.currency,
+                amount=amount,
+            )
+        )
+
+    def _update_count_label(self):
+        """Show "N occurrences · M selected" for the remaining occurrences."""
+        total = self.pending_count()
+        selected = len(self._checked)
+        noun = "occurrence" if total == 1 else "occurrences"
+        self.count_label.setText(f"{total} {noun} · {selected} selected")
+
+    # helpers
+    def get_checked_transactions(self) -> list[OccurenceDesision]:
+        """
+        Get checked occurrences with the values edited in their rows.
+
+        Returns:
+            list[OccurenceDesision]: Checked, not cancelled occurrences.
+        """
+        return [
+            row.get_transaction()
+            for row in self.occurences_rows
+            if row.is_checked() and not row.is_cancelled()
+        ]
+
+    def get_cancelled_transactions(self) -> list[OccurenceDesision]:
+        """
+        Get occurrences deleted with the trash button.
+
+        Returns:
+            list[OccurenceDesision]: Occurrences with OccurenceAction.CANCEL.
+        """
+        return [self._occurrences[i] for i in sorted(self._cancelled)]
+
+    def pending_count(self) -> int:
+        """
+        Count occurrences that were not deleted.
+
+        Returns:
+            int: Number of remaining occurrences.
+        """
+        return len(self._occurrences) - len(self._cancelled)
+
+    def is_all_checked(self) -> bool:
+        """
+        Check if every remaining occurrence is checked.
+
+        Returns:
+            bool: True when all remaining occurrences are checked.
+        """
+        return len(self._checked) == self.pending_count()
+
+    def get_recurring_id(self) -> int:
+        """
+        Get the recurring transaction id of this card.
+
+        Returns:
+            int: Recurring transaction id.
+        """
+        return self.rec_display.recurring.id
+
+    def _active_indices(self) -> list[int]:
+        """
+        Get indices of occurrences that were not deleted.
+
+        Returns:
+            list[int]: Occurrence indices.
+        """
+        return [i for i in range(len(self._occurrences)) if i not in self._cancelled]
+
     def _calc_max_height(self, layout: QVBoxLayout, row_limit: int) -> int:
-        """Height of exactly `row_limit` rows plus separators and margins."""
+        """
+        Height of exactly `row_limit` rows plus separators and margins.
+
+        Args:
+            layout (QVBoxLayout): Layout holding the rows.
+            row_limit (int): Number of rows to fit.
+
+        Returns:
+            int: Height in px.
+        """
         if not self.occurences_rows:
             return 0
 
@@ -228,96 +472,50 @@ class DueTransactionRow(QFrame):
             + margins.bottom()
         )
 
-    # Selection state
-    def _on_row_toggled(self, idx: int):
-        if self.occurences_rows[idx].is_checked():
-            self._checked.add(idx)
-        else:
-            self._checked.discard(idx)
-
-        self._update_count_label()
-        self._on_row_amount_change()
-        self.selection_changed.emit()
-
-    def _confirm_all(self):
-        """Check every occurrence in this group."""
-        self._set_all_checked(True)
-
-    def _skip_all(self):
-        """Uncheck every occurrence in this group."""
-        self._set_all_checked(False)
-
-    def _set_all_checked(self, checked: bool):
-        self._checked = set(range(len(self._occurrences))) if checked else set()
-        if self._rendered:
-            for i, row in enumerate(self.occurences_rows):
-                row.set_checked(i in self._checked)
-        self._update_count_label()
-        self.selection_changed.emit()
-
-    def set_occurences_checked(self, checked: bool):
-        """External API (e.g. dialog-level Select all / Skip all)."""
-        self._set_all_checked(checked)
-
-    def get_checked_transactions(self) -> list[Transaction]:
-        transactions = []
-        for occurence_row in self.occurences_rows:
-            if occurence_row.is_checked():
-                transactions.append(occurence_row.get_transaction())
-
-        return transactions
-        # return [self._occurrences[i] for i in sorted(self._checked)]
-
-    def is_all_checked(self) -> bool:
-        return len(self._checked) == len(self._occurrences)
-
-    def get_recurring_id(self) -> int:
-        return self.rec_display.recurring.id
-
-    # Expand
-    def _is_collapsed(self):
-        if not self._rendered:
-            self._on_review_click()
-            return
-
-        self.expand_btn.toggle()
-        self.scroll_area.setVisible(self.expand_btn.is_expanded())
-
-        show = self.scroll_area.isHidden()
-        self.review_btn.setText("Collapse" if not show else "Review")
-        self._summary_widget.setVisible(show)
-
-    def _on_review_click(self):
-        if not self._rendered:
-            self._render_rows()
-            self._apply_scroll_height()
-
-        show = self.scroll_area.isHidden()
-        self.scroll_area.setVisible(show)
-        self._summary_widget.setVisible(not show)
-        self.expand_btn.set_expanded(show)
-        self.review_btn.setText("Collapse" if show else "Review")
-
-    # helpers
-    def _update_count_label(self):
-        total = len(self._occurrences)
-        selected = len(self._checked)
-        noun = "occurrence" if total == 1 else "occurrences"
-        self.count_label.setText(f"{total} {noun} · {selected} selected")
-
     def _set_amount(
         self, recurring: RecurringTransaction, currency: Currency, amount: float = None
-    ):
+    ) -> str:
+        """
+        Header amount text, or "Nothing selected" when no row is checked.
+
+        Args:
+            recurring (RecurringTransaction): Recurring transaction.
+            currency (Currency): Wallet currency.
+            amount (float): Sum of the checked amounts.
+
+        Returns:
+            str: Amount text.
+        """
         if len(self._checked) == 0:
             return "Nothing selected"
-        else:
-            amount = amount or recurring.amount
-            sign = "+" if recurring.operation_type == OperationType.INCOME else "\u2212"
-            return f"{sign}{amount:,.2f} {currency.name}".replace(",", " ").replace(
-                ".", ","
-            )
+        return self._format_amount(recurring, currency, amount or recurring.amount)
 
-    def _set_summary_text(self):
+    def _format_amount(
+        self, recurring: RecurringTransaction, currency: Currency, amount: float
+    ) -> str:
+        """
+        Format a signed amount with currency, e.g. "−10,00 EUR".
+
+        Args:
+            recurring (RecurringTransaction): Recurring transaction (for the sign).
+            currency (Currency): Wallet currency.
+            amount (float): Amount to format.
+
+        Returns:
+            str: Formatted amount.
+        """
+        sign = "+" if recurring.operation_type == OperationType.INCOME else "−"
+        return f"{sign}{amount:,.2f} {currency.name}".replace(",", " ").replace(
+            ".", ","
+        )
+
+    def _set_summary_text(self) -> str:
+        """
+        Date range text shown for collapsed groups.
+
+        Returns:
+            str: "dd.mm.yyyy" or "dd.mm.yyyy -> dd.mm.yyyy".
+        """
         dates = [t.date for t in self._occurrences]
         min_date = min(dates)
         max_date = max(dates)
@@ -328,27 +526,18 @@ class DueTransactionRow(QFrame):
             return f"{fmt(min_date)}"
         return f"{fmt(min_date)} -> {fmt(max_date)}"
 
-    def _on_row_amount_change(self):
-        """Change amount label sum on occurence row amount change"""
-        amount = 0
-        for row in self.occurences_rows:
-            if row.is_checked():
-                temp_amount = row.get_transaction().amount
-                amount += temp_amount
-        self.amount_label.setText(
-            self._set_amount(
-                recurring=self.rec_display.recurring,
-                currency=self.rec_display.currency,
-                amount=amount,
-            )
-        )
-
 
 class InnerScrollArea(QScrollArea):
     """Scroll area that hands wheel events to its parent when at a scroll limit,
     so nesting inside another scroll area doesn't trap the user."""
 
     def wheelEvent(self, event):
+        """
+        Pass the wheel event on to the parent at the top or bottom limit.
+
+        Args:
+            event (QWheelEvent): Wheel event.
+        """
         bar = self.verticalScrollBar()
         at_top = bar.value() == bar.minimum()
         at_bottom = bar.value() == bar.maximum()

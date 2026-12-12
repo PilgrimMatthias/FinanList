@@ -70,11 +70,8 @@ def build_forecast(inputs: ForecastInputs) -> list[ForecastMonth]:
         if is_current:
             actuals = inputs.actuals_to_date
 
-            # Income is the planned figure unless more has already arrived
-            # than planned - a bonus, say. Never replace it with actuals
-            # outright: a small refund early in the month would otherwise
-            # become the whole month's income.
-            income = max(planned_income, actuals.income)
+            # Income from current month
+            income = actuals.income
 
             expenses = actuals.expenses + scheduled["expenses"]
             savings = actuals.savings + scheduled["savings"]

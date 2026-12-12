@@ -2526,3 +2526,127 @@ QLabel#welcomeShowHint {
 QFrame#sidebar[collapsed="true"] QPushButton#userChip {
     padding: 0px;
 }
+
+
+/*
+   21. PENDING RECURRING - DELETE / RESET ACTIONS
+   app/features/upcoming/widgets/recurring_actions.py
+*/
+
+/* Row: delete this occurrence (icon-only, 36x36) */
+QPushButton#occurrenceDeleteButton {
+    background-color: {{expense-tint}};
+    border: 1px solid {{expense-border}};
+    border-radius: 10px;
+    padding: 0px;
+}
+
+QPushButton#occurrenceDeleteButton:hover,
+QPushButton#occurrenceDeleteButton:focus {
+    border: 2px solid {{expense}};
+}
+
+QPushButton#occurrenceDeleteButton:pressed {
+    background-color: {{expense-border}};
+}
+
+/* Row: reset amount - text ("Reset") or icon-only (36x36) */
+QPushButton#occurrenceResetButton {
+    background-color: {{surface-sunken}};
+    color: {{ink}};
+    border: 1px solid {{surface-sunken}};
+    border-radius: 10px;
+    padding: 0px 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+QPushButton#occurrenceResetButton[iconOnly="true"] {
+    border-color: {{border}};
+    padding: 0px;
+}
+
+QPushButton#occurrenceResetButton:hover {
+    background-color: {{surface-hover}};
+    border-color: {{border-control}};
+}
+
+QPushButton#occurrenceResetButton:focus {
+    border: 2px solid {{focus}};
+}
+
+/* Card header: "..." menu button */
+QToolButton#recurringMoreButton {
+    background-color: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 0px;
+}
+
+QToolButton#recurringMoreButton:hover,
+QToolButton#recurringMoreButton:open {
+    background-color: {{mint-100}};
+    border-color: {{mint-200}};
+}
+
+QToolButton#recurringMoreButton::menu-indicator {
+    image: none;
+    width: 0px;
+}
+
+QMenu#recurringMenu {
+    min-width: 220px;
+}
+
+/* "Delete recurring..." row inside the menu (a QWidgetAction) */
+QPushButton#menuDangerItem {
+    background-color: transparent;
+    color: {{expense}};
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+QPushButton#menuDangerItem:hover {
+    background-color: {{expense-tint}};
+}
+
+/* Confirmation dialog */
+QDialog#confirmDeleteDialog {
+    background-color: {{surface}};
+}
+
+QLabel#confirmDeleteIcon {
+    background-color: {{expense-tint}};
+    border-radius: 22px;
+    qproperty-alignment: AlignCenter;
+}
+
+QLabel#confirmDeleteTitle {
+    font-size: 20px;
+    font-weight: 700;
+    color: {{ink}};
+}
+
+QLabel#confirmDeleteBody {
+    font-size: 14px;
+    color: {{ink-muted}};
+}
+
+/* Row: crossed-out (deleted) occurrence - trash becomes a neutral Undo */
+QPushButton#occurrenceDeleteButton[mode="undo"] {
+    background-color: {{surface-sunken}};
+    border: 1px solid {{border}};
+}
+
+QPushButton#occurrenceDeleteButton[mode="undo"]:hover,
+QPushButton#occurrenceDeleteButton[mode="undo"]:focus {
+    border: 2px solid {{border-control}};
+}
+
+QLabel#occurrenceTimeline[cancelled="true"] {
+    color: {{expense}};
+}

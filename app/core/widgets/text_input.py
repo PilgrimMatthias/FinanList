@@ -1,14 +1,15 @@
-from PySide6.QtCore import Qt, QEvent, QRect, QLocale
+from PySide6.QtCore import QEvent, QLocale, QRect, Qt
 from PySide6.QtGui import QDoubleValidator, QPainter, QPen
-from app.core.theme.palette import Palette
 from PySide6.QtWidgets import (
-    QWidget,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
-    QVBoxLayout,
     QTextEdit,
-    QHBoxLayout,
+    QVBoxLayout,
+    QWidget,
 )
+
+from app.core.theme.palette import Palette
 
 
 class TextInput(QWidget):
@@ -112,11 +113,15 @@ class TextInput(QWidget):
         if not isinstance(self.text_input, QLineEdit):
             return
         self.text_input.setObjectName("amountInput")
-        self.text_input.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.text_input.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
         if not hasattr(self, "_sign_label"):
             self._sign_label = QLabel(self.text_input)
             self._sign_label.setObjectName("amountSign")
-            self._sign_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            self._sign_label.setAttribute(
+                Qt.WidgetAttribute.WA_TransparentForMouseEvents
+            )
             self.text_input.installEventFilter(self)
         self._sign_label.setText(sign or "")
         self._sign_label.setProperty("operation", operation)
@@ -132,14 +137,21 @@ class TextInput(QWidget):
         label.move(14, (self.text_input.height() - label.height()) // 2)
 
     def eventFilter(self, obj, event):
-        if obj is self.text_input and event.type() in (QEvent.Type.Resize, QEvent.Type.Show):
+        if obj is self.text_input and event.type() in (
+            QEvent.Type.Resize,
+            QEvent.Type.Show,
+        ):
             self._place_sign()
         return super().eventFilter(obj, event)
 
     def get_value(self):
         """get value from line edit"""
         if self.validate_number:
-            return float(self.text_input.text().replace(" ", "").replace(",", "."))
+            return (
+                float(self.text_input.text().replace(" ", "").replace(",", "."))
+                if self.text_input.text() != ""
+                else 0.0
+            )
 
         if isinstance(self.text_input, QTextEdit):
             return self.text_input.toPlainText().strip()

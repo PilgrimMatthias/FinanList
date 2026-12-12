@@ -1,15 +1,18 @@
 from PySide6.QtWidgets import (
-    QMainWindow,
-    QWidget,
-    QHBoxLayout,
-    QVBoxLayout,
     QFrame,
-    QStackedWidget,
+    QHBoxLayout,
+    QMainWindow,
+    QMenu,
     QScrollArea,
     QSizePolicy,
-    QMenu,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
     QWidgetAction,
 )
+
+from app.config import APP_NAME, WINDOW_HEIGHT, WINDOW_WIDTH
+from app.core import AppState, CollapsibleSidebar, PushButton, center_window
 from app.database.connection import Database
 from app.database.repositories import (
     CategoryRepo,
@@ -19,35 +22,32 @@ from app.database.repositories import (
     UserRepo,
     WalletRepo,
 )
-from app.core import AppState, CollapsibleSidebar, PushButton, center_window
-
-from app.config import APP_NAME, WINDOW_HEIGHT, WINDOW_WIDTH
 from app.features import (
-    WelcomeDialog,
-    DashboardView,
-    DashboardService,
-    AnalysisView,
     AnalysisService,
-    HistoryView,
+    AnalysisView,
+    AuthService,
+    AuthView,
+    CategoriesView,
+    CategoryService,
+    DashboardService,
+    DashboardView,
+    DueTransactionDialog,
     HistoryService,
+    HistoryView,
+    ImporterService,
     InvestmentView,
+    ProfileService,
+    ProfileView,
     SavingsView,
     SettingsService,
     SettingsView,
-    UpcomingView,
-    UpcomingService,
-    DueTransactionDialog,
-    WalletsView,
-    WalletService,
-    CategoriesView,
-    CategoryService,
-    ProfileView,
-    ProfileService,
-    AuthView,
-    AuthService,
-    TransactionView,
     TransactionService,
-    ImporterService,
+    TransactionView,
+    UpcomingService,
+    UpcomingView,
+    WalletService,
+    WalletsView,
+    WelcomeDialog,
 )
 
 
@@ -126,6 +126,7 @@ class MainWindow(QMainWindow):
             transaction_repo=self.transaction_repo,
             recurring_transaction_repo=self.recurring_repo,
             upcoming_service=self.upcoming_service,
+            transaction_service=self.transaction_service,
             user_repo=self.user_repo,
             app_state=self.app_state,
         )
@@ -402,7 +403,11 @@ class MainWindow(QMainWindow):
         self._due_check_done = True
         self._show_welcome_once()
         if self.upcoming_service.get_due_count(wallet_id) > 0:
-            dialog = DueTransactionDialog(service=self.upcoming_service, parent=self)
+            dialog = DueTransactionDialog(
+                service=self.upcoming_service,
+                transaction_service=self.transaction_service,
+                parent=self,
+            )
             dialog.exec()
 
     def _show_welcome_once(self):

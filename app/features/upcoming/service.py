@@ -7,6 +7,7 @@ from datetime import datetime
 from app.core.enums import Currency, RecurrenceInterval
 from dateutil.relativedelta import relativedelta
 from app.core.exceptions import ValidationError
+from .models import OccurenceDesision
 
 
 class UpcomingService:
@@ -95,7 +96,13 @@ class UpcomingService:
                         merchant=temp_recurring.merchant,
                         recurring_id=temp_recurring.id,
                     )
-                    pending_transactions.append(transaction)
+                    occ_decision = OccurenceDesision(
+                        recurring_id= temp_recurring.id,
+                        scheduled_date=occurrence_date,
+                        transaction=transaction
+                    )
+                    # pending_transactions.append(transaction)
+                    pending_transactions.append(occ_decision)
 
                 if temp_recurring.recurrence_interval == RecurrenceInterval.DOES_NOT_REPEAT:
                     break
@@ -125,10 +132,30 @@ class UpcomingService:
 
         self.app_state.emit_recurring_transaction_change()
 
-    def confirm_transactions(self, transactions: list[Transaction]):
-        """Confirm transactions"""
+    def set_active(self, recurring_id: int, is_active: bool) -> None:
+        """
+        Activate or deactivate a recurring transaction explicitly.
+
+        Args:
+            recurring_id (int): Recurring transaction id.
+            is_active (bool): New active state.
+        """
+        self.recurring_transaction_repo.set_active(
+            recurring_id=recurring_id, is_active=is_active
+        )
+
+        self.app_state.emit_recurring_transaction_change()
+
+    def confirm_transactions(self, occurence_decisions: list[OccurenceDesision]):
+        """
+        Save accepted occurrences as transactions.
+
+        Args:
+            occurence_decisions (list[OccurenceDesision]): Accepted occurrences.
+        """
         with self.transaction_repo.db.transaction():
-            for transaction in transactions:
+            for occ_decision in occurence_decisions:
+                transaction = occ_decision.transaction
                 transaction.date = cast_datetime_to_str(
                     transaction.date, format="%Y-%m-%d"
                 )
@@ -186,26 +213,38 @@ class UpcomingService:
     def advance_recurrings(
         self,
         recurrings: list[RecurringTransactionDisplay],
-        confirmed: list[Transaction],
+        confirmed: list[OccurenceDesision],
+        cancelled: list[OccurenceDesision] = (),
     ):
-        """Advance recurring transaction"""
+        """
+        Move NEXT_DUE_DATE of each recurring past its resolved occurrences.
 
-        # Advance each recurring based on what was confirmed
-        confirmed_dates_by_recurring = {}
-        for t in confirmed:
-            transaction_date = cast_str_to_datetime(t.date)
-            confirmed_dates_by_recurring.setdefault(t.recurring_id, set()).add(transaction_date)
+        Accepted and cancelled (deleted) occurrences both count as resolved. The
+        due date stays at the earliest unresolved (skipped) occurrence, so it
+        shows up again on the next launch. Limitation: a cancelled occurrence
+        that is later than a skipped one shows up again too, because only one
+        due date is stored per recurring.
+
+        Args:
+            recurrings (list[RecurringTransactionDisplay]): Groups shown in the dialog.
+            confirmed (list[OccurenceDesision]): Accepted occurrences.
+            cancelled (list[OccurenceDesision]): Deleted occurrences, no transaction is created.
+        """
+        resolved_dates_by_recurring = {}
+        for occ_dec in [*confirmed, *cancelled]:
+            scheduled_date = cast_str_to_datetime(occ_dec.scheduled_date)
+            resolved_dates_by_recurring.setdefault(occ_dec.recurring_id, set()).add(scheduled_date)
 
         for group in recurrings:
             recurring = group.recurring
-            confirmed_dates = confirmed_dates_by_recurring.get(recurring.id, set())
-            print(confirmed_dates)
+            resolved_dates = resolved_dates_by_recurring.get(recurring.id, set())
 
-            # Earliest occurrence NOT confirmed
+            # Earliest occurrence NOT resolved
             unconfirmed = [
-                occ.date for occ in group.occurrences if occ.date not in confirmed_dates
+                cast_str_to_datetime(occ.scheduled_date)
+                for occ in group.occurrences
+                if cast_str_to_datetime(occ.scheduled_date) not in resolved_dates
             ]
-            print(unconfirmed)
 
             if unconfirmed:
                 # Floor stays at earliest unconfirmed → it reappears next launch

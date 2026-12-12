@@ -1,10 +1,20 @@
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout
-from .service import DashboardService
-from app.core.app_state import AppState
-from .widgets import BalanceTile, MonthTile, DueTile, CategoryBars, RecentOperationCard, UpcomingCard
 from datetime import datetime
+
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
+
+from app.core.app_state import AppState
 from app.features.upcoming.widgets.due_transaction_dialog import DueTransactionDialog
+
+from .service import DashboardService
+from .widgets import (
+    BalanceTile,
+    CategoryBars,
+    DueTile,
+    MonthTile,
+    RecentOperationCard,
+    UpcomingCard,
+)
 
 
 class DashboardView(QWidget):
@@ -28,7 +38,6 @@ class DashboardView(QWidget):
         self.app_state.transaction_changed.connect(self._reload)
         self.app_state.recurring_transaction_changed.connect(self._reload)
 
-
         self._init_view()
 
     def _init_view(self):
@@ -43,7 +52,9 @@ class DashboardView(QWidget):
         self.name_label.setObjectName("dashboardNameLabel")
 
         self.month_label = QLabel(self)
-        self.month_label.setText(f"{datetime.today().strftime("%A, %d %B %Y")}".capitalize())
+        self.month_label.setText(
+            f"{datetime.today().strftime('%A, %d %B %Y')}".capitalize()
+        )
         self.month_label.setObjectName("dashboardDate")
 
         welcome_row_layout.addWidget(self.name_label)
@@ -62,9 +73,9 @@ class DashboardView(QWidget):
         self.due_tile = DueTile(due_count=self._due_count)
         self.due_tile.review_signal.connect(self._show_due_dialog)
 
-        top_row_layout.addWidget(self.balance_tile,stretch=11)
-        top_row_layout.addWidget(self.month_tile,stretch=13)
-        top_row_layout.addWidget(self.due_tile,stretch=9)
+        top_row_layout.addWidget(self.balance_tile, stretch=11)
+        top_row_layout.addWidget(self.month_tile, stretch=13)
+        top_row_layout.addWidget(self.due_tile, stretch=9)
 
         # Middle row
         middle_row = QWidget(self)
@@ -85,9 +96,13 @@ class DashboardView(QWidget):
         bottom_row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.recent_operations_card = RecentOperationCard()
-        self.recent_operations_card.review_signal.connect(lambda: self.review_recent_signal.emit())
+        self.recent_operations_card.review_signal.connect(
+            lambda: self.review_recent_signal.emit()
+        )
         self.upcomings_card = UpcomingCard()
-        self.upcomings_card.review_signal.connect(lambda: self.review_upcoming_signal.emit())
+        self.upcomings_card.review_signal.connect(
+            lambda: self.review_upcoming_signal.emit()
+        )
 
         bottom_row_layout.addWidget(self.recent_operations_card, stretch=3)
         bottom_row_layout.addWidget(self.upcomings_card, stretch=2)
@@ -103,7 +118,6 @@ class DashboardView(QWidget):
         main_layout.addWidget(middle_row)
         main_layout.addWidget(bottom_row, stretch=1)
 
-
     def _reload(self, wallet_id: int = None):
         """Full reload — model + UI"""
         if wallet_id is None or self.app_state._active_user_id is None:
@@ -117,40 +131,26 @@ class DashboardView(QWidget):
         wallet = self.service.get_wallet(wallet_id=wallet_id)
         balance = self.service.get_balance(wallet_id=wallet_id)
         today = datetime.today()
-        current_month=self.service.get_current_month_name()
+        current_month = self.service.get_current_month_name()
 
         month_summary = self.service.get_month_summary(
-            wallet_id=wallet_id,
-            year = today.year,
-            month=today.month
+            wallet_id=wallet_id, year=today.year, month=today.month
         )
         categories_total = self.service.get_category_totals(
-            wallet_id=wallet_id,
-            year=today.year,
-            month=today.month,
-            top_n=3
+            wallet_id=wallet_id, year=today.year, month=today.month, top_n=3
         )
 
-        recent_operations = self.service.get_recent(
-            wallet_id = wallet_id,
-            limit = 5
-        )
+        recent_operations = self.service.get_recent(wallet_id=wallet_id, limit=5)
 
-        upcoming_operations = self.service.get_upcomings(
-            wallet_id = wallet_id,
-            limit = 5
-        )
+        upcoming_operations = self.service.get_upcomings(wallet_id=wallet_id, limit=5)
 
         # Update widgets
         self.name_label.setText(f"Hello, {user_name}")
         self.balance_tile.set_data(
-            balance=balance,
-            currency=wallet.currency,
-            wallet_name=wallet.name
+            balance=balance, currency=wallet.currency, wallet_name=wallet.name
         )
         self.month_tile.set_data(
-            current_month=current_month,
-            month_summary=month_summary
+            current_month=current_month, month_summary=month_summary
         )
 
         self._due_count = self.service.get_due_count(wallet_id=wallet_id)
@@ -158,9 +158,9 @@ class DashboardView(QWidget):
         self.due_tile.set_data(due_count=self._due_count)
 
         self.category_bars.set_data(
-            categories_total = categories_total,
-            currency = wallet.currency,
-            month = current_month
+            categories_total=categories_total,
+            currency=wallet.currency,
+            month=current_month,
         )
 
         self.recent_operations_card.set_data(transactions=recent_operations)
@@ -169,10 +169,11 @@ class DashboardView(QWidget):
 
     def _show_due_dialog(self):
         """Shows due dialog to confirm transactions"""
-    
+
         if self._due_count > 0:
             dialog = DueTransactionDialog(
                 service=self.service.upcoming_service,
+                transaction_service=self.service.transaction_service,
                 parent=self,
             )
-            dialog.exec()  
+            dialog.exec()
