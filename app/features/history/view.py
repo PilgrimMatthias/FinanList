@@ -15,8 +15,9 @@ from PySide6.QtWidgets import (
 )
 from app.core import Frame, PushButton, show_error, show_confirmation, SvgIcon
 from app.core.exceptions import ValidationError
-from app.core.constants import DEF_TRANSACTION_EXPORT_FILE_NAME
+from app.core.constants import DEF_TRANSACTION_EXPORT_FILE_NAME, FILE_NAMES_CONTEXT, file_text
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.config import SEARCH_ICON, EMPTY_TRANSACTIONS
 from .service import HistoryService
 from .widgets.history_table import HistoryTableModel
@@ -35,7 +36,7 @@ from app.features.importer.view import ImporterView
 
 
 # Placeholder — just enough to test sidebar switching
-class HistoryView(QWidget):
+class HistoryView(Retranslatable, QWidget):
     SORT_KEYS = {
         1: "title",
         2: "merchant",
@@ -81,7 +82,6 @@ class HistoryView(QWidget):
         top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
-            text="Select",
             alternate_look=True,
             width=96,
             height=32,
@@ -90,7 +90,6 @@ class HistoryView(QWidget):
         )
 
         self.select_all_btn = PushButton(
-            text="Select all",
             alternate_look=True,
             width=96,
             height=32,
@@ -100,7 +99,6 @@ class HistoryView(QWidget):
         self.select_all_btn.hide()
 
         self.export_btn = PushButton(
-            text="Export",
             alternate_look=True,
             width=96,
             height=32,
@@ -109,7 +107,6 @@ class HistoryView(QWidget):
         )
 
         self.import_btn = PushButton(
-            text="Import",
             alternate_look=True,
             width=96,
             height=32,
@@ -119,7 +116,6 @@ class HistoryView(QWidget):
         self.import_btn.setVisible(self.importer_service is not None)
 
         self.delete_btn = PushButton(
-            text="Delete",
             object_name="dangerButton",
             width=96,
             height=32,
@@ -130,7 +126,6 @@ class HistoryView(QWidget):
 
         self.search_box = QLineEdit(self)
         self.search_box.setObjectName("searchInput")
-        self.search_box.setPlaceholderText("Search transactions…")
         self.search_box.setMinimumWidth(250)
         self.search_box.setMaximumWidth(400)
         self.search_box.editingFinished.connect(self._on_editing_finished)
@@ -197,16 +192,10 @@ class HistoryView(QWidget):
         empty_tr_icon.setFixedSize(80, 80)
 
         self.ntd_top_label = QLabel(self)
-        self.ntd_top_label.setText(
-            "No transactions yet.",
-        )
         self.ntd_top_label.setObjectName("not_tr_label")
         self.ntd_top_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.ntd_bottom_label = QLabel(self)
-        self.ntd_bottom_label.setText(
-            'Click "Add transaction" in the sidebar to record your first one.',
-        )
         self.ntd_bottom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         no_tr_in_db_layout.addStretch()
@@ -240,6 +229,21 @@ class HistoryView(QWidget):
 
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text in the active language, following the current state."""
+        selection = self.history_table_model.is_selection_mode
+        self.select_btn.setText(self.tr("Cancel") if selection else self.tr("Select"))
+        self.export_btn.setText(self.tr("Export selected") if selection else self.tr("Export"))
+        self.import_btn.setText(self.tr("Import"))
+        self.search_box.setPlaceholderText(self.tr("Search transactions…"))
+        self._set_select_all_text()
+        self._on_checkbox_clicked()
+        self._set_empty_state_texts()
+        self.history_table_model.retranslate()
+        self.history_table.viewport().update()
 
     def _reload(self, wallet_id: int = None):
         """Full reload — model + UI"""
@@ -278,31 +282,35 @@ class HistoryView(QWidget):
         if not self.history_table_model.is_selection_mode:
             return
 
-        if self.history_table_model.all_selected():
-            self.select_all_btn.setText("Deselect all")
+        self._set_select_all_text()
+
+    def _set_select_all_text(self):
+        """Set "Select all" / "Deselect all" for the current selection."""
+        if self.history_table_model.is_selection_mode and self.history_table_model.all_selected():
+            self.select_all_btn.setText(self.tr("Deselect all"))
         else:
-            self.select_all_btn.setText("Select all")
+            self.select_all_btn.setText(self.tr("Select all"))
+
+    def _set_empty_state_texts(self):
+        """Set the empty state texts: no transactions at all, or none matching."""
+        if self._total_wallet_count == 0:
+            self.ntd_top_label.setText(self.tr("No transactions yet."))
+            self.ntd_bottom_label.setText(
+                self.tr('Click "Add transaction" in the sidebar to record your first one.')
+            )
+        else:
+            self.ntd_top_label.setText(self.tr("No transactions found."))
+            self.ntd_bottom_label.setText("")
 
     def _update_empty_state(self):
 
         # Show state based on number of transactions
         if self._total_wallet_count == 0:
             self.stacked_states.setCurrentIndex(1)
-
-            self.ntd_top_label.setText(
-                "No transactions yet.",
-            )
-            self.ntd_bottom_label.setText(
-                'Click "Add transaction" in the sidebar to record your first one.',
-            )
+            self._set_empty_state_texts()
 
         elif self.history_table_model.rowCount() == 0 and self._total_wallet_count > 0:
-            self.ntd_top_label.setText(
-                "No transactions found.",
-            )
-            self.ntd_bottom_label.setText(
-                "",
-            )
+            self._set_empty_state_texts()
             self.stacked_states.setCurrentIndex(1)
         else:
             self.stacked_states.setCurrentIndex(0)
@@ -319,8 +327,9 @@ class HistoryView(QWidget):
         self.history_table.setColumnHidden(0, False)
         self.history_table_model.set_selection_mode(True)
 
-        self.select_btn.setText("Cancel")
-        self.export_btn.setText("Export selected")
+        self.select_btn.setText(self.tr("Cancel"))
+        self.export_btn.setText(self.tr("Export selected"))
+        self.import_btn.hide()
         self.export_btn.set_width(120)
         self.select_all_btn.show()
         self.delete_btn.show()
@@ -330,10 +339,11 @@ class HistoryView(QWidget):
         self.history_table.setColumnHidden(0, True)
         self.history_table_model.set_selection_mode(False)
 
-        self.select_btn.setText("Select")
-        self.export_btn.setText("Export")
-        self.select_all_btn.setText("Select all")
+        self.select_btn.setText(self.tr("Select"))
+        self.export_btn.setText(self.tr("Export"))
+        self.select_all_btn.setText(self.tr("Select all"))
         self.export_btn.set_width(100)
+        self.import_btn.show()
         self.select_all_btn.hide()
         self.delete_btn.hide()
 
@@ -341,10 +351,7 @@ class HistoryView(QWidget):
         """On select all button click - toggle selecction in table model and changes btn names"""
         self.history_table_model.toggle_select_all()
 
-        if self.history_table_model.all_selected():
-            self.select_all_btn.setText("Deselect all")
-        else:
-            self.select_all_btn.setText("Select all")
+        self._set_select_all_text()
 
     def _on_header_clicked(self, section: int):
         """On table view header click - triggers sorting mechanism"""
@@ -382,9 +389,9 @@ class HistoryView(QWidget):
         """On check box click in table - sets delete btn text with proper number of selected rows"""
         selected_count = len(self.history_table_model.get_selected_ids())
         if selected_count > 0:
-            self.delete_btn.setText(f"Delete ({selected_count})")
+            self.delete_btn.setText(self.tr("Delete ({0})").format(selected_count))
         else:
-            self.delete_btn.setText("Delete")
+            self.delete_btn.setText(self.tr("Delete"))
 
     def _on_delete_clicked(self):
         """On delete click - ask user about deletion - delets selected ids.
@@ -394,13 +401,13 @@ class HistoryView(QWidget):
         transactions_to_delete = self.history_table_model.get_selected_ids()
 
         if len(transactions_to_delete) == 0:
-            message = "No transactions to delete!\nSelect transaction to delete them"
-            show_error(self, message=message, title="Delete error")
+            message = self.tr("No transactions to delete!\nSelect transaction to delete them")
+            show_error(self, message=message, title=self.tr("Delete error"))
             return
 
-        message = f"Delete {len(transactions_to_delete)} transactions?\n\n"
+        message = self.tr("Delete %n transaction(s)?", "", len(transactions_to_delete)) + "\n\n"
         if show_confirmation(
-            self, message, title="Delete transactions", confirm_text="Delete"
+            self, message, title=self.tr("Delete transactions"), confirm_text=self.tr("Delete")
         ):
             try:
                 self.service.delete_transactions(transactions_to_delete)
@@ -417,22 +424,22 @@ class HistoryView(QWidget):
         transactions_to_export = self.history_table_model.get_selected_ids()
 
         if len(transactions_to_export) == 0:
-            message = "Do you want to export all transactions?"
+            message = self.tr("Do you want to export all transactions?")
             transactions_to_export = self.service.get_all_transactions_ids(
                 wallet_id=self.app_state.active_wallet_id
             )
         else:
-            message = (
-                f"Do you want to export {len(transactions_to_export)} transactions?"
+            message = self.tr(
+                "Do you want to export %n transaction(s)?", "", len(transactions_to_export)
             )
 
         if show_confirmation(
-            self, message, title="Export transactions", confirm_text="Export"
+            self, message, title=self.tr("Export transactions"), confirm_text=self.tr("Export")
         ):
             save_path, selected_filter = QFileDialog.getSaveFileName(
                 self,
                 self.tr("Save File"),
-                DEF_TRANSACTION_EXPORT_FILE_NAME.format(
+                file_text(DEF_TRANSACTION_EXPORT_FILE_NAME, FILE_NAMES_CONTEXT).format(
                     date=datetime.today().strftime("%d-%m-%Y")
                 ),
                 self.tr("Excel (*.xlsx);;Comma-separated values (*.csv)"),

@@ -49,3 +49,11 @@ class UserProfileWidget(QWidget):
         self.widget_layout.addWidget(
             self.name_label, alignment=Qt.AlignmentFlag.AlignTop
         )
+
+    def set_username(self, username: str) -> None:
+        """Set the name shown under the circle.
+
+        Args:
+            username (str): Text to display.
+        """
+        self.name_label.setText(username)

@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from app.core import AppState
 from app.database.repositories import (
     WalletRepo,
@@ -8,7 +9,12 @@ from app.database.repositories import (
 from app.database.models import Wallet, Category
 from app.core.enums import Currency, OperationType
 from app.core.exceptions import ValidationError
-from app.core.constants import DEFAULT_MAIN_CATEGORIES, DEFAULT_SUB_CATEGORIES
+from app.core.constants import (
+    DEFAULT_INCOME_CATEGORY,
+    DEFAULT_MAIN_CATEGORIES,
+    DEFAULT_SUB_CATEGORIES,
+    default_name,
+)
 from .models import WalletSummary, PlanSuggestion
 from datetime import date
 from app.core.utils import month_window
@@ -63,7 +69,7 @@ class WalletService:
         for main_category in DEFAULT_MAIN_CATEGORIES:
             temp_main_category = Category(
                 wallet_id=wallet_id,
-                name=main_category,
+                name=default_name(main_category),
                 operation_type=OperationType.EXPENSE,
             )
             temp_main_category = self.category_repo.create(temp_main_category)
@@ -71,7 +77,7 @@ class WalletService:
             for sub_category in DEFAULT_SUB_CATEGORIES:
                 temp_sub_category = Category(
                     wallet_id=wallet_id,
-                    name=sub_category,
+                    name=default_name(sub_category),
                     operation_type=OperationType.EXPENSE,
                     parent_id=temp_main_category.id,
                 )
@@ -80,7 +86,7 @@ class WalletService:
             if main_category == "Private":
                 temp_sub_category = Category(
                     wallet_id=wallet_id,
-                    name="Income",
+                    name=default_name(DEFAULT_INCOME_CATEGORY),
                     operation_type=OperationType.INCOME,
                     parent_id=temp_main_category.id,
                 )
@@ -108,11 +114,11 @@ class WalletService:
         """Creates wallet in database"""
         # Validation
         if not name.strip():
-            raise ValidationError("Name is required")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Name is required"))
         if currency is None:
-            raise ValidationError("Currency is required")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Currency is required"))
         if currency not in Currency:
-            raise ValidationError("Currency must be valid")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Currency must be valid"))
 
         # Define wallet
         wallet = Wallet(
@@ -137,11 +143,11 @@ class WalletService:
         """Updates wallet"""
         # Validation
         if not wallet.name.strip():
-            raise ValidationError("Name is required")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Name is required"))
 
         wallet_in_db = self.wallet_repo.get_by_id(id=wallet.id)
         if wallet_in_db.currency != wallet.currency:
-            raise ValidationError("Currency can not be changed!")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Currency can not be changed!"))
 
         wallet = self.wallet_repo.update(wallet=wallet)
         self.app_state.wallet_changed.emit(wallet.id)
@@ -149,7 +155,7 @@ class WalletService:
     def delete_wallet(self, wallet_id: int):
         """Deletes wallet by id"""
         if self.app_state.active_wallet_id == wallet_id:
-            raise ValidationError("Wallet is active! Can not delete active wallet!")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Wallet is active! Can not delete active wallet!"))
 
         self.wallet_repo.delete_by_id(wallet_id=wallet_id)
         self.app_state.wallet_changed.emit(wallet_id)
@@ -159,9 +165,9 @@ class WalletService:
         wallet = self.wallet_repo.get_by_id(id=wallet_id)
 
         if wallet is None:
-            raise ValidationError("Wallet does not exists!")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Wallet does not exists!"))
         if wallet.user_id != self.app_state.active_user_id:
-            raise ValidationError("Wallet does not belong to current user!")
+            raise ValidationError(QCoreApplication.translate("WalletService", "Wallet does not belong to current user!"))
 
         self.app_state.set_active_wallet(wallet_id=wallet_id)
 

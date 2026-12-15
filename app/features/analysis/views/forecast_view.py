@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from app.core import Frame, PushButton, SegmentedControl, show_error
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.core.utils import format_balance
 from app.core.theme.palette import Palette, palette_signals
 
@@ -38,22 +39,41 @@ from ..widgets.forecast_delegates import (
     BelowFloorDelegate,
 )
 
-HORIZONS = [(3, "3 mo"), (6, "6 mo"), (12, "12 mo")]
+HORIZONS = [
+    (3, QT_TRANSLATE_NOOP("ForecastView", "3 mo")),
+    (6, QT_TRANSLATE_NOOP("ForecastView", "6 mo")),
+    (12, QT_TRANSLATE_NOOP("ForecastView", "12 mo")),
+]
 DEFAULT_HORIZON = 6
 ROW_HEIGHT = 38
 NOTE_ROW_HEIGHT = 50
 
 LEGEND = [
-    ("Expenses", "chart_expense", SQUARE),
-    ("Savings", "chart_saving", SQUARE),
-    ("Investments", "chart_investment", SQUARE),
-    ("Est. other", "chart_estimate", DASHED_SQUARE),
-    ("Balance", "chart_balance", LINE),
-    ("Floor", "chart_floor", DASHED_LINE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Expenses"), "chart_expense", SQUARE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Savings"), "chart_saving", SQUARE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Investments"), "chart_investment", SQUARE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Est. other"), "chart_estimate", DASHED_SQUARE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Balance"), "chart_balance", LINE),
+    (QT_TRANSLATE_NOOP("ForecastView", "Floor"), "chart_floor", DASHED_LINE),
 ]
 
+NO_WALLET = "no_wallet"
+NO_PLAN = "no_plan"
 
-class ForecastView(QWidget):
+
+def _tr(text: str) -> str:
+    """Translate a module-level text marked with QT_TRANSLATE_NOOP("ForecastView", ...).
+
+    Args:
+        text (str): Source text.
+
+    Returns:
+        str: Text in the active language.
+    """
+    return QCoreApplication.translate("ForecastView", text)
+
+
+class ForecastView(Retranslatable, QWidget):
     """Projection for the active wallet: summary, chart, assumptions, table."""
 
     edit_assumptions_requested = Signal()
@@ -71,6 +91,7 @@ class ForecastView(QWidget):
         self._calculated_at = None
         self._has_calculated = False
         self._assumptions = None
+        self._empty_state = None  # NO_WALLET / NO_PLAN while the empty page shows
 
         self._init_view()
 
@@ -93,6 +114,44 @@ class ForecastView(QWidget):
         main_layout.addWidget(self._build_controls())
         main_layout.addWidget(self._build_states())
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text in the active language without recalculating."""
+        self.stale_message.setText(
+            self.tr("Transactions changed since this forecast was calculated.")
+        )
+        self.recalculate_btn.setText(self.tr("Recalculate"))
+        self.horizon_control.set_text(self.tr("Horizon"))
+        self.horizon_control.set_item_texts([_tr(text) for _, text in HORIZONS])
+        self.calculate_btn.setText(self.tr("Calculate"))
+        if self._calculated_at is None:
+            self.calculated_label.setText(self.tr("Not calculated yet"))
+        else:
+            self._update_timestamp()
+
+        self.available_tile.label.setText(self.tr("Available to spend"))
+        self.yet_to_pay_tile.label.setText(self.tr("Yet to pay this month"))
+        self.month_end_tile.label.setText(self.tr("Projected month end"))
+        self.forecast_legend.set_title(self.tr("Cash flow and balance"))
+        self.forecast_legend.set_items(
+            [(_tr(label), color, shape) for label, color, shape in LEGEND]
+        )
+        self.assumptions_heading.setText(self.tr("Assumptions"))
+        self.edit_assumptions_btn.setText(self.tr("Edit assumptions"))
+        self.empty_action_btn.setText(self.tr("Set up the plan"))
+
+        self.forecast_table_model.retranslate()
+        self.forecast_table.viewport().update()
+
+        # Data-driven texts: repaint from what is already calculated
+        if self._assumptions is not None:
+            self._update_assumptions(self._assumptions)
+        if self._empty_state is not None:
+            self._set_empty_texts(self._empty_state)
+        elif self._has_calculated and self.forecast_table_model.rowCount():
+            self._update_summary()
+
     def _build_stale_banner(self) -> QWidget:
         """Shown when transactions changed after the last calculation."""
         self.stale_banner = QFrame(self)
@@ -106,14 +165,10 @@ class ForecastView(QWidget):
         dot = QLabel("●", self.stale_banner)
         dot.setObjectName("staleBannerDot")
 
-        message = QLabel(
-            "Transactions changed since this forecast was calculated.",
-            self.stale_banner,
-        )
+        self.stale_message = message = QLabel(self.stale_banner)
         message.setObjectName("staleBannerText")
 
-        recalculate = PushButton(
-            text="Recalculate",
+        self.recalculate_btn = recalculate = PushButton(
             object_name="linkButton",
             width=90,
             height=24,
@@ -137,8 +192,7 @@ class ForecastView(QWidget):
 
         self.horizon_control = SegmentedControl(
             parent=controls,
-            text="Horizon",
-            values=HORIZONS,
+            values=[(data, _tr(text)) for data, text in HORIZONS],
             default_value=DEFAULT_HORIZON,
             label_position="left",
             on_change=self._on_horizon_changed,
@@ -148,11 +202,10 @@ class ForecastView(QWidget):
             QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred
         )
 
-        self.calculated_label = QLabel("Not calculated yet", controls)
+        self.calculated_label = QLabel(controls)
         self.calculated_label.setObjectName("forecastTimestamp")
 
         self.calculate_btn = PushButton(
-            text="Calculate",
             width=120,
             height=32,
             font_size=9,
@@ -203,17 +256,16 @@ class ForecastView(QWidget):
         strip_layout.setSpacing(0)
 
         self.available_tile = SummaryTile(
-            strip, text="Available to spend", value="0,00"
+            strip, value="0,00"
         )
         self.yet_to_pay_tile = SummaryTile(
             strip,
-            text="Yet to pay this month",
             value="0,00",
             hint_is_link=True,
             highlight=True,
         )
         self.month_end_tile = SummaryTile(
-            strip, text="Projected month end", value="0,00"
+            strip, value="0,00"
         )
         self.month_end_tile.setProperty("last", "true")
 
@@ -239,7 +291,7 @@ class ForecastView(QWidget):
 
         card.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
-        legend = ChartLegend(card, title="Cash flow and balance", items=LEGEND)
+        self.forecast_legend = legend = ChartLegend(card)
 
         self.chart = ForecastChart(parent=card, height=260)
 
@@ -257,7 +309,7 @@ class ForecastView(QWidget):
         strip_layout.setContentsMargins(14, 9, 14, 9)
         strip_layout.setSpacing(18)
 
-        heading = QLabel("Assumptions", strip)
+        self.assumptions_heading = heading = QLabel(strip)
         heading.setObjectName("assumptionsHeading")
 
         self.assumption_labels = {}
@@ -267,8 +319,7 @@ class ForecastView(QWidget):
             label.setTextFormat(Qt.TextFormat.RichText)
             self.assumption_labels[key] = label
 
-        edit = PushButton(
-            text="Edit assumptions",
+        self.edit_assumptions_btn = edit = PushButton(
             object_name="linkButton",
             width=120,
             height=24,
@@ -362,7 +413,6 @@ class ForecastView(QWidget):
         self.empty_bottom_label.setWordWrap(True)
 
         self.empty_action_btn = PushButton(
-            text="Set up the plan",
             width=140,
             height=32,
             font_size=9,
@@ -384,22 +434,14 @@ class ForecastView(QWidget):
         """Recalculate and repaint everything."""
         wallet_id = self.app_state.active_wallet_id
         if wallet_id is None:
-            self._show_empty_state(
-                "No wallet selected.",
-                "Pick a wallet to see its forecast.",
-                show_action=False,
-            )
+            self._show_empty_state(NO_WALLET, show_action=False)
             return
 
         assumptions = self.service.get_assumptions(wallet_id=wallet_id)
         self._update_assumptions(assumptions)
 
         if not assumptions.is_complete:
-            self._show_empty_state(
-                "Your monthly plan isn't set.",
-                "A forecast needs planned income and everyday spending on "
-                "this wallet. Add them and the projection appears here.",
-            )
+            self._show_empty_state(NO_PLAN)
             return
 
         try:
@@ -408,9 +450,10 @@ class ForecastView(QWidget):
             import traceback
 
             traceback.print_exc()
-            show_error(self, str(error), title="Forecast error")
+            show_error(self, str(error), title=self.tr("Forecast error"))
             return
 
+        self._empty_state = None
         self.stacked_states.setCurrentIndex(0)
         self._update_ui()
 
@@ -432,13 +475,15 @@ class ForecastView(QWidget):
         over_plan = summary.get("over_plan_by")
         self.available_tile.set_value(format_balance(summary["available"]))
         self.available_tile.set_hint(
-            f"{format_balance(over_plan)} over plan this month" if over_plan else None,
+            self.tr("{0} over plan this month").format(format_balance(over_plan))
+            if over_plan
+            else None,
             tone="warning",
         )
 
         self.yet_to_pay_tile.set_value(format_balance(summary["yet_to_pay"]))
         self.yet_to_pay_tile.set_hint(
-            f"{self._scheduled_count()} scheduled · details ▾", tone="accent"
+            self.tr("{0} scheduled · details ▾").format(self._scheduled_count()), tone="accent"
         )
 
         below_floor = summary.get("below_floor")
@@ -448,8 +493,9 @@ class ForecastView(QWidget):
         )
         self.month_end_tile.set_hint(
             (
-                f"{format_balance(summary['floor_gap'])} below floor "
-                f"({format_balance(self._floor)})"
+                self.tr("{0} below floor ({1})").format(
+                    format_balance(summary["floor_gap"]), format_balance(self._floor)
+                )
                 if below_floor
                 else None
             ),
@@ -464,19 +510,19 @@ class ForecastView(QWidget):
         value_colour = Palette.hex("text_primary")
 
         def shown(caption, value):
-            text = format_balance(value) if value is not None else "not set"
+            text = format_balance(value) if value is not None else self.tr("not set")
             return (
                 f"{caption} <span style='color:{value_colour}; font-weight:600'>"
                 f"{text}</span>"
             )
 
         self.assumption_labels["income"].setText(
-            shown("Income", assumptions.planned_income)
+            shown(self.tr("Income"), assumptions.planned_income)
         )
         self.assumption_labels["everyday"].setText(
-            shown("Everyday", assumptions.planned_everyday)
+            shown(self.tr("Everyday"), assumptions.planned_everyday)
         )
-        self.assumption_labels["floor"].setText(shown("Floor", assumptions.floor))
+        self.assumption_labels["floor"].setText(shown(self.tr("Floor"), assumptions.floor))
 
     def _fit_table_height(self):
         """Size the table to its rows so the page owns the only scrollbar."""
@@ -494,11 +540,32 @@ class ForecastView(QWidget):
     def _update_stale_banner(self):
         self.stale_banner.setVisible(self.forecast_table_model.is_stale)
 
-    def _show_empty_state(self, top: str, bottom: str, show_action=True):
-        self.empty_top_label.setText(top)
-        self.empty_bottom_label.setText(bottom)
+    def _show_empty_state(self, state: str, show_action=True):
+        """Show the empty page for NO_WALLET or NO_PLAN.
+
+        Args:
+            state (str): Which empty state to show.
+            show_action (bool, optional): Show "Set up the plan". Defaults to True.
+        """
+        self._empty_state = state
+        self._set_empty_texts(state)
         self.empty_action_btn.setVisible(show_action)
         self.stacked_states.setCurrentIndex(1)
+
+    def _set_empty_texts(self, state: str):
+        """Set the empty page texts in the active language.
+
+        Args:
+            state (str): NO_WALLET or NO_PLAN.
+        """
+        if state == NO_WALLET:
+            self.empty_top_label.setText(self.tr("No wallet selected."))
+            self.empty_bottom_label.setText(self.tr("Pick a wallet to see its forecast."))
+        else:
+            self.empty_top_label.setText(self.tr("Your monthly plan isn't set."))
+            self.empty_bottom_label.setText(
+                self.tr("A forecast needs planned income and everyday spending on this wallet. Add them and the projection appears here.")
+            )
 
     def _scheduled_count(self) -> int:
         """Number of unconfirmed occurrences left in the current month."""
@@ -536,6 +603,7 @@ class ForecastView(QWidget):
     def _on_horizon_changed(self, horizon: int):
         """Horizon is a different question - answer it straight away."""
         self.forecast_table_model.set_horizon(horizon)
+        self._empty_state = None
         self.stacked_states.setCurrentIndex(0)
         self._update_ui()
 
@@ -555,11 +623,13 @@ class ForecastView(QWidget):
             return
         when = self._calculated_at
         day = (
-            "today"
+            self.tr("today")
             if when.date() == datetime.today().date()
             else when.strftime("%d.%m")
         )
-        self.calculated_label.setText(f"Calculated {day}, {when.strftime('%H:%M')}")
+        self.calculated_label.setText(
+            self.tr("Calculated {0}, {1}").format(day, when.strftime('%H:%M'))
+        )
 
     def _on_palette_changed(self, *args):
         if self._assumptions is not None:

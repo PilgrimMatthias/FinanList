@@ -6,6 +6,7 @@ from app.config import DATA_DIR, DB_PATH
 from app.database.connection import Database
 from app.app import MainWindow
 from app.core.theme import ThemeManager
+from app.core.localization import LocaleManager
 from app.core.app_state import AppState
 from app.features.settings import SettingsService
 
@@ -43,6 +44,11 @@ def main():
     theme = ThemeManager(app)
     app_state.theme_changed.connect(theme.apply_theme)
     theme.apply_theme(settings_service.get_theme())
+
+    # Localization - installed before any widget is built
+    locale_manager = LocaleManager(app)
+    locale_manager.set_language(settings_service.get_language())
+    app_state.language_changed.connect(locale_manager.set_language)
 
     window = MainWindow(database=db, app_state=app_state, settings_service=settings_service)
     window.show()

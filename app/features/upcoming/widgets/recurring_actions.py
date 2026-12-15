@@ -109,24 +109,24 @@ class RecurringMenuButton(QToolButton):
         self.setObjectName("recurringMoreButton")
         self.setFixedSize(32, 32)
         self.setIconSize(ICON_SIZE)
-        self.setToolTip("More actions")
-        self.setAccessibleName("More actions")
+        self.setToolTip(self.tr("More actions"))
+        self.setAccessibleName(self.tr("More actions"))
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self.menu_widget = QMenu(self)
         self.menu_widget.setObjectName("recurringMenu")
 
-        self.edit_action = self.menu_widget.addAction("Edit recurring…")
+        self.edit_action = self.menu_widget.addAction(self.tr("Edit recurring…"))
         self.edit_action.triggered.connect(self.edit_requested.emit)
 
-        self.pause_action = self.menu_widget.addAction("Pause (set inactive)")
+        self.pause_action = self.menu_widget.addAction(self.tr("Pause (set inactive)"))
         self.pause_action.triggered.connect(self.pause_requested.emit)
 
         self.menu_widget.addSeparator()
 
         # QSS cannot colour a single QAction, so the red item is a QWidgetAction
-        self.delete_item = QPushButton("  Delete recurring…")
+        self.delete_item = QPushButton("  " + self.tr("Delete recurring…"))
         self.delete_item.setObjectName("menuDangerItem")
         self.delete_item.setIconSize(MENU_ICON_SIZE)
         self.delete_item.setCursor(Qt.CursorShape.PointingHandCursor)

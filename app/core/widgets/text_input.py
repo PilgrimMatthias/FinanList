@@ -44,6 +44,7 @@ class TextInput(QWidget):
         self.widget_layout.setSpacing(5)
 
         title_widget = QWidget(self)
+        self.title_widget = title_widget
         title_layout = QHBoxLayout(title_widget)
         title_layout.setContentsMargins(0, 0, 0, 0)
         title_layout.setSpacing(5)
@@ -174,6 +175,36 @@ class TextInput(QWidget):
 
     def set_sub_text(self, text: str):
         self.sub_label.setText(text)
+        self._update_title_visibility()
+
+    def set_label(self, text: str | None) -> None:
+        """Set the label above the input.
+
+        Args:
+            text (str | None): Label text.
+        """
+        self.label.setText(text or "")
+        self._update_title_visibility()
+
+    def set_placeholder(self, text: str | None) -> None:
+        """Set the placeholder of the input.
+
+        Args:
+            text (str | None): Placeholder text.
+        """
+        self.text_input.setPlaceholderText(text or "")
+
+    def set_error_text(self, text: str | None) -> None:
+        """Set the error line shown under the input.
+
+        Args:
+            text (str | None): Error text.
+        """
+        self.error_label.setText(text or "")
+
+    def _update_title_visibility(self) -> None:
+        """Show the title row only when the label or the sub label has text."""
+        self.title_widget.setVisible(bool(self.label.text() or self.sub_label.text()))
 
     def toggle_error(self, enabled):
         self.error_label.setVisible(enabled)

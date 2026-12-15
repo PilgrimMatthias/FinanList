@@ -8,9 +8,10 @@ from PySide6.QtWidgets import (
 )
 from app.database.models import Wallet
 from app.core.widgets.buttons import PushButton
+from app.core.localization import Retranslatable
 
 
-class WalletCard(QFrame):
+class WalletCard(Retranslatable, QFrame):
     """# Wallet card
     Wallet card for displaying base wallet information for user.
     Consists of information:
@@ -45,6 +46,7 @@ class WalletCard(QFrame):
         self.setProperty("active", str(self._is_active).lower())  # "true" or "false"
 
         self.init_card()
+        self.retranslate_ui()
 
         self.style().unpolish(self)
         self.style().polish(self)
@@ -59,14 +61,12 @@ class WalletCard(QFrame):
         top_layout.setContentsMargins(0, 0, 0, 0)
 
         self.wallet_state = QLabel(self)
-        self.wallet_state.setText("ACTIVE WALLET" if self._is_active else "WALLET")
         self.wallet_state.setObjectName("walletCardMuted")
 
         top_layout.addWidget(self.wallet_state)
         top_layout.addStretch()
         if self._is_active:
             self.wallet_state_pill = QLabel(self)
-            self.wallet_state_pill.setText("✓ Active")
             self.wallet_state_pill.setObjectName("walletActiveBadge")
             top_layout.addWidget(self.wallet_state_pill)
 
@@ -87,7 +87,7 @@ class WalletCard(QFrame):
 
         # Active card — only Edit
         if self._is_active:
-            self.edit_btn = PushButton(text="Edit", width=80, height=32,font_size=8, object_name="walletCardBtnOnGradient")
+            self.edit_btn = PushButton(width=80, height=32,font_size=8, object_name="walletCardBtnOnGradient")
             self.edit_btn.clicked.connect(lambda: self.edit_requested.emit(self.wallet))
             bottom_layout.addWidget(
                 self.edit_btn, alignment=Qt.AlignmentFlag.AlignBottom
@@ -95,12 +95,12 @@ class WalletCard(QFrame):
 
         # Inactive card — Set Active, Edit, Delete
         else:
-            self.activate_btn = PushButton(text="Set active", width=100, height=32, font_size=8, object_name="walletCardBtnPrimary")
+            self.activate_btn = PushButton(width=100, height=32, font_size=8, object_name="walletCardBtnPrimary")
             self.activate_btn.clicked.connect(
                 lambda: self.set_active_requested.emit(self.wallet)
             )
 
-            self.edit_btn = PushButton(text="Edit", width=80, height=32,font_size=8, object_name="walletCardBtnNeutral")
+            self.edit_btn = PushButton(width=80, height=32,font_size=8, object_name="walletCardBtnNeutral")
             self.edit_btn.clicked.connect(lambda: self.edit_requested.emit(self.wallet))
 
             bottom_layout.addWidget(
@@ -110,7 +110,7 @@ class WalletCard(QFrame):
                 self.edit_btn, alignment=Qt.AlignmentFlag.AlignBottom
             )
             if not self.is_only_wallet:
-                self.delete_btn = PushButton(text="Delete", width=80, height=32, font_size=8, object_name="walletCardBtnDanger")
+                self.delete_btn = PushButton(width=80, height=32, font_size=8, object_name="walletCardBtnDanger")
                 self.delete_btn.clicked.connect(
                     lambda: self.delete_requested.emit(self.wallet)
                 )
@@ -129,14 +129,25 @@ class WalletCard(QFrame):
         main_layout.addWidget(self.name_label)
         main_layout.addWidget(bottom_widget)
 
+    def retranslate_ui(self) -> None:
+        """Set every text of the card in the active language."""
+        self.wallet_state.setText(self.tr("ACTIVE WALLET") if self._is_active else self.tr("WALLET"))
+        if self._is_active:
+            self.wallet_state_pill.setText(self.tr("✓ Active"))
+        else:
+            self.activate_btn.setText(self.tr("Set active"))
+            if not self.is_only_wallet:
+                self.delete_btn.setText(self.tr("Delete"))
+        self.edit_btn.setText(self.tr("Edit"))
+        self.balance_title_label.setText(self.tr("Balance"))
+
     def _create_balance_label(self):
         """Create balance label with current balance and currency"""
         balance_widget = QWidget(self)
         balance_layout = QVBoxLayout(balance_widget)
         balance_layout.setContentsMargins(0, 0, 0, 0)
 
-        balance_title_label = QLabel()
-        balance_title_label.setText("Balance")
+        self.balance_title_label = balance_title_label = QLabel()
         balance_title_label.setObjectName("walletCardMuted")
 
         balance_value_widget = QWidget(self)

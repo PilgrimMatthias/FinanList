@@ -7,9 +7,10 @@ from .category_bar_track import BarTrack
 from app.core.enums import Currency
 from app.core.utils import format_balance, set_tabular
 from app.core.widgets.empty_state import EmptyState
+from app.core.localization import Retranslatable
 
 
-class CategoryBars(QFrame):
+class CategoryBars(Retranslatable, QFrame):
     """
     Category bars creates widgets with 4 categories with top most spendings in a month.
     While 3 categories with most spendings are present, 4th is summed amount for the rest of categories.
@@ -32,7 +33,6 @@ class CategoryBars(QFrame):
         top_layout.setContentsMargins(0,0,0,5)
 
         self.top_title = QLabel(self)
-        self.top_title.setText("Spending by category")
         self.top_title.setObjectName("categoryBarsTitle")
 
         self.month_label = QLabel(self)
@@ -54,11 +54,7 @@ class CategoryBars(QFrame):
         self.bottom_layout.setSpacing(10)
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
-        self.empty_state_label = EmptyState(
-            headline="No spending recorded this month",
-            hint="Add a transaction or confirm due recurring ones to see the breakdown.",
-            parent=self,
-        )
+        self.empty_state_label = EmptyState(headline="", parent=self)
         self.empty_state_label.hide()
 
         # Main layout
@@ -71,6 +67,16 @@ class CategoryBars(QFrame):
         main_layout.addWidget(self.bottom_row, stretch=2)
         main_layout.addWidget(self.empty_state_label, stretch=2)
         # main_layout.addStretch()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the static texts in the active language."""
+        self.top_title.setText(self.tr("Spending by category"))
+        self.empty_state_label.set_texts(
+            self.tr("No spending recorded this month"),
+            self.tr("Add a transaction or confirm due recurring ones to see the breakdown."),
+        )
 
 
     def set_data(self, categories_total: list[CategoryTotal], currency:Currency, month: str):

@@ -14,10 +14,11 @@ from .widgets.main_category_row import MainCategoryRow
 from .widgets.sub_category_row import SubCategoryRow
 from .service import CategoryService
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.core.exceptions import ValidationError
 
 
-class CategoriesView(QWidget):
+class CategoriesView(Retranslatable, QWidget):
     def __init__(self, service: CategoryService, app_state: AppState, parent=None):
         super().__init__(parent=parent)
         self.service = service
@@ -42,7 +43,6 @@ class CategoriesView(QWidget):
         top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
-            text="Select",
             alternate_look=True,
             width=96,
             height=32,
@@ -51,7 +51,6 @@ class CategoriesView(QWidget):
         )
 
         self.select_all_btn = PushButton(
-            text="Select all",
             alternate_look=True,
             width=100,
             height=32,
@@ -61,7 +60,6 @@ class CategoriesView(QWidget):
         self.select_all_btn.hide()
 
         self.delete_btn = PushButton(
-            text="Delete selected",
             font_size=9,
             object_name="dangerButton",
             width=150,
@@ -71,7 +69,6 @@ class CategoriesView(QWidget):
         self.delete_btn.hide()
 
         self.create_category = PushButton(
-            text="+ Add category",
             on_click=lambda: self._on_add_category(category=None),
             font_size=9,
             width=150,
@@ -112,6 +109,14 @@ class CategoriesView(QWidget):
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set button texts in the active language, following the current state."""
+        self.select_btn.setText(self.tr("Cancel") if self._is_selection_mode else self.tr("Select"))
+        self.create_category.setText(self.tr("+ Add category"))
+        self._update_buttons()
+
     # VIEW UPDATE
     def _on_category_change(self, wallet_id):
         """On category method to reload view"""
@@ -148,7 +153,7 @@ class CategoriesView(QWidget):
     def _exit_selection_mode(self):
         if self._is_selection_mode:
             self._is_selection_mode = False
-            self.select_btn.setText("Select")
+            self.select_btn.setText(self.tr("Select"))
             self.create_category.show()
             self.delete_btn.hide()
             self.select_all_btn.hide()
@@ -193,12 +198,13 @@ class CategoriesView(QWidget):
         """
         rows = self._get_all_selectable_sub_rows()
         if not rows:
+            self.select_all_btn.setText(self.tr("Select all"))
             self.select_all_btn.setEnabled(False)
             return
 
         self.select_all_btn.setEnabled(True)
         all_selected = all(r.is_checked() for r in rows)
-        self.select_all_btn.setText("Deselect all" if all_selected else "Select all")
+        self.select_all_btn.setText(self.tr("Deselect all") if all_selected else self.tr("Select all"))
 
     def _update_delete_button(self):
         """Update delete selected button
@@ -210,10 +216,10 @@ class CategoriesView(QWidget):
 
         if count == 0:
             self.delete_btn.setEnabled(False)
-            self.delete_btn.setText("Delete selected")
+            self.delete_btn.setText(self.tr("Delete selected"))
         else:
             self.delete_btn.setEnabled(True)
-            self.delete_btn.setText(f"Delete selected ({count})")
+            self.delete_btn.setText(self.tr("Delete selected ({0})").format(count))
 
     def _on_select_all_clicked(self):
         """Trigger for on select/deselect all button
@@ -235,12 +241,12 @@ class CategoriesView(QWidget):
         self._is_selection_mode = not self._is_selection_mode
 
         if self._is_selection_mode:
-            self.select_btn.setText("Cancel")
+            self.select_btn.setText(self.tr("Cancel"))
             self.create_category.hide()
             self.delete_btn.show()
             self.select_all_btn.show()
         else:
-            self.select_btn.setText("Select")
+            self.select_btn.setText(self.tr("Select"))
             self.create_category.show()
             self.delete_btn.hide()
             self.select_all_btn.hide()
@@ -274,19 +280,23 @@ class CategoriesView(QWidget):
             # Main category — warn about subcategories too
             sub_count = len(self.service.get_all_subcategories(category.id))
             message = (
-                f"This will delete '{category.name}' and {sub_count} subcategories.\n\n"
-                f"{count} transactions will be reassigned to Uncategorized.\n\n"
-                f"Continue?"
+                self.tr("This will delete '{0}' and %n subcategories.", "", sub_count).format(category.name)
+                + "\n\n"
+                + self.tr("%n transaction(s) will be reassigned to Uncategorized.", "", count)
+                + "\n\n"
+                + self.tr("Continue?")
             )
         else:
             message = (
-                f"This will delete '{category.name}'.\n\n"
-                f"{count} transactions will be reassigned to Uncategorized.\n\n"
-                f"Continue?"
+                self.tr("This will delete '{0}'.").format(category.name)
+                + "\n\n"
+                + self.tr("%n transaction(s) will be reassigned to Uncategorized.", "", count)
+                + "\n\n"
+                + self.tr("Continue?")
             )
 
         if show_confirmation(
-            self, message, title="Delete category", confirm_text="Delete"
+            self, message, title=self.tr("Delete category"), confirm_text=self.tr("Delete")
         ):
             try:
                 self.service.delete_categories([category.id])
@@ -307,11 +317,12 @@ class CategoriesView(QWidget):
 
         count = self.service.get_affected_transaction_count(subs_to_delete)
         message = (
-            f"Delete {len(subs_to_delete)} categories?\n\n"
-            f"{count} transactions will be reassigned to Uncategorized."
+            self.tr("Delete %n categories?", "", len(subs_to_delete))
+            + "\n\n"
+            + self.tr("%n transaction(s) will be reassigned to Uncategorized.", "", count)
         )
         if show_confirmation(
-            self, message, title="Delete categories", confirm_text="Delete"
+            self, message, title=self.tr("Delete categories"), confirm_text=self.tr("Delete")
         ):
             try:
                 self.service.delete_categories(subs_to_delete)

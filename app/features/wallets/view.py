@@ -18,9 +18,10 @@ from app.database.models import Wallet
 from .service import WalletService
 from .widgets.wallet_card import WalletCard
 from .widgets.wallet_form_dialog import WalletFormDialog
+from app.core.localization import Retranslatable
 
 
-class WalletsView(QDialog):
+class WalletsView(Retranslatable, QDialog):
     """# Wallets view
 
     Displayes all wallets for current user and add button which give option to create new wallet.
@@ -44,7 +45,6 @@ class WalletsView(QDialog):
         self.setFixedHeight(WALLET_WINDOW_HEIGHT)
 
         self.title_label = QLabel(self)
-        self.title_label.setText("Wallets")
         self.title_label.setObjectName("transactionLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -74,7 +74,6 @@ class WalletsView(QDialog):
         main_layout.setContentsMargins(0, 0, 0, 0)
 
         self.add_btn = PushButton(
-            text="+ Add wallet",
             height=52,
             width=WALLET_WINDOW_WIDTH - 48,
             object_name="addWalletBtn",
@@ -94,6 +93,13 @@ class WalletsView(QDialog):
         main_layout.addWidget(header)
         main_layout.addWidget(self.scroll_area)
         main_layout.addWidget(footer)
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the window texts in the active language."""
+        self.title_label.setText(self.tr("Wallets"))
+        self.add_btn.setText(self.tr("+ Add wallet"))
 
     # Reloading views
     def _reload(self, wallet_id: int = None):
@@ -155,21 +161,25 @@ class WalletsView(QDialog):
         """On delete method for deletion of wallet"""
         if wallet.id == self.app_state.active_wallet_id:
             show_error(
-                self, "Cannot delete the active wallet. Switch to another wallet first."
+                self, self.tr("Cannot delete the active wallet. Switch to another wallet first.")
             )
             return
 
         impact = self.service.get_delete_impact(wallet.id)
         message = (
-            f'This will permanently delete "{wallet.name}" and all its data:\n\n'
-            f"• {impact['transactions']} transactions\n"
-            f"• {impact['recurring']} recurring transactions\n"
-            f"• {impact['categories']} categories\n\n"
-            f"This action cannot be undone."
+            self.tr('This will permanently delete "{0}" and all its data:').format(wallet.name)
+            + "\n\n• "
+            + self.tr("%n transaction(s)", "", impact["transactions"])
+            + "\n• "
+            + self.tr("%n recurring transaction(s)", "", impact["recurring"])
+            + "\n• "
+            + self.tr("%n category(ies)", "", impact["categories"])
+            + "\n\n"
+            + self.tr("This action cannot be undone.")
         )
 
         if show_confirmation(
-            self, message, title="Delete wallet", confirm_text="Delete wallet"
+            self, message, title=self.tr("Delete wallet"), confirm_text=self.tr("Delete wallet")
         ):
             try:
                 self.service.delete_wallet(wallet.id)

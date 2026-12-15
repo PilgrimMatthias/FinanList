@@ -90,6 +90,20 @@ class TabBar(QWidget):
             return
         button.setChecked(True)
 
+    def set_item_texts(self, texts: list[str]) -> None:
+        """Replace the tab texts, in order, keeping data and selection.
+
+        Args:
+            texts (list[str]): New texts, one per tab.
+        """
+        self.values = [(data, text) for (data, _), text in zip(self.values, texts)]
+        for data, text in self.values:
+            button = self.buttons[data]
+            button.setText(str(text))
+            button.setMinimumWidth(0)
+        if self.bold_reserved:
+            self.reserve_bold_width()
+
     def on_tab_clicked(self, index: int):
         self.value_changed.emit(self.values[index][0])
 

@@ -1,4 +1,4 @@
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor
 
 from app.core.theme.palette import Palette
@@ -22,7 +22,13 @@ class TotalsTableModel(QAbstractTableModel):
 
     reloaded = Signal()
 
-    COLUMNS = ["Month", "Income", "Expense", "Difference", "Savings %"]
+    COLUMNS = [
+        QT_TRANSLATE_NOOP("TotalsTableModel", "Month"),
+        QT_TRANSLATE_NOOP("TotalsTableModel", "Income"),
+        QT_TRANSLATE_NOOP("TotalsTableModel", "Expense"),
+        QT_TRANSLATE_NOOP("TotalsTableModel", "Difference"),
+        QT_TRANSLATE_NOOP("TotalsTableModel", "Savings %"),
+    ]
 
     MONTH_COL = 0
     INCOME_COL = 1
@@ -88,12 +94,20 @@ class TotalsTableModel(QAbstractTableModel):
 
     def headerData(self, section: int, orientation, role: int = Qt.DisplayRole):
         if role == Qt.DisplayRole and orientation == Qt.Horizontal:
-            return self.COLUMNS[section]
+            return QCoreApplication.translate("TotalsTableModel", self.COLUMNS[section])
         if role == Qt.TextAlignmentRole and orientation == Qt.Horizontal:
             if section == self.MONTH_COL:
                 return int(Qt.AlignVCenter | Qt.AlignLeft)
             return int(Qt.AlignVCenter | Qt.AlignRight)
         return None
+
+    def retranslate(self) -> None:
+        """Tell views that headers and tooltips changed after a language switch."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
+        if self._rows:
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(len(self._rows) - 1, len(self.COLUMNS) - 1)
+            )
 
     def flags(self, index):
         return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -118,16 +132,16 @@ class TotalsTableModel(QAbstractTableModel):
 
     def _tooltip_for(self, row: MonthTotals, col: int) -> str | None:
         if col == self.DIFFERENCE_COL:
-            return (
-                f"{format_balance(row.income)} in, "
-                f"{format_balance(row.expenses)} spent, "
-                f"{format_balance(row.savings)} saved, "
-                f"{format_balance(row.investments)} invested"
+            return QCoreApplication.translate("TotalsTableModel", "{0} in, {1} spent, {2} saved, {3} invested").format(
+                format_balance(row.income),
+                format_balance(row.expenses),
+                format_balance(row.savings),
+                format_balance(row.investments),
             )
         if col == self.RATE_COL and row.savings_rate is None:
-            return "No income this month, so there is no rate to show."
+            return QCoreApplication.translate("TotalsTableModel", "No income this month, so there is no rate to show.")
         if self._is_in_progress(row):
-            return "This month is still in progress."
+            return QCoreApplication.translate("TotalsTableModel", "This month is still in progress.")
         return None
 
     # Set & reload methods
@@ -155,7 +169,7 @@ class TotalsTableModel(QAbstractTableModel):
     def footer_values(self) -> list[str]:
         """The pinned summary row, in the same column order."""
         if not self._rows:
-            return ["No data", "", "", "", ""]
+            return [QCoreApplication.translate("TotalsTableModel", "No data"), "", "", "", ""]
 
         income = sum(r.income for r in self._rows)
         expenses = sum(r.expenses for r in self._rows)
@@ -165,7 +179,7 @@ class TotalsTableModel(QAbstractTableModel):
         count = len(self._rows)
 
         return [
-            f"{count} month" + ("" if count == 1 else "s"),
+            self.tr("%n month(s)", "", count),
             format_balance(income),
             format_balance(expenses),
             format_balance(difference),

@@ -5,9 +5,10 @@ from app.core.widgets.buttons import PushButton
 from app.features.upcoming.models import RecurringTransactionDisplay
 from app.core.utils import format_balance, cast_date_to_proper_format, set_tabular, MINUS_SIGN
 from app.core.enums import OperationType
+from app.core.localization import Retranslatable
 
 
-class UpcomingCard(QFrame):
+class UpcomingCard(Retranslatable, QFrame):
     """
     Upcoming card widget presents upcoming transactions.
     These are signel operations planned for near future - not list of recurring one.
@@ -27,11 +28,9 @@ class UpcomingCard(QFrame):
         top_layout.setContentsMargins(0,0,0,5)
 
         self.top_title = QLabel(self)
-        self.top_title.setText("Coming up")
         self.top_title.setObjectName("upcCardTitle")
 
         self.view_all_btn = PushButton(
-            text="View all →",
             width=90,
             height=30,
             font_size=8,
@@ -50,7 +49,6 @@ class UpcomingCard(QFrame):
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
         self.empty_state_label = QLabel(self)
-        self.empty_state_label.setText("No upcomings recorded")
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.setObjectName("upcCardEmptyState")
         self.empty_state_label.hide()
@@ -66,6 +64,14 @@ class UpcomingCard(QFrame):
         main_layout.addWidget(self.bottom_row)
         main_layout.addWidget(self.empty_state_label)
         main_layout.addStretch()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the static texts in the active language."""
+        self.top_title.setText(self.tr("Coming up"))
+        self.view_all_btn.setText(self.tr("View all →"))
+        self.empty_state_label.setText(self.tr("No upcomings recorded"))
 
     def set_data(self, upcomings: list[RecurringTransactionDisplay]):
         """Set's data"""

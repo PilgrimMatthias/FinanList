@@ -9,10 +9,11 @@ from PySide6.QtWidgets import (
 )
 
 from app.database import Category
+from app.core.localization import Retranslatable, category_name_label, operation_type_label
 from app.core import ColorCircle, HLine, PushButton
 
 
-class SubCategoryRow(QWidget):
+class SubCategoryRow(Retranslatable, QWidget):
     selection_changed = Signal()
     edit_requested = Signal(Category)
     delete_requested = Signal(Category)
@@ -39,11 +40,9 @@ class SubCategoryRow(QWidget):
         self.color_circle = ColorCircle(parent=self, color=self.category.color, size=16)
 
         self.name_label = QLabel(self)
-        self.name_label.setText(self.category.name)
         self.name_label.setObjectName("category_label")
 
         self.type_label = QLabel(self)
-        self.type_label.setText(self.category.operation_type.value)
         self.type_label.setContentsMargins(2, 1, 2, 1)
         self.type_label.setObjectName(self.category.operation_type.value)
 
@@ -83,6 +82,12 @@ class SubCategoryRow(QWidget):
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
         self._check_protected()
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the name and type texts in the active language."""
+        self.name_label.setText(category_name_label(self.category.name))
+        self.type_label.setText(operation_type_label(self.category.operation_type))
 
     def _check_protected(self):
         """Check if category is protected
@@ -94,8 +99,8 @@ class SubCategoryRow(QWidget):
     def _on_context_menu(self):
         """Show QMenu with Edit/Delete/Add Sub options"""
         menu = QMenu(self)
-        menu.addAction("Edit", lambda: self.edit_requested.emit(self.category))
-        menu.addAction("Delete", lambda: self.delete_requested.emit(self.category))
+        menu.addAction(self.tr("Edit"), lambda: self.edit_requested.emit(self.category))
+        menu.addAction(self.tr("Delete"), lambda: self.delete_requested.emit(self.category))
         menu.exec(
             self.context_menu_btn.mapToGlobal(self.context_menu_btn.rect().bottomLeft())
         )

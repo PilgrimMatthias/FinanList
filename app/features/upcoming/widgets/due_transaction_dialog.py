@@ -33,7 +33,6 @@ class DueTransactionDialog(QDialog):
         # here place variables used in class
         self.service = service
         self.transaction_service = transaction_service
-        self.sub_title_text = "You have {num_due} recurring {noun} due."
         self.due_transactions: list[RecurringTransactionDisplay] = []
         self.due_tr_rows: list[DueTransactionRow] = []
 
@@ -47,7 +46,7 @@ class DueTransactionDialog(QDialog):
 
         # Title
         self.title_label = QLabel(self)
-        self.title_label.setText("Pending recurring transactions")
+        self.title_label.setText(self.tr("Pending recurring transactions"))
         self.title_label.setObjectName("dueDialogTitle")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -80,21 +79,21 @@ class DueTransactionDialog(QDialog):
 
         # Footer
         self.select_all_btn = PushButton(
-            text="Deselect all",
+            text=self.tr("Deselect all"),
             width=130,
             font_size=9,
             alternate_look=True,
             on_click=self._select_all,
         )
         self.skip_all_btn = PushButton(
-            text="Skip all",
+            text=self.tr("Skip all"),
             width=100,
             font_size=9,
             alternate_look=True,
             on_click=self._skip_transactions,
         )
         self.confirm_btn = PushButton(
-            text="Confirm selected",
+            text=self.tr("Confirm selected"),
             width=190,
             font_size=9,
             on_click=self._confirm_selected,
@@ -131,9 +130,7 @@ class DueTransactionDialog(QDialog):
         num_due = len(self.due_tr_rows)
 
         self.sub_title_label.setText(
-            self.sub_title_text.format(
-                num_due=num_due, noun="transaction" if num_due == 1 else "transactions"
-            )
+            self.tr("You have %n recurring transaction(s) due.", "", num_due)
         )
 
     def _set_select_btn_text(self):
@@ -141,16 +138,16 @@ class DueTransactionDialog(QDialog):
         all_checked = [row for row in self.due_tr_rows if row.is_all_checked()]
 
         if len(all_checked) != len(self.due_tr_rows):
-            self.select_all_btn.set_btn_text("Select all")
+            self.select_all_btn.set_btn_text(self.tr("Select all"))
         else:
-            self.select_all_btn.set_btn_text("Deselect all")
+            self.select_all_btn.set_btn_text(self.tr("Deselect all"))
 
         checked_count = len(self._get_accepted())
 
         if checked_count > 0:
-            self.confirm_btn.set_btn_text(f"Confirm selected ({checked_count})")
+            self.confirm_btn.set_btn_text(self.tr("Confirm selected ({0})").format(checked_count))
         else:
-            self.confirm_btn.set_btn_text("Confirm selected")
+            self.confirm_btn.set_btn_text(self.tr("Confirm selected"))
 
     def _select_all(self):
         """Select or deselect all occurrences of every card."""
@@ -160,7 +157,7 @@ class DueTransactionDialog(QDialog):
         for row in self.due_tr_rows:
             row.set_occurences_checked(checked)
 
-        self.select_all_btn.set_btn_text("Deselect all" if checked else "Select all")
+        self.select_all_btn.set_btn_text(self.tr("Deselect all") if checked else self.tr("Select all"))
 
     def _skip_transactions(self):
         """Close without saving: skipped and deleted occurrences are not written."""

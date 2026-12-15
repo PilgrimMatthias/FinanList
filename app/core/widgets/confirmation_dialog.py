@@ -1,15 +1,25 @@
 # core/widgets/dialogs.py (or wherever your show_error lives)
+from PySide6.QtCore import QCoreApplication
 from PySide6.QtWidgets import QMessageBox
 
 
 def show_confirmation(
     parent,
     message: str,
-    title: str = "Confirm",
-    confirm_text: str = "Yes",
-    cancel_text: str = "Cancel",
+    title: str | None = None,
+    confirm_text: str | None = None,
+    cancel_text: str | None = None,
 ) -> bool:
-    """Show a confirmation dialog. Returns True if user confirmed."""
+    """Show a confirmation dialog. Returns True if user confirmed.
+
+    Texts left as None default to "Confirm" / "Yes" / "Cancel" in the active language.
+    """
+    if title is None:
+        title = QCoreApplication.translate("ConfirmationDialog", "Confirm")
+    if confirm_text is None:
+        confirm_text = QCoreApplication.translate("ConfirmationDialog", "Yes")
+    if cancel_text is None:
+        cancel_text = QCoreApplication.translate("ConfirmationDialog", "Cancel")
     msg_box = QMessageBox(parent)
     msg_box.setIcon(QMessageBox.Question)
     msg_box.setWindowTitle(title)

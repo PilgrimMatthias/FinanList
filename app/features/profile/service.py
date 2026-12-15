@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from app.database.repositories import UserRepo, UserProfileRepo
 from app.database.models import UserProfile, User
 from app.core.app_state import AppState
@@ -41,7 +42,7 @@ class ProfileService:
             ValidationError: Any value can not be negative
         """
         if not name.strip():
-            raise ValidationError("Name is required!")
+            raise ValidationError(QCoreApplication.translate("ProfileService", "Name is required!"))
 
         user = self.get_user(user_id = user_id)
         user_profile = self.get_user_profile(user_id = user_id)
@@ -68,6 +69,6 @@ class ProfileService:
             ValidationError: User does not exist.
         """
         if self.get_user(user_id=user_id) is None:
-            raise ValidationError("User does not exist!")
+            raise ValidationError(QCoreApplication.translate("ProfileService", "User does not exist!"))
 
         self.user_repo.delete_by_id(id=user_id)

@@ -26,6 +26,7 @@ from app.core import (
 )
 
 from app.core.enums import OperationType, RecurrenceInterval
+from app.core.localization import Retranslatable, operation_type_label, recurrence_label
 from .service import TransactionService
 from app.config import (
     TRANSACTION_WINDOW_WIDTH,
@@ -44,7 +45,7 @@ class CREATION_TYPE(StrEnum):
     EDIT_ONE_TIME = "edit_one_time"
 
 
-class TransactionView(QDialog):
+class TransactionView(Retranslatable, QDialog):
     def __init__(
         self,
         service: TransactionService,
@@ -94,9 +95,6 @@ class TransactionView(QDialog):
 
         # Title
         self.title_label = QLabel(self)
-        self.title_label.setText(
-            "New transaction" if self.transaction is None else "Edit transaction"
-        )
         self.title_label.setObjectName("transactionLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -109,16 +107,12 @@ class TransactionView(QDialog):
         # Transaction name input
         self.name_input = TextInput(
             parent=self,
-            text="Name",
-            placeholder="Enter transaction name",
             default_text=self._set_title(),
         )
 
         # Description input
         self.description_input = TextInput(
             parent=self,
-            text="Description",
-            placeholder="Enter description (optional)",
             is_multiline=True,
             default_text=self._set_description(),
         )
@@ -126,8 +120,6 @@ class TransactionView(QDialog):
         # Payee input
         self.payee_input = TextInput(
             parent=self,
-            text="Payee",
-            placeholder="Enter payee",
             default_text=self._set_payee(),
         )
 
@@ -138,8 +130,6 @@ class TransactionView(QDialog):
 
         self.wallet_input = ComboBox(
             parent=self,
-            text="Wallet",
-            placeholder="Choose wallet",
             values=[
                 (wallet.id, wallet.name) for wallet in self.service.get_all_wallets()
             ],
@@ -149,10 +139,8 @@ class TransactionView(QDialog):
 
         self.operation_type_input = ComboBox(
             parent=self,
-            text="Type",
-            placeholder="Choose type",
-            values=[(type.value, type.value) for type in OperationType],
-            default_value=self._set_operation_type(),
+            values=[(type.value, operation_type_label(type)) for type in OperationType],
+            default_data=self._set_operation_type(),
         )
 
         wallet_type_layout.addWidget(self.wallet_input)
@@ -165,8 +153,6 @@ class TransactionView(QDialog):
 
         self.main_category_input = ComboBox(
             parent=self,
-            text="Main category",
-            placeholder="Choose category",
             values=[(category.id, category.name) for category in self.main_categories],
             default_value=self._set_main_category(),
             on_change=self._on_main_category_change,
@@ -174,8 +160,6 @@ class TransactionView(QDialog):
 
         self.sub_category_input = ComboBox(
             parent=self,
-            text="Subcategory",
-            placeholder="Choose category",
             values=[(category.id, category.name) for category in self.sub_categories],
             default_value=self._set_sub_category(),
         )
@@ -186,7 +170,6 @@ class TransactionView(QDialog):
         # Amount input
         self.amount_input = TextInput(
             parent=self,
-            text="Amount",
             placeholder="0,00",
             validate_number=True,
             default_text=self._set_amount(),
@@ -203,17 +186,14 @@ class TransactionView(QDialog):
 
         self.start_date_input = DateInput(
             parent=self,
-            text="Start date",
             on_date_change=self._on_start_date_change,
             default_date=self._set_date(),
         )
 
         self.transaction_repeat_input = ComboBox(
             parent=self,
-            text="Repetition",
-            placeholder="Choose repeat interval",
-            values=[(type.index, type.value) for type in RecurrenceInterval],
-            default_value=self._set_interval(),
+            values=[(type.value, recurrence_label(type)) for type in RecurrenceInterval],
+            default_data=self._set_interval(),
             on_change=self._on_repeat_change,
         )
 
@@ -222,10 +202,8 @@ class TransactionView(QDialog):
 
         self.end_date_input = DateInput(
             parent=self,
-            text="End date (optional, leave empty for until cancelled)",
             on_date_change=self._on_end_date_change,
             nullable=True,
-            placeholder="Select date",
             default_date=self._set_end_date(),
         )
 
@@ -240,17 +218,11 @@ class TransactionView(QDialog):
         input_layout.addWidget(date_frame)
         input_layout.addWidget(self.end_date_input)
 
-        self.cancel_btn = PushButton(
-            text="Cancel", width=110, object_name="dangerButton", on_click=self.close
-        )
+        self.cancel_btn = PushButton(width=110, object_name="dangerButton", on_click=self.close)
 
-        self.create_btn = PushButton(
-            text="Create" if self._mode == CREATION_TYPE.CREATE else "Save",
-            width=110,
-        )
+        self.create_btn = PushButton(width=110)
 
         self.delete_btn = PushButton(
-            text="Delete",
             width=110,
              object_name="dangerButton",
             on_click=self._delete_transaction
@@ -288,11 +260,54 @@ class TransactionView(QDialog):
             case CREATION_TYPE.EDIT_ONE_TIME:
                 self.transaction_repeat_input.hide()
                 self.end_date_input.hide()
-                self.start_date_input.set_label_text(text="Date")
                 self.create_btn.set_on_click(on_click=self._update_transaction)
                 self.delete_btn.show()
 
         self._on_repeat_change()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text of the form in the active language."""
+        self.title_label.setText(
+            self.tr("New transaction") if self.transaction is None else self.tr("Edit transaction")
+        )
+        self.name_input.set_label(self.tr("Name"))
+        self.name_input.set_placeholder(self.tr("Enter transaction name"))
+        self.description_input.set_label(self.tr("Description"))
+        self.description_input.set_placeholder(self.tr("Enter description (optional)"))
+        self.payee_input.set_label(self.tr("Payee"))
+        self.payee_input.set_placeholder(self.tr("Enter payee"))
+        self.wallet_input.set_label(self.tr("Wallet"))
+        self.wallet_input.set_placeholder(self.tr("Choose wallet"))
+        self.operation_type_input.set_label(self.tr("Type"))
+        self.operation_type_input.set_placeholder(self.tr("Choose type"))
+        self.operation_type_input.set_item_texts(
+            [operation_type_label(type) for type in OperationType]
+        )
+        self.main_category_input.set_label(self.tr("Main category"))
+        self.main_category_input.set_placeholder(self.tr("Choose category"))
+        self.sub_category_input.set_label(self.tr("Subcategory"))
+        self.sub_category_input.set_placeholder(self.tr("Choose category"))
+        self.amount_input.set_label(self.tr("Amount"))
+        self.start_date_input.set_label_text(
+            self.tr("Date") if self._mode == CREATION_TYPE.EDIT_ONE_TIME else self.tr("Start date")
+        )
+        self.transaction_repeat_input.set_label(self.tr("Repetition"))
+        self.transaction_repeat_input.set_placeholder(self.tr("Choose repeat interval"))
+        self.transaction_repeat_input.set_item_texts(
+            [recurrence_label(type) for type in RecurrenceInterval]
+        )
+        self.end_date_input.set_label_text(
+            self.tr("End date (optional, leave empty for until cancelled)")
+        )
+        self.end_date_input.set_placeholder(self.tr("Select date"))
+
+        self.cancel_btn.setText(self.tr("Cancel"))
+        self.create_btn.setText(
+            self.tr("Create") if self._mode == CREATION_TYPE.CREATE else self.tr("Save")
+        )
+        self.delete_btn.setText(self.tr("Delete"))
 
     def _update_amount_sign(self, *_):
         """Sign before the amount follows the type: + income, − everything else."""
@@ -379,7 +394,7 @@ class TransactionView(QDialog):
 
     def _on_repeat_change(self):
         """On repeat change trigger - show/hide end date box"""
-        current_repeat = RecurrenceInterval(self.transaction_repeat_input.get_value())
+        current_repeat = RecurrenceInterval(self.transaction_repeat_input.get_data())
 
         if current_repeat == RecurrenceInterval.DOES_NOT_REPEAT:
             self.end_date_input.setVisible(False)
@@ -404,7 +419,7 @@ class TransactionView(QDialog):
     def _on_start_date_change(self):
         """On start data chnage trigger - sets start date to be higher or be todays date if any interval was choosen"""
         start_date = self.start_date_input.get_value()
-        interval = RecurrenceInterval(self.transaction_repeat_input.get_value())
+        interval = RecurrenceInterval(self.transaction_repeat_input.get_data())
 
         proper_date = self.service.validate_start_date(
             start_date=start_date, interval=interval
@@ -456,19 +471,19 @@ class TransactionView(QDialog):
 
         # Validate inputs
         required_fields = {
-            "name": self.name_input,
-            "date": self.start_date_input,
-            "wallet": self.wallet_input,
-            "operation type": self.operation_type_input,
-            "main category": self.main_category_input,
-            "sub category": self.sub_category_input,
-            "amount": self.amount_input,
+            self.tr("name"): self.name_input,
+            self.tr("date"): self.start_date_input,
+            self.tr("wallet"): self.wallet_input,
+            self.tr("operation type"): self.operation_type_input,
+            self.tr("main category"): self.main_category_input,
+            self.tr("sub category"): self.sub_category_input,
+            self.tr("amount"): self.amount_input,
         }
         msg = [name for name, field in required_fields.items() if not field.is_filled()]
 
         # Display error box if sth must be filled
         if len(msg) > 0:
-            self._show_error(f"Please fill in: {', '.join(msg)}")
+            self._show_error(self.tr("Please fill in: {0}").format(", ".join(msg)))
             return False
 
         return True
@@ -492,7 +507,7 @@ class TransactionView(QDialog):
                 description=self.description_input.get_value(),
                 merchant=self.payee_input.get_value(),
                 repeat_interval=RecurrenceInterval(
-                    self.transaction_repeat_input.get_value()
+                    self.transaction_repeat_input.get_data()
                 ),
                 end_date=self.end_date_input.get_value(),
             )
@@ -500,7 +515,7 @@ class TransactionView(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def _update_transaction(self):
         if not self._validate_inputs():
@@ -525,7 +540,7 @@ class TransactionView(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def _update_recurring_transaction(self):
         if not self._validate_inputs():
@@ -545,7 +560,7 @@ class TransactionView(QDialog):
         updated_transaction.start_date = self.start_date_input.get_value()
         updated_transaction.end_date = self.end_date_input.get_value()
         updated_transaction.recurrence_interval = RecurrenceInterval(
-            self.transaction_repeat_input.get_value()
+            self.transaction_repeat_input.get_data()
         )
 
         start_date_changed = False
@@ -558,14 +573,14 @@ class TransactionView(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def _delete_transaction(self):
         """Method for deleting selected transaction from database"""
 
-        message = f"Are you sure you want to delete transaction?\n\n"
+        message = self.tr("Are you sure you want to delete transaction?") + "\n\n"
         if show_confirmation(
-            self, message, title="Delete transaction", confirm_text="Delete"
+            self, message, title=self.tr("Delete transaction"), confirm_text=self.tr("Delete")
         ):
             try:
                 match self._mode:

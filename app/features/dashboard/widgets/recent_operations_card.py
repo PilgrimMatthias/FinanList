@@ -5,10 +5,11 @@ from app.core.widgets.buttons import PushButton
 from app.features.history.models import TransactionDisplay
 from app.core.utils import format_balance, cast_date_to_proper_format, set_tabular, MINUS_SIGN
 from app.core.enums import OperationType
+from app.core.localization import Retranslatable
 
 
 
-class RecentOperationCard(QFrame):
+class RecentOperationCard(Retranslatable, QFrame):
     """
     Recent operation card presents recent transactions.
     """
@@ -26,11 +27,9 @@ class RecentOperationCard(QFrame):
         top_layout.setContentsMargins(0,0,0,5)
 
         self.top_title = QLabel(self)
-        self.top_title.setText("Recent operations")
         self.top_title.setObjectName("recOperTitle")
 
         self.view_all_btn = PushButton(
-            text="View all →",
             width=90,
             height=30,
             font_size=8,
@@ -49,7 +48,6 @@ class RecentOperationCard(QFrame):
         self.bottom_layout.setContentsMargins(0,0,0,0)
 
         self.empty_state_label = QLabel(self)
-        self.empty_state_label.setText("No operations recorded")
         self.empty_state_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.empty_state_label.setObjectName("recOperEmptyState")
         self.empty_state_label.hide()
@@ -65,6 +63,14 @@ class RecentOperationCard(QFrame):
         main_layout.addWidget(self.bottom_row)
         main_layout.addWidget(self.empty_state_label)
         main_layout.addStretch()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the static texts in the active language."""
+        self.top_title.setText(self.tr("Recent operations"))
+        self.view_all_btn.setText(self.tr("View all →"))
+        self.empty_state_label.setText(self.tr("No operations recorded"))
 
     def set_data(self, transactions: list[TransactionDisplay]):
         """Set's data in ui"""

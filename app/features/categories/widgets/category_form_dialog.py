@@ -23,6 +23,7 @@ from app.core import (
 
 from app.database import Category
 from app.core.enums import OperationType
+from app.core.localization import Retranslatable, operation_type_label
 from app.config import CATEGORY_WINDOW_WIDTH, CATEGORY_WINDOW_HEIGHT
 from ..service import CategoryService
 from app.core.exceptions import AppError, ValidationError
@@ -38,7 +39,7 @@ class CategoryOperationType(Enum):
     EDIT = "Edit category"
 
 
-class CategoryFormDialog(QDialog):
+class CategoryFormDialog(Retranslatable, QDialog):
     def __init__(
         self,
         category: Category | None,
@@ -71,7 +72,6 @@ class CategoryFormDialog(QDialog):
 
         # Title
         self.title_label = QLabel(self)
-        self.title_label.setText(self.operation_type.value)
         self.title_label.setObjectName("transactionLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -82,10 +82,9 @@ class CategoryFormDialog(QDialog):
 
         # Type
         self.radio_input = RadioInput(
-            text="Type",
             values=[
-                (CategoryType.MAIN, "Main category"),
-                (CategoryType.SUB, "Sub category"),
+                (CategoryType.MAIN, self.tr("Main category")),
+                (CategoryType.SUB, self.tr("Sub category")),
             ],
             default_value=self._set_category_type(),
             on_change=self._on_type_changed,
@@ -93,15 +92,11 @@ class CategoryFormDialog(QDialog):
 
         # Name
         self.name_input = TextInput(
-            text="Name",
-            placeholder="Enter category name",
             default_text=self._set_category_name(),
         )
 
         # Main category (only for sub)
         self.main_category_input = ComboBox(
-            text="Main category",
-            placeholder="Select main category",
             values=[(c.id, c.name) for c in self.main_categories],
             default_value=self._set_main_category(),
             on_change=self._on_main_category_changed,
@@ -109,14 +104,12 @@ class CategoryFormDialog(QDialog):
 
         # Default operation type
         self.operation_type_input = ComboBox(
-            text="Default operation type",
-            placeholder="Select operation type",
-            values=[(operation.name, operation.value) for operation in OperationType],
-            default_value=self._set_transaction_type(),
+            values=[(operation.value, operation_type_label(operation)) for operation in OperationType],
+            default_data=self._set_transaction_type(),
         )
 
         self.color_picker = ColorPicker(
-            parent=self, text="Color", default_color=self._set_color()
+            parent=self, default_color=self._set_color()
         )
 
         input_layout.addWidget(self.radio_input)
@@ -134,7 +127,6 @@ class CategoryFormDialog(QDialog):
         self.hline = HLine()
 
         self.cancel_btn = PushButton(
-            text="Cancel",
             width=120,
             height=35,
             alternate_look=True,
@@ -142,9 +134,6 @@ class CategoryFormDialog(QDialog):
         )
 
         self.create_btn = PushButton(
-            text=(
-                "Create" if self.operation_type == CategoryOperationType.ADD else "Save"
-            ),
             width=120,
             height=35,
             on_click=self._on_create_edit_click,
@@ -176,6 +165,27 @@ class CategoryFormDialog(QDialog):
 
         if self.operation_type == CategoryOperationType.EDIT:
             self.radio_input.hide()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text of the form in the active language."""
+        is_add = self.operation_type == CategoryOperationType.ADD
+        self.title_label.setText(self.tr("New category") if is_add else self.tr("Edit category"))
+        self.radio_input.set_label(self.tr("Type"))
+        self.radio_input.set_item_texts([self.tr("Main category"), self.tr("Sub category")])
+        self.name_input.set_label(self.tr("Name"))
+        self.name_input.set_placeholder(self.tr("Enter category name"))
+        self.main_category_input.set_label(self.tr("Main category"))
+        self.main_category_input.set_placeholder(self.tr("Select main category"))
+        self.operation_type_input.set_label(self.tr("Default operation type"))
+        self.operation_type_input.set_placeholder(self.tr("Select operation type"))
+        self.operation_type_input.set_item_texts(
+            [operation_type_label(operation) for operation in OperationType]
+        )
+        self.color_picker.set_label(self.tr("Color"))
+        self.cancel_btn.setText(self.tr("Cancel"))
+        self.create_btn.setText(self.tr("Create") if is_add else self.tr("Save"))
 
     # SET FORM VALUES
     def _set_category_type(self) -> CategoryType:
@@ -298,7 +308,7 @@ class CategoryFormDialog(QDialog):
         category_type = self.radio_input.get_value()
 
         if category_type == CategoryType.SUB:
-            self.operation_type_input.set_value(main_category.operation_type)
+            self.operation_type_input.set_data(main_category.operation_type)
 
     def _on_create_edit_click(self):
         """Trigger for category add/edit"""
@@ -320,19 +330,19 @@ class CategoryFormDialog(QDialog):
 
         # Validate inputs
         required_fields = {
-            "type": self.radio_input,
-            "name": self.name_input,
-            "default operation type": self.operation_type_input,
-            "color": self.color_picker,
+            self.tr("type"): self.radio_input,
+            self.tr("name"): self.name_input,
+            self.tr("default operation type"): self.operation_type_input,
+            self.tr("color"): self.color_picker,
         }
         if self.radio_input.get_value() == CategoryType.SUB:
-            required_fields["main category"] = self.main_category_input
+            required_fields[self.tr("main category")] = self.main_category_input
 
         msg = [name for name, field in required_fields.items() if not field.is_filled()]
 
         # Display error box if sth must be filled
         if len(msg) > 0:
-            self._show_error(f"Please fill in: {', '.join(msg)}")
+            self._show_error(self.tr("Please fill in: {0}").format(", ".join(msg)))
             return False
 
         return True
@@ -347,7 +357,7 @@ class CategoryFormDialog(QDialog):
         updated_category.name = self.name_input.get_value()
         updated_category.color = self.color_picker.get_color()
 
-        updated_category.operation_type = self.operation_type_input.get_value()
+        updated_category.operation_type = self.operation_type_input.get_data()
 
         if self.radio_input.get_value() == CategoryType.SUB:
             parent_id = self.main_category_input.get_data()
@@ -359,7 +369,7 @@ class CategoryFormDialog(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def create_category(self):
         """Create category"""
@@ -379,10 +389,10 @@ class CategoryFormDialog(QDialog):
                 name=self.name_input.get_value(),
                 color=self.color_picker.get_color(),
                 parent_id=parent_id,
-                operation_type=self.operation_type_input.get_value(),
+                operation_type=self.operation_type_input.get_data(),
             )
             self.close()
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))

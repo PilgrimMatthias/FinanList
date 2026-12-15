@@ -44,23 +44,21 @@ class ImportIssuesDialog(QDialog):
 
     def _init_view(self):
         self.setObjectName("importerIssuesDialog")
-        self.setWindowTitle("Rows need attention")
+        self.setWindowTitle(self.tr("Rows need attention"))
         self.setModal(True)
         self.setMinimumWidth(560)
 
         bad_rows = len({issue.row for issue in self.issues})
-        noun = "row needs" if bad_rows == 1 else "rows need"
 
         # Header
-        title = QLabel(f"{bad_rows} {noun} attention", self)
+        title = QLabel(self.tr("%n row(s) need attention", "", bad_rows), self)
         title.setObjectName("importerIssuesTitle")
 
-        intro_text = (
-            "Nothing was added yet. Fix the cells listed below - they are also "
-            "marked red in the table (hover a cell to see what's wrong)."
+        intro_text = self.tr(
+            "Nothing was added yet. Fix the cells listed below - they are also marked red in the table (hover a cell to see what's wrong)."
         )
         if self.from_close:
-            intro_text += " You can also discard all rows and close the importer."
+            intro_text += " " + self.tr("You can also discard all rows and close the importer.")
         intro = QLabel(intro_text, self)
         intro.setObjectName("importerIssuesIntro")
         intro.setWordWrap(True)
@@ -71,7 +69,9 @@ class ImportIssuesDialog(QDialog):
         issues_list.setFocusPolicy(Qt.NoFocus)
         issues_list.setSelectionMode(QListWidget.NoSelection)
         for issue in self.issues:
-            text = f"Row {issue.row + 1}   {self._field_name(issue.column)} — {issue.message}"
+            text = self.tr("Row {0}   {1} — {2}").format(
+                issue.row + 1, self._field_name(issue.column), issue.message
+            )
             item = QListWidgetItem(text)
             item.setToolTip(issue.message)
             issues_list.addItem(item)
@@ -87,7 +87,7 @@ class ImportIssuesDialog(QDialog):
 
         if self.from_close:
             discard_btn = PushButton(
-                text="Discard rows and close",
+                text=self.tr("Discard rows and close"),
                 width=190,
                 height=36,
                 object_name="dangerButton",
@@ -96,7 +96,7 @@ class ImportIssuesDialog(QDialog):
             buttons_layout.addWidget(discard_btn)
 
         back_btn = PushButton(
-            text="Back to editing",
+            text=self.tr("Back to editing"),
             width=150,
             height=36,
             on_click=self.reject,

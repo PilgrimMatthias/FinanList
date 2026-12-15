@@ -167,6 +167,17 @@ class SwitchInput(QWidget):
         """Set state without firing on_change, so a reload cannot write back the value it just read."""
         self.switch.set_checked(value, emit=emit)
 
+    def set_label(self, text: str | None, sub_text: str | None = None) -> None:
+        """Set the label and the muted line under it.
+
+        Args:
+            text (str | None): Label text.
+            sub_text (str | None, optional): Helper text; hidden when empty.
+        """
+        self.label.setText(text or "")
+        self.sub_label.setText(sub_text or "")
+        self.sub_label.setVisible(bool(sub_text))
+
     def set_enabled(self, enabled: bool):
         self.switch.setEnabled(enabled)
         self.label.setEnabled(enabled)

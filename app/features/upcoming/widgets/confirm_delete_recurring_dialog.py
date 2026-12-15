@@ -36,7 +36,7 @@ class ConfirmDeleteRecurringDialog(QDialog):
     def _init_view(self):
         """Build icon, texts and the Cancel / Delete footer."""
         self.setObjectName("confirmDeleteDialog")
-        self.setWindowTitle("Delete recurring transaction")
+        self.setWindowTitle(self.tr("Delete recurring transaction"))
         self.setModal(True)
         self.setFixedWidth(440)
 
@@ -47,7 +47,7 @@ class ConfirmDeleteRecurringDialog(QDialog):
         icon_label.setPixmap(svg_pixmap("trash", Palette.hex("danger"), 22))
 
         # Title
-        title_label = QLabel("Delete recurring transaction?", self)
+        title_label = QLabel(self.tr("Delete recurring transaction?"), self)
         title_label.setObjectName("confirmDeleteTitle")
 
         # Summary: name, interval pill, amount
@@ -91,14 +91,14 @@ class ConfirmDeleteRecurringDialog(QDialog):
 
         # Footer
         self.cancel_btn = PushButton(
-            text="Cancel",
+            text=self.tr("Cancel"),
             width=100,
             font_size=9,
             alternate_look=True,
             on_click=self.reject,
         )
         self.delete_btn = PushButton(
-            text="Delete recurring",
+            text=self.tr("Delete recurring"),
             width=160,
             font_size=9,
             object_name="dangerButton",
@@ -127,9 +127,8 @@ class ConfirmDeleteRecurringDialog(QDialog):
         Returns:
             str: Body text.
         """
-        if self.pending == 1:
-            occurrences = "the 1 pending occurrence will be removed"
-        else:
-            occurrences = f"the {self.pending} pending occurrences will be removed"
-
-        return f"No new occurrences will be created, and {occurrences}. Past transactions stay in History."
+        return self.tr(
+            "No new occurrences will be created, and the %n pending occurrence(s) will be removed. Past transactions stay in History.",
+            "",
+            self.pending,
+        )

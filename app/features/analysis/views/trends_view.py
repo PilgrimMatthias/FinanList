@@ -1,6 +1,6 @@
 from datetime import date
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from app.core import Frame, PushButton, ComboBox, SegmentedControl
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.core.utils import shift_month, format_balance
 
 from ..service import AnalysisService, CategoryStats, OUTFLOW_TYPES, month_range
@@ -32,9 +33,9 @@ BY_CATEGORY = "by_category"
 INSIDE_CATEGORY = "inside_category"
 
 DIMENSIONS = [
-    (TOTALS, "Totals"),
-    (BY_CATEGORY, "By category"),
-    (INSIDE_CATEGORY, "Inside category"),
+    (TOTALS, QT_TRANSLATE_NOOP("TrendsView", "Totals")),
+    (BY_CATEGORY, QT_TRANSLATE_NOOP("TrendsView", "By category")),
+    (INSIDE_CATEGORY, QT_TRANSLATE_NOOP("TrendsView", "Inside category")),
 ]
 
 PICKER_MONTHS = 36
@@ -44,13 +45,25 @@ ROW_HEIGHT = 40
 MAX_VISIBLE_ROWS = 12
 
 TOTALS_LEGEND = [
-    ("Income", "chart_income", SQUARE),
-    ("Expense", "chart_expense", SQUARE),
+    (QT_TRANSLATE_NOOP("TrendsView", "Income"), "chart_income", SQUARE),
+    (QT_TRANSLATE_NOOP("TrendsView", "Expense"), "chart_expense", SQUARE),
 ]
-IN_PROGRESS_NOTE = "* month in progress"
+IN_PROGRESS_NOTE = QT_TRANSLATE_NOOP("TrendsView", "* month in progress")
 
 
-class TrendsView(QWidget):
+def _tr(text: str) -> str:
+    """Translate a module-level text marked with QT_TRANSLATE_NOOP("TrendsView", ...).
+
+    Args:
+        text (str): Source text.
+
+    Returns:
+        str: Text in the active language.
+    """
+    return QCoreApplication.translate("TrendsView", text)
+
+
+class TrendsView(Retranslatable, QWidget):
     """Where the money actually went, over a range the user picks."""
 
     def __init__(
@@ -92,6 +105,20 @@ class TrendsView(QWidget):
         main_layout.addWidget(self._build_breadcrumb())
         main_layout.addWidget(self._build_states())
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set control texts, then repaint the data in the active language."""
+        self.from_box.set_label(self.tr("From"))
+        self.to_box.set_label(self.tr("to"))
+        self.dimension_control.set_item_texts([_tr(text) for _, text in DIMENSIONS])
+        self.back_btn.setText(self.tr("← All categories"))
+        self.totals_model.retranslate()
+        self.category_model.retranslate()
+        if self._has_loaded:
+            # legend, empty states, range error and table cells carry text
+            self.reload()
+
     def _build_controls(self) -> QWidget:
         """Range pickers on the left, dimension switch on the right."""
         controls = Frame(self, add_stylesheet=False)
@@ -103,14 +130,12 @@ class TrendsView(QWidget):
 
         self.from_box = ComboBox(
             values=months,
-            text="From",
             default_value=months[-DEFAULT_RANGE][1],
             label_position="left",
             on_change=self._on_range_changed,
         )
         self.to_box = ComboBox(
             values=months,
-            text="to",
             default_value=months[-1][1],
             label_position="left",
             on_change=self._on_range_changed,
@@ -118,7 +143,7 @@ class TrendsView(QWidget):
 
         self.dimension_control = SegmentedControl(
             parent=controls,
-            values=DIMENSIONS,
+            values=[(data, _tr(text)) for data, text in DIMENSIONS],
             default_value=TOTALS,
             label_position="left",
             on_change=self._on_dimension_changed,
@@ -148,8 +173,7 @@ class TrendsView(QWidget):
         self.breadcrumb_label = QLabel(self.breadcrumb)
         self.breadcrumb_label.setObjectName("breadcrumbLabel")
 
-        back = PushButton(
-            text="← All categories",
+        self.back_btn = back = PushButton(
             object_name="linkButton",
             width=120,
             height=24,
@@ -206,7 +230,7 @@ class TrendsView(QWidget):
             QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed
         )
 
-        self.chart_legend = ChartLegend(self.chart_card, title="Monthly cash flow")
+        self.chart_legend = ChartLegend(self.chart_card, title=self.tr("Monthly cash flow"))
 
         self.totals_chart = TotalsChart(parent=self.chart_card, height=220)
         self.category_chart = CategoryChart(parent=self.chart_card, height=200)
@@ -284,15 +308,15 @@ class TrendsView(QWidget):
 
         if self.app_state.active_wallet_id is None:
             self._show_empty_state(
-                "No wallet selected.", "Pick a wallet to see its trends."
+                self.tr("No wallet selected."), self.tr("Pick a wallet to see its trends.")
             )
             return
 
         window = self._range()
         if window is None:
             self._show_empty_state(
-                "That range runs backwards.",
-                "The first month has to come before the last one.",
+                self.tr("That range runs backwards."),
+                self.tr("The first month has to come before the last one."),
             )
             return
 
@@ -321,10 +345,12 @@ class TrendsView(QWidget):
             for index in range(self.totals_model.rowCount())
         ]
         self.totals_chart.set_rows(rows, current=self._current_month())
-        self.chart_legend.set_title("Monthly cash flow")
-        self.chart_legend.set_items(TOTALS_LEGEND)
+        self.chart_legend.set_title(self.tr("Monthly cash flow"))
+        self.chart_legend.set_items(
+            [(_tr(label), color, shape) for label, color, shape in TOTALS_LEGEND]
+        )
         self.chart_legend.set_note(
-            IN_PROGRESS_NOTE if self.totals_chart.has_in_progress() else None
+            _tr(IN_PROGRESS_NOTE) if self.totals_chart.has_in_progress() else None
         )
         self._show_chart(self.totals_chart)
         self._finish(self.totals_model)
@@ -351,8 +377,9 @@ class TrendsView(QWidget):
             series = self._parent_series(months)
             # The dashed line has no legend, so the title names it.
             self.chart_legend.set_title(
-                f"{series.name} by month · average "
-                f"{format_balance(series.monthly_avg)}"
+                self.tr("{0} by month · average {1}").format(
+                    series.name, format_balance(series.monthly_avg)
+                )
             )
             self.chart_legend.set_items([])
             self.chart_legend.set_note(None)
@@ -475,8 +502,8 @@ class TrendsView(QWidget):
 
     def _show_no_data(self):
         self._show_empty_state(
-            "Nothing in this range.",
-            "No transactions fall between the months you picked.",
+            self.tr("Nothing in this range."),
+            self.tr("No transactions fall between the months you picked."),
         )
 
     def _show_empty_state(self, top: str, bottom: str):
@@ -508,7 +535,7 @@ class TrendsView(QWidget):
 
         months = (end.year - start.year) * 12 + (end.month - start.month) + 1
         if months < 1:
-            self.range_error.setText("End month is before the start month.")
+            self.range_error.setText(self.tr("End month is before the start month."))
             self.range_error.show()
             return None
 

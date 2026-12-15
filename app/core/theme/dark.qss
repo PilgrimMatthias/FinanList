@@ -2650,3 +2650,117 @@ QPushButton#occurrenceDeleteButton[mode="undo"]:focus {
 QLabel#occurrenceTimeline[cancelled="true"] {
     color: #F2918A;
 }
+
+
+/*
+   22. HELP & CONTACT - SIDEBAR BUTTON + DIALOG
+   app/features/help, app/core/widgets/collapsible_sidebar.py
+   Buttons inside the dialog reuse #secondaryButton and #linkButton.
+*/
+
+/* --- Sidebar: thin line + "Help & contact" at the very bottom ----------- */
+QFrame#sidebar QFrame#sidebarHelpSeparator {
+    background-color: #28322C;
+    border: none;
+    max-height: 1px;
+    min-height: 1px;
+}
+
+QFrame#sidebar QPushButton#sidebarHelpButton {
+    background-color: transparent;
+    color: #A2B2A8;
+    border: none;
+    border-radius: 12px;
+    padding: 0px 12px;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QFrame#sidebar QPushButton#sidebarHelpButton:hover {
+    background-color: #1D2521;
+    color: #E8EFEA;
+}
+
+QFrame#sidebar QPushButton#sidebarHelpButton:focus {
+    border: 2px solid #8ED1A9;
+}
+
+QFrame#sidebar[collapsed="true"] QPushButton#sidebarHelpButton {
+    padding: 0px;
+    text-align: center;
+}
+
+/* --- Dialog ------------------------------------------------------------ */
+QDialog#helpContactDialog {
+    background-color: #171D1A;
+}
+
+QLabel#helpBadge {
+    background-color: #1B3125;
+    border-radius: 22px;
+    qproperty-alignment: AlignCenter;
+}
+
+QLabel#helpTitle {
+    font-size: 22px;
+    font-weight: 700;
+    color: #E8EFEA;
+}
+
+QPushButton#helpClose {
+    background-color: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 0px;
+}
+
+QPushButton#helpClose:hover {
+    background-color: #1D2521;
+}
+
+QLabel#helpIntro {
+    font-size: 14px;
+    color: #A2B2A8;
+}
+
+QLabel#helpFieldLabel {
+    font-size: 13px;
+    font-weight: 600;
+    color: #A2B2A8;
+}
+
+/* Read-only value box: e-mail / GitHub address */
+QFrame#helpValueBox {
+    background-color: #121815;
+    border: 1px solid #28322C;
+    border-radius: 12px;
+}
+
+QLabel#helpValueText {
+    font-size: 14px;
+    font-weight: 600;
+    color: #E8EFEA;
+    background: transparent;
+}
+
+QLabel#helpOfflineNote {
+    font-size: 12px;
+    color: #8A9A90;
+}
+
+QFrame#helpFooter {
+    background-color: #171D1A;
+    border: none;
+    border-top: 1px solid #28322C;
+}
+
+QLabel#helpVersion {
+    font-size: 12px;
+    color: #8A9A90;
+}
+
+/* "Show the welcome tour again ->": global #linkButton style, left aligned */
+QDialog#helpContactDialog QPushButton#linkButton {
+    text-align: left;
+}

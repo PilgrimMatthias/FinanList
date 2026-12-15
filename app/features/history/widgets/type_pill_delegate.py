@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QStyledItemDelegate, QStyleOptionViewItem
 from app.core.theme.palette import Palette
 
 from app.core.enums import OperationType
+from app.core.localization import operation_type_label
 
 
 class TypePillDelegate(QStyledItemDelegate):
@@ -19,7 +20,7 @@ class TypePillDelegate(QStyledItemDelegate):
 
         bg_color = Palette.operation(op_type, "pill_bg")
         text_color = Palette.operation(op_type, "pill_text")
-        text = op_type
+        text = operation_type_label(op_type)
 
         painter.save()
         painter.setRenderHint(QPainter.Antialiasing)

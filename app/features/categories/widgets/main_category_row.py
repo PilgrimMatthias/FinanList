@@ -8,11 +8,12 @@ from PySide6.QtWidgets import (
 )
 
 from app.database import Category
+from app.core.localization import Retranslatable, category_name_label, operation_type_label
 from app.core import ColorCircle, HLine, PushButton, ExpandToggleButton
 from .sub_category_row import SubCategoryRow
 
 
-class MainCategoryRow(QWidget):
+class MainCategoryRow(Retranslatable, QWidget):
     # Main category signals
     sub_add_requested = Signal(Category)
     edit_requested = Signal(Category)
@@ -47,7 +48,6 @@ class MainCategoryRow(QWidget):
         self.color_circle = ColorCircle(parent=self, color=self.category.color, size=20)
 
         self.name_label = QLabel(self)
-        self.name_label.setText(self.category.name)
         self.name_label.setObjectName("main_category_label")
 
         self.add_btn = PushButton(
@@ -102,6 +102,11 @@ class MainCategoryRow(QWidget):
 
         self._check_protected()
         self.sub_cat_widget.setVisible(False)
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the name text in the active language."""
+        self.name_label.setText(category_name_label(self.category.name))
 
     def _check_protected(self):
         """Check if category is protected
@@ -114,8 +119,8 @@ class MainCategoryRow(QWidget):
     def _on_context_menu(self):
         """Show QMenu with Edit/Delete/Add Sub options"""
         menu = QMenu(self)
-        menu.addAction("Edit", lambda: self.edit_requested.emit(self.category))
-        menu.addAction("Delete", lambda: self.delete_requested.emit(self.category))
+        menu.addAction(self.tr("Edit"), lambda: self.edit_requested.emit(self.category))
+        menu.addAction(self.tr("Delete"), lambda: self.delete_requested.emit(self.category))
         menu.exec(
             self.context_menu_btn.mapToGlobal(self.context_menu_btn.rect().bottomLeft())
         )

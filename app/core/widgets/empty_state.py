@@ -60,3 +60,15 @@ class EmptyState(QWidget):
         layout.addWidget(self.headline_label)
         layout.addWidget(self.hint_label)
         layout.addStretch()
+
+    # ui manipulations
+    def set_texts(self, headline: str, hint: str = "") -> None:
+        """Set the headline and the hint.
+
+        Args:
+            headline (str): Headline text.
+            hint (str, optional): Hint under the headline; hidden when empty.
+        """
+        self.headline_label.setText(headline)
+        self.hint_label.setText(hint)
+        self.hint_label.setVisible(bool(hint))

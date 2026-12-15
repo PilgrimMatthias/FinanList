@@ -1,4 +1,3 @@
-# config.py
 from pathlib import Path
 
 from platformdirs import user_data_dir
@@ -6,6 +5,11 @@ from platformdirs import user_data_dir
 APP_NAME = "FinanList"
 APP_AUTHOR = "STASIMAC"
 APP_LOGO = "logo.svg"
+
+# Help & contact (shown in the Help & contact dialog)
+CONTACT_EMAIL = ""
+GITHUB_URL = "https://github.com/PilgrimMatthias/FinanList"
+APP_VERSION = "2.0"
 
 # Window settings
 WINDOW_WIDTH = 1200
@@ -41,7 +45,7 @@ CATEGORY_WINDOW_WIDTH = 350
 CATEGORY_WINDOW_HEIGHT = 480
 
 # Wallet window
-WALLET_WINDOW_WIDTH = 450
+WALLET_WINDOW_WIDTH = 500
 WALLET_WINDOW_HEIGHT = 600
 
 # New/Edit wallet form

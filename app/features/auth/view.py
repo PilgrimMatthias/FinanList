@@ -18,17 +18,20 @@ from app.core import (
     show_error,
 )
 from app.core.enums import Currency
+from app.core.localization import Retranslatable
 from .service import AuthService
 from app.config import APP_NAME
 
 from app.core.exceptions import ValidationError, AppError
 
 
-class AuthView(QWidget):
+class AuthView(Retranslatable, QWidget):
     def __init__(self, service: AuthService):
         super().__init__()
 
+        # here place variables used in class
         self.service = service
+        self.new_user_widget = None
 
         self._init_view()
 
@@ -48,7 +51,7 @@ class AuthView(QWidget):
         self.logo_label.setObjectName("logoLabel")
         self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.subtitle_label = QLabel(self, text="Who’s tracking today?")
+        self.subtitle_label = QLabel(self)
         self.subtitle_label.setObjectName("loginSubtitle")
         self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -83,6 +86,32 @@ class AuthView(QWidget):
 
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+        self.retranslate_ui()
+
+    # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set every text of the view in the active language."""
+        self.subtitle_label.setText(self.tr("Who’s tracking today?"))
+        if self.new_user_widget is not None:
+            self.new_user_widget.set_username(self.tr("Create user"))
+
+        self.name_input.set_label(self.tr("Name"))
+        self.name_input.set_placeholder(self.tr("Enter your name"))
+        self.gross_salary_input.set_label(self.tr("Gross salary (monthly)"))
+        self.gross_salary_input.set_placeholder(self.tr("Enter your monthly gross salary"))
+        self.net_salary_input.set_label(self.tr("Net salary (monthly)"))
+        self.net_salary_input.set_placeholder(self.tr("Enter your monthly net salary"))
+        self.avg_expenses_input.set_label(self.tr("Everyday spending"))
+        self.avg_expenses_input.set_placeholder(self.tr("Enter your everyday spendings (monthly)"))
+        self.avg_expenses_input.set_helper_text(self.tr("* Monthly, excluding scheduled bills and transfers"))
+        self.initial_balance_input.set_label(self.tr("Current account balance"))
+        self.initial_balance_input.set_placeholder(self.tr("Enter your current account balance"))
+        self.currency_input.set_label(self.tr("Currency"))
+        self.currency_input.set_placeholder(self.tr("Choose your preffered currency"))
+
+        self.signup_btn.setText(self.tr("Sign up"))
+        self.cancel_btn.setText(self.tr("Cancel"))
 
     def _create_user_list_widget(self) -> Frame:
         """Create user list widget"""
@@ -128,11 +157,12 @@ class AuthView(QWidget):
         new_user_widget = UserProfileWidget(
             self,
             initial="+",
-            username="Create user",
+            username=self.tr("Create user"),
             on_click=lambda: self.stack_widget.setCurrentIndex(1),
             add=True,
         )
 
+        self.new_user_widget = new_user_widget
         user_list_layout.addWidget(
             new_user_widget,
             row_counter,
@@ -151,36 +181,13 @@ class AuthView(QWidget):
         sign_up_layout.setSpacing(4)
         sign_up_layout.setContentsMargins(24, 24, 24, 24)
 
-        self.name_input = TextInput(self, text="Name", placeholder="Enter your name")
-        self.gross_salary_input = TextInput(
-            self,
-            text="Gross salary (monthly)",
-            placeholder="Enter your monthly gross salary",
-            validate_number=True,
-        )
-        self.net_salary_input = TextInput(
-            self,
-            text="Net salary (monthly)",
-            placeholder="Enter your monthly net salary",
-            validate_number=True,
-        )
-        self.avg_expenses_input = TextInput(
-            self,
-            text="Everyday spending",
-            placeholder="Enter your everyday spendings (monthly)",
-            validate_number=True,
-        )
-        self.avg_expenses_input.set_helper_text("Monthly, excluding scheduled bills and transfers")
-        self.initial_balance_input = TextInput(
-            self,
-            text="Current account balance",
-            placeholder="Enter your current account balance",
-            validate_number=True,
-        )
+        self.name_input = TextInput(self)
+        self.gross_salary_input = TextInput(self, validate_number=True)
+        self.net_salary_input = TextInput(self, validate_number=True)
+        self.avg_expenses_input = TextInput(self, validate_number=True)
+        self.initial_balance_input = TextInput(self, validate_number=True)
         self.currency_input = ComboBox(
             self,
-            text="Currency",
-            placeholder="Choose your preffered currency",
             values=[
                 (currency.value, "{0} · {1}".format(currency.name, currency.value))
                 for currency in Currency
@@ -192,11 +199,8 @@ class AuthView(QWidget):
         navigation_btn_frame = QWidget(self)
         self.navigation_layout = QHBoxLayout(navigation_btn_frame)
 
-        self.signup_btn = PushButton(
-            text="Sign up", width=110, height=44, on_click=self._on_sign_up
-        )
+        self.signup_btn = PushButton(width=110, height=44, on_click=self._on_sign_up)
         self.cancel_btn = PushButton(
-            text="Cancel",
             width=110,
             height=44,
             object_name="dangerButton",
@@ -233,17 +237,17 @@ class AuthView(QWidget):
 
         # Validate inputs
         required_fields = {
-            "name": self.name_input,
-            "gross salary": self.gross_salary_input,
-            "net salary": self.net_salary_input,
-            "average expenses": self.avg_expenses_input,
-            "initial balance": self.initial_balance_input,
+            self.tr("name"): self.name_input,
+            self.tr("gross salary"): self.gross_salary_input,
+            self.tr("net salary"): self.net_salary_input,
+            self.tr("average expenses"): self.avg_expenses_input,
+            self.tr("initial balance"): self.initial_balance_input,
         }
         msg = [name for name, field in required_fields.items() if not field.is_filled()]
 
         # Display error box if sth must be filled
         if len(msg) > 0:
-            self._show_error(f"Please fill in: {', '.join(msg)}")
+            self._show_error(self.tr("Please fill in: {0}").format(", ".join(msg)))
             return
 
         try:
@@ -262,7 +266,7 @@ class AuthView(QWidget):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def _refresh_user_list(self):
         """Refresh user list widget with list of all users. Updates everytime user is created"""

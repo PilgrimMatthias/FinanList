@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtWidgets import (
     QWidget,
     QVBoxLayout,
@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from app.core import show_error
 from app.core.app_state import AppState
 from app.core.exceptions import ValidationError
+from app.core.localization import Retranslatable
 
 from .service import AnalysisService
 from .views.forecast_view import ForecastView
@@ -27,12 +28,12 @@ FORECAST = "forecast"
 # Tabs as data so the set can become wallet-type dependent later without
 # touching the layout. Investment wallets will want a different list.
 TABS = [
-    (TRENDS, "Trends"),
-    (FORECAST, "Forecast"),
+    (TRENDS, QT_TRANSLATE_NOOP("AnalysisView", "Trends")),
+    (FORECAST, QT_TRANSLATE_NOOP("AnalysisView", "Forecast")),
 ]
 
 
-class AnalysisView(QWidget):
+class AnalysisView(Retranslatable, QWidget):
     """Shell for the Analysis section: a wallet line, tabs, two pages.
 
     Owns nothing but the switch. Each page talks to AnalysisService on
@@ -72,6 +73,16 @@ class AnalysisView(QWidget):
         main_layout.addWidget(self._build_header())
         main_layout.addWidget(self._build_pages())
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the header texts in the active language."""
+        self.title_label.setText(self.tr("Analysis"))
+        self.tabs.set_item_texts(
+            [QCoreApplication.translate("AnalysisView", text) for _, text in TABS]
+        )
+        self._update_wallet_label()
+
     def _build_header(self) -> QWidget:
         """Page title, the wallet these numbers are about, and the tabs.
 
@@ -91,7 +102,7 @@ class AnalysisView(QWidget):
         titles_layout.setContentsMargins(0, 0, 0, 12)
         titles_layout.setSpacing(2)
 
-        self.title_label = QLabel("Analysis", titles)
+        self.title_label = QLabel(titles)
         self.title_label.setObjectName("analysisTitle")
 
         self.wallet_label = QLabel(titles)
@@ -102,7 +113,7 @@ class AnalysisView(QWidget):
 
         self.tabs = TabBar(
             parent=header,
-            values=TABS,
+            values=[(data, QCoreApplication.translate("AnalysisView", text)) for data, text in TABS],
             default_value=TRENDS,
             on_change=self._on_tab_changed,
         )
@@ -140,7 +151,7 @@ class AnalysisView(QWidget):
     def _update_wallet_label(self, wallet_id: int = None):
         wallet = self._active_wallet()
         if wallet is None:
-            self.wallet_label.setText("No wallet selected")
+            self.wallet_label.setText(self.tr("No wallet selected"))
             return
 
         self.wallet_label.setText(f"{wallet.name} · {wallet.currency}")
@@ -157,8 +168,8 @@ class AnalysisView(QWidget):
         if wallet is None:
             show_error(
                 self,
-                "Select a wallet before editing its plan.",
-                title="No wallet",
+                self.tr("Select a wallet before editing its plan."),
+                title=self.tr("No wallet"),
             )
             return
 

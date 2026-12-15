@@ -29,7 +29,7 @@ class ScheduledPopover(QFrame):
         total = sum(t.amount for t in occurrences)
 
         if not occurrences:
-            empty = QLabel("Nothing left to pay this month.", self)
+            empty = QLabel(self.tr("Nothing left to pay this month."), self)
             empty.setObjectName("popoverEmpty")
             widget_layout.addWidget(empty)
             return
@@ -44,7 +44,7 @@ class ScheduledPopover(QFrame):
 
         hidden = len(occurrences) - MAX_VISIBLE
         if hidden > 0:
-            more = QLabel(f"+ {hidden} more", self)
+            more = QLabel(self.tr("+ {0} more").format(hidden), self)
             more.setObjectName("popoverMore")
             widget_layout.addWidget(more)
 
@@ -54,7 +54,7 @@ class ScheduledPopover(QFrame):
         widget_layout.addWidget(separator)
 
         widget_layout.addLayout(
-            self._row("Total", format_balance(total), object_name="popoverTotal")
+            self._row(self.tr("Total"), format_balance(total), object_name="popoverTotal")
         )
 
     def show_under(self, anchor, offset: int = 4):

@@ -1,4 +1,4 @@
-from PySide6.QtCore import QDate
+from PySide6.QtCore import QCoreApplication, QDate
 from datetime import date
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QDateEdit
@@ -11,7 +11,7 @@ class DateInput(QWidget):
         text: str = None,
         on_date_change=None,
         nullable=False,
-        placeholder="Select date",
+        placeholder: str | None = None,
         default_date: date = None,
     ):
         """
@@ -47,6 +47,8 @@ class DateInput(QWidget):
         self.date_input.setDisplayFormat("dd.MM.yyyy")
 
         if self.nullable:
+            if placeholder is None:
+                placeholder = QCoreApplication.translate("DateInput", "Select date")
             self.date_input.setMinimumDate(QDate(1900, 1, 1))
             self.date_input.setSpecialValueText(placeholder)
             self.date_input.setDate(self.date_input.minimumDate())
@@ -93,3 +95,13 @@ class DateInput(QWidget):
     def set_label_text(self, text: str):
         """Update text above input"""
         self.label.setText(text)
+        self.label.setVisible(bool(text))
+
+    def set_placeholder(self, text: str) -> None:
+        """Set the text shown when a nullable input is blank.
+
+        Args:
+            text (str): Placeholder text.
+        """
+        if self.nullable:
+            self.date_input.setSpecialValueText(text)

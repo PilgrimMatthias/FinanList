@@ -9,6 +9,7 @@ from PySide6.QtCore import (
     QItemSelectionModel,
     QPoint,
     QTimer,
+    QT_TRANSLATE_NOOP,
 )
 from PySide6.QtGui import QAction, QKeySequence, QGuiApplication, QCloseEvent
 from PySide6.QtWidgets import (
@@ -25,16 +26,27 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QMessageBox,
     QApplication,
+    QMenu,
 )
 
 from app.config import IMPORTER_WINDOW_WIDTH, IMPORTER_WINDOW_HEIGHT, APP_NAME
 from app.core import PushButton, show_error, show_confirmation
 from app.core.utils import center_window
 from app.core.app_state import AppState
+from app.core.localization import (
+    Retranslatable,
+    match_source,
+    operation_type_label,
+    operation_type_labels,
+    parse_operation_type,
+)
 from app.core.enums import OperationType
 from app.core.exceptions import ValidationError
 from app.core.constants import (
+    IMPORT_CONTEXT,
+    FILE_NAMES_CONTEXT,
     IMPORT_TEMPLATE_COLUMNS,
+    file_text,
     DEF_IMPORT_TEMPLATE_FILE_NAME,
     DEF_IMPORT_EXPORT_FILE_NAME,
     DEF_CATEGORIES_FILE_NAME,
@@ -64,7 +76,7 @@ ROW_HEADER_WIDTH_EM = 3.6
 ROW_HEIGHT_EM = 2.6
 
 
-class ImporterView(QMainWindow):
+class ImporterView(Retranslatable, QMainWindow):
     """Standalone window for bulk adding transactions typed, pasted or loaded from template."""
 
     def __init__(self, service: ImporterService, app_state: AppState, parent=None):
@@ -79,9 +91,11 @@ class ImporterView(QMainWindow):
         self._wallet_name = ""
         self._zoom = 100
         self._issues = []
+        self._translatable: list[tuple[object, str]] = []  # (QMenu/QAction, source text)
 
         self._init_view()
         self._init_menu()
+        self.retranslate_ui()
         self._reload()
 
         self.model.dataChanged.connect(self._on_data_changed)
@@ -95,7 +109,6 @@ class ImporterView(QMainWindow):
 
     def _init_view(self):
         self.setObjectName("importerWindow")
-        self.setWindowTitle(f"Import transactions — {APP_NAME}")
         self.setWindowFlag(Qt.Window, True)
 
         central = QWidget(self)
@@ -109,22 +122,18 @@ class ImporterView(QMainWindow):
         info_layout.setSpacing(18)
 
         self.import_btn = PushButton(
-            text="Import",
             width=110,
             height=40,
             object_name="primaryButton",
             on_click=self._on_import,
         )
-        self.import_btn.setToolTip("Check every row and add them to the wallet")
 
         self.delete_btn = PushButton(
-            text="Delete",
             width=110,
             height=40,
             object_name="dangerButton",
             on_click=self._on_delete_rows,
         )
-        self.delete_btn.setToolTip("Delete the selected rows (Del)")
         self.delete_btn.setEnabled(False)
 
         actions_layout = QHBoxLayout()
@@ -201,14 +210,16 @@ class ImporterView(QMainWindow):
         status_bar = QStatusBar(self)
         status_bar.setObjectName("importerStatusBar")
         status_bar.setSizeGripEnabled(False)
+        self._status_texts = []
         for text in (
-            "Decimal separator: comma (45,90)",
-            "Dates: pick from calendar or type YYYY-MM-DD / DD.MM.YYYY",
-            "Hover a red cell to see what's wrong",
+            QT_TRANSLATE_NOOP("ImporterView", "Decimal separator: comma (45,90)"),
+            QT_TRANSLATE_NOOP("ImporterView", "Dates: pick from calendar or type YYYY-MM-DD / DD.MM.YYYY"),
+            QT_TRANSLATE_NOOP("ImporterView", "Hover a red cell to see what's wrong"),
         ):
-            label = QLabel(text, status_bar)
+            label = QLabel(status_bar)
             label.setObjectName("importerStatusText")
             status_bar.addWidget(label)
+            self._status_texts.append((label, text))
         self.zoom_label = QLabel(status_bar)
         self.zoom_label.setObjectName("importerStatusText")
         status_bar.addPermanentWidget(self.zoom_label)
@@ -239,29 +250,51 @@ class ImporterView(QMainWindow):
         menu_bar.setNativeMenuBar(False)
 
         # File
-        file_menu = menu_bar.addMenu("&File")
-        self._add_action(file_menu, "Import from template…", self._on_load_file, QKeySequence.Open)
-        self._add_action(file_menu, "Export to template file…", self._on_export, "Ctrl+E")
+        file_menu = self._add_menu(menu_bar, QT_TRANSLATE_NOOP("ImporterView", "&File"))
+        self._add_action(file_menu, QT_TRANSLATE_NOOP("ImporterView", "Import from template…"), self._on_load_file, QKeySequence.Open)
+        self._add_action(file_menu, QT_TRANSLATE_NOOP("ImporterView", "Export to template file…"), self._on_export, "Ctrl+E")
         file_menu.addSeparator()
-        self._add_action(file_menu, "Download template…", self._on_save_template)
-        self._add_action(file_menu, "Download my categories…", self._on_save_categories)
+        self._add_action(file_menu, QT_TRANSLATE_NOOP("ImporterView", "Download template…"), self._on_save_template)
+        self._add_action(file_menu, QT_TRANSLATE_NOOP("ImporterView", "Download my categories…"), self._on_save_categories)
 
         # Edit
-        edit_menu = menu_bar.addMenu("&Edit")
-        self._add_action(edit_menu, "Clear table", self._on_clear, "Ctrl+Shift+Del")
+        edit_menu = self._add_menu(menu_bar, QT_TRANSLATE_NOOP("ImporterView", "&Edit"))
+        self._add_action(edit_menu, QT_TRANSLATE_NOOP("ImporterView", "Clear table"), self._on_clear, "Ctrl+Shift+Del")
 
         # View
-        view_menu = menu_bar.addMenu("&View")
+        view_menu = self._add_menu(menu_bar, QT_TRANSLATE_NOOP("ImporterView", "&View"))
         self._add_action(
-            view_menu, "Increase font size", lambda: self._change_zoom(ZOOM_STEP),
+            view_menu, QT_TRANSLATE_NOOP("ImporterView", "Increase font size"), lambda: self._change_zoom(ZOOM_STEP),
             [QKeySequence(QKeySequence.ZoomIn), QKeySequence("Ctrl+=")],
         )
         self._add_action(
-            view_menu, "Decrease font size", lambda: self._change_zoom(-ZOOM_STEP),
+            view_menu, QT_TRANSLATE_NOOP("ImporterView", "Decrease font size"), lambda: self._change_zoom(-ZOOM_STEP),
             QKeySequence.ZoomOut,
         )
         view_menu.addSeparator()
-        self._add_action(view_menu, "Reset to 100%", self._reset_zoom, "Ctrl+0")
+        self._add_action(view_menu, QT_TRANSLATE_NOOP("ImporterView", "Reset to 100%"), self._reset_zoom, "Ctrl+0")
+
+    def retranslate_ui(self) -> None:
+        """Set every text of the window in the active language."""
+        self.setWindowTitle(self.tr("Import transactions — {0}").format(APP_NAME))
+        self.import_btn.setText(self.tr("Import"))
+        self.import_btn.setToolTip(self.tr("Check every row and add them to the wallet"))
+        self.delete_btn.setToolTip(self.tr("Delete the selected rows (Del)"))
+        self._update_delete_btn()
+        for label, source in self._status_texts:
+            label.setText(self.tr(source))
+        for item, source in self._translatable:
+            if isinstance(item, QMenu):
+                item.setTitle(self.tr(source))
+            else:
+                item.setText(self.tr(source))
+        self._update_info_text()
+        self._update_chips()
+        self._update_zoom_label()
+        self.model.retranslate()
+        # Operation types follow the language; texts not recognised stay as typed
+        self.model.relabel_column(OPERATION_COL, self._relabel_operation)
+        self._revalidate()  # issue messages in the new language
 
     # events
     def showEvent(self, event):
@@ -278,7 +311,7 @@ class ImporterView(QMainWindow):
         self._revalidate()
         if self._issues:
             dialog = ImportIssuesDialog(
-                self._issues, self.model.COLUMNS, from_close=True, parent=self
+                self._issues, self.model.field_names(), from_close=True, parent=self
             )
             dialog.exec()
             if dialog.choice == ImportIssuesDialog.DISCARD:
@@ -328,13 +361,16 @@ class ImporterView(QMainWindow):
         self.model.set_currency(wallet.currency.name if wallet and wallet.currency else "")
         self._tree = self.service.get_category_tree()
 
-        self.info_label.setText(
-            "<b>Transaction importer.</b> Type rows from your bank statement, paste them "
-            "(Ctrl+V) or load a filled template with File › Import. Click row numbers to "
-            "select rows for deleting. Pressing Import — or closing this window — checks "
-            f"every row and adds them to wallet <b>{self._escape(self._wallet_name)}</b>."
-        )
+        self._update_info_text()
         self._revalidate()
+
+    def _update_info_text(self):
+        """Set the intro text naming the target wallet."""
+        self.info_label.setText(
+            self.tr(
+                "<b>Transaction importer</b> is a tool for adding many transactions at once — type, paste (Ctrl+V) or load rows from a template, then press Import to add them to <b>{0}</b>."
+            ).format(self._escape(self._wallet_name))
+        )
 
     def _revalidate(self, *args):
         """
@@ -393,14 +429,14 @@ class ImporterView(QMainWindow):
         filled = self.model.row_count_filled()
         bad = self.model.bad_row_count()
 
-        self.rows_chip.setText(f"{filled} row" if filled == 1 else f"{filled} rows")
+        self.rows_chip.setText(self.tr("%n row(s)", "", filled))
 
         if bad:
-            self.state_chip.setText(f"{bad} to fix")
+            self.state_chip.setText(self.tr("{0} to fix").format(bad))
             self._set_chip_state(self.state_chip, "bad")
             self.state_chip.show()
         elif filled:
-            self.state_chip.setText("Ready to import")
+            self.state_chip.setText(self.tr("Ready to import"))
             self._set_chip_state(self.state_chip, "ok")
             self.state_chip.show()
         else:
@@ -412,7 +448,9 @@ class ImporterView(QMainWindow):
         """
         count = len(self._selected_rows())
         self.delete_btn.setEnabled(count > 0)
-        self.delete_btn.setText(f"Delete ({count})" if count > 1 else "Delete")
+        self.delete_btn.setText(
+            self.tr("Delete ({0})").format(count) if count > 1 else self.tr("Delete")
+        )
 
     def _on_import(self):
         """
@@ -422,12 +460,12 @@ class ImporterView(QMainWindow):
             self.table.setFocus()
 
         if self.model.row_count_filled() == 0:
-            self.statusBar().showMessage("Nothing to import — add some rows first.", 4000)
+            self.statusBar().showMessage(self.tr("Nothing to import — add some rows first."), 4000)
             return
 
         self._revalidate()
         if self._issues:
-            dialog = ImportIssuesDialog(self._issues, self.model.COLUMNS, parent=self)
+            dialog = ImportIssuesDialog(self._issues, self.model.field_names(), parent=self)
             dialog.exec()
             self._focus_first_issue()
             return
@@ -447,15 +485,14 @@ class ImporterView(QMainWindow):
             show_error(self, str(e))
             return False
         except Exception as e:
-            show_error(self, f"Something went wrong, nothing was imported: {e}")
+            show_error(self, self.tr("Something went wrong, nothing was imported: {0}").format(e))
             return False
 
         self.model.clear()
-        noun = "transaction" if count == 1 else "transactions"
         QMessageBox.information(
             self,
-            "Import finished",
-            f"{count} {noun} added to wallet {self._wallet_name}.",
+            self.tr("Import finished"),
+            self.tr("%n transaction(s) added to wallet {0}.", "", count).format(self._wallet_name),
         )
         return True
 
@@ -486,10 +523,11 @@ class ImporterView(QMainWindow):
             return
         if show_confirmation(
             self,
-            "Nothing has been saved to your wallet yet, so these rows will be lost. "
-            "Export them first if you want to keep a copy.",
-            title="Clear table?",
-            confirm_text="Clear table",
+            self.tr(
+                "Nothing has been saved to your wallet yet, so these rows will be lost. Export them first if you want to keep a copy."
+            ),
+            title=self.tr("Clear table?"),
+            confirm_text=self.tr("Clear table"),
         ):
             self.model.clear()
 
@@ -514,7 +552,7 @@ class ImporterView(QMainWindow):
 
         self._append_rows(rows)
         self.statusBar().showMessage(
-            f"Loaded {len(rows)} rows from {Path(path).name}.", 5000
+            self.tr("Loaded %n row(s) from {0}.", "", len(rows)).format(Path(path).name), 5000
         )
 
     def _on_export(self):
@@ -522,8 +560,10 @@ class ImporterView(QMainWindow):
         Export current rows to template file.
         """
         path = self._ask_save_path(
-            "Export to template file",
-            DEF_IMPORT_EXPORT_FILE_NAME.format(date=datetime.now().strftime("%Y-%m-%d")),
+            QT_TRANSLATE_NOOP("ImporterView", "Export to template file"),
+            file_text(DEF_IMPORT_EXPORT_FILE_NAME, FILE_NAMES_CONTEXT).format(
+                date=datetime.now().strftime("%Y-%m-%d")
+            ),
         )
         if path:
             self._save(lambda: self.service.export_rows(self.model.rows(), path), path)
@@ -532,7 +572,10 @@ class ImporterView(QMainWindow):
         """
         Save blank template for user.
         """
-        path = self._ask_save_path("Download template", DEF_IMPORT_TEMPLATE_FILE_NAME)
+        path = self._ask_save_path(
+            QT_TRANSLATE_NOOP("ImporterView", "Download template"),
+            file_text(DEF_IMPORT_TEMPLATE_FILE_NAME, FILE_NAMES_CONTEXT),
+        )
         if path:
             self._save(lambda: self.service.save_template(path), path)
 
@@ -541,8 +584,10 @@ class ImporterView(QMainWindow):
         Save categories of active wallet.
         """
         path = self._ask_save_path(
-            "Download my categories",
-            DEF_CATEGORIES_FILE_NAME.format(date=datetime.now().strftime("%Y-%m-%d")),
+            QT_TRANSLATE_NOOP("ImporterView", "Download my categories"),
+            file_text(DEF_CATEGORIES_FILE_NAME, FILE_NAMES_CONTEXT).format(
+                date=datetime.now().strftime("%Y-%m-%d")
+            ),
         )
         if path:
             self._save(lambda: self.service.save_categories(path), path)
@@ -586,7 +631,11 @@ class ImporterView(QMainWindow):
         for column, width in enumerate(COLUMN_WIDTHS_EM):
             self.table.setColumnWidth(column, round(px * width))
 
-        self.zoom_label.setText(f"Zoom {self._zoom}%")
+        self._update_zoom_label()
+
+    def _update_zoom_label(self):
+        """Set the "Zoom N%" status text."""
+        self.zoom_label.setText(self.tr("Zoom {0}%").format(self._zoom))
 
     def _copy_selection(self):
         """
@@ -679,6 +728,20 @@ class ImporterView(QMainWindow):
         self.model.set_rows(existing + rows)
 
     # helpers
+    def _add_menu(self, menu_bar, text: str) -> QMenu:
+        """Create a menu whose title follows the active language.
+
+        Args:
+            menu_bar (QMenuBar): menu bar.
+            text (str): source title marked with QT_TRANSLATE_NOOP.
+
+        Returns:
+            QMenu: created menu.
+        """
+        menu = menu_bar.addMenu(self.tr(text))
+        self._translatable.append((menu, text))
+        return menu
+
     def _add_action(self, menu, text: str, slot, shortcut=None) -> QAction:
         """
         Create menu action.
@@ -692,7 +755,8 @@ class ImporterView(QMainWindow):
         Returns:
             QAction: created action.
         """
-        action = QAction(text, self)
+        action = QAction(self.tr(text), self)
+        self._translatable.append((action, text))
         if isinstance(shortcut, list):
             action.setShortcuts(shortcut)
         elif shortcut is not None:
@@ -733,9 +797,9 @@ class ImporterView(QMainWindow):
         try:
             save_func()
         except Exception as e:
-            show_error(self, f"Could not save file: {e}")
+            show_error(self, self.tr("Could not save file: {0}").format(e))
             return
-        self.statusBar().showMessage(f"Saved {Path(path).name}.", 5000)
+        self.statusBar().showMessage(self.tr("Saved {0}.").format(Path(path).name), 5000)
 
     def _selected_rows(self) -> list[int]:
         """
@@ -755,7 +819,21 @@ class ImporterView(QMainWindow):
 
     def _operation_options(self, row: int) -> list[str]:
         """operation type options for combo editor"""
-        return [op.value for op in OperationType]
+        return operation_type_labels()
+
+    @staticmethod
+    def _relabel_operation(text: str) -> str:
+        """
+        Operation type in the active language, or the text unchanged when unknown.
+
+        Args:
+            text (str): cell value.
+
+        Returns:
+            str: cell value to show.
+        """
+        operation = parse_operation_type(text)
+        return operation_type_label(operation) if operation else text
 
     def _main_options(self, row: int) -> list[str]:
         """main category options for combo editor"""
@@ -775,7 +853,7 @@ class ImporterView(QMainWindow):
         """
         row = ImportRow(
             date=datetime.now().strftime("%Y-%m-%d"),
-            operation_type=OperationType.EXPENSE.value,
+            operation_type=operation_type_label(OperationType.EXPENSE),
             main_category=next(iter(self._tree), ""),
         )
         row.set(column, value)
@@ -823,9 +901,11 @@ class ImporterView(QMainWindow):
     @staticmethod
     def _is_header_line(values: list[str]) -> bool:
         """True when pasted line is template header"""
-        names = [v.strip().lower() for v in values if v.strip()]
-        headers = [c.lower() for c in IMPORT_TEMPLATE_COLUMNS]
-        return len(names) >= 3 and all(name in headers for name in names)
+        names = [v for v in values if v.strip()]
+        return len(names) >= 3 and all(
+            match_source(name, IMPORT_CONTEXT, IMPORT_TEMPLATE_COLUMNS) is not None
+            for name in names
+        )
 
     @staticmethod
     def _set_chip_state(chip: QLabel, state: str):

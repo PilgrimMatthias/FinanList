@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from app.core import AppState
@@ -123,11 +124,11 @@ class TransactionService:
         today = (datetime.today() + relativedelta(hour = 0, minute=0, second=0, microsecond=0)).date()
         # Validation
         if amount <= 0:
-            raise ValidationError("Amount must be positive")
+            raise ValidationError(QCoreApplication.translate("TransactionService", "Amount must be positive"))
         if not title.strip():
-            raise ValidationError("Title is required")
+            raise ValidationError(QCoreApplication.translate("TransactionService", "Title is required"))
         if operation_type is None:
-            raise ValidationError("Operation type must be choosen")
+            raise ValidationError(QCoreApplication.translate("TransactionService", "Operation type must be choosen"))
 
         if repeat_interval == RecurrenceInterval.DOES_NOT_REPEAT and start_date <= today:
             self._create_one_time_transaction(
@@ -242,9 +243,9 @@ class TransactionService:
 
     def _validate_update(self, transaction: Transaction | RecurringTransaction):
         if transaction.amount <= 0:
-            raise ValidationError("Amount must be positive")
+            raise ValidationError(QCoreApplication.translate("TransactionService", "Amount must be positive"))
         if not transaction.title.strip():
-            raise ValidationError("Title is required")
+            raise ValidationError(QCoreApplication.translate("TransactionService", "Title is required"))
 
     def update_transaction(
         self,

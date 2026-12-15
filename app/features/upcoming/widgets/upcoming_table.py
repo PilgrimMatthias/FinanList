@@ -1,6 +1,6 @@
 import math
 from PySide6.QtGui import QFont
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor
 from ..service import UpcomingService
 from app.core.app_state import AppState
@@ -10,12 +10,21 @@ from app.core.theme.palette import Palette
 
 from app.core.enums import OperationType
 from app.core.utils import cast_date_to_proper_format
+from app.core.localization import recurrence_label
 
 
 class UpcomingTableModel(QAbstractTableModel):
     checkbox_clicked = Signal()
 
-    COLUMNS = ["", "Name", "Interval", "Next due", "Category", "Amount", "Active"]
+    COLUMNS = [
+        "",
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Name"),
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Interval"),
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Next due"),
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Category"),
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Amount"),
+        QT_TRANSLATE_NOOP("UpcomingTableModel", "Active"),
+    ]
     CHECKBOX_COL = 0
     CATEGORY_COL = 4
     ACTIVE_COL = 6
@@ -94,12 +103,14 @@ class UpcomingTableModel(QAbstractTableModel):
                 sign = "+" if op_type == OperationType.INCOME else "−"
                 return f"{sign}{amount:,.2f}".replace(",", " ").replace(".", ",")
             if col == 2:
-                return row.recurring.recurrence_interval
+                return recurrence_label(row.recurring.recurrence_interval)
             if col == 3:
                 if not row.recurring.is_active: 
                     return "—"
                 if row.is_overdue:
-                    return "{0} · overdue".format(cast_date_to_proper_format(row.recurring.next_due_date))
+                    return QCoreApplication.translate("UpcomingTableModel", "{0} · overdue").format(
+                        cast_date_to_proper_format(row.recurring.next_due_date)
+                    )
                 
                 return cast_date_to_proper_format(row.recurring.next_due_date)
 
@@ -142,8 +153,17 @@ class UpcomingTableModel(QAbstractTableModel):
         if role != Qt.DisplayRole:
             return None
         if orientation == Qt.Horizontal:
-            return self.COLUMNS[section]
+            text = self.COLUMNS[section]
+            return QCoreApplication.translate("UpcomingTableModel", text) if text else text
         return None
+
+    def retranslate(self) -> None:
+        """Tell the view that headers and translated cells changed after a language switch."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
+        if self.rowCount() and self.columnCount():
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(self.rowCount() - 1, self.columnCount() - 1)
+            )
 
     def setData(self, index, value, role=Qt.EditRole):
         """Called when user clicks a checkbox."""

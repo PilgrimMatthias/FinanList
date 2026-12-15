@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from datetime import datetime, date
 from pathlib import Path
 
@@ -7,23 +8,29 @@ from openpyxl.styles import Font, PatternFill
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from app.core import AppState
-from app.core.enums import OperationType
 from app.core.exceptions import ValidationError
 from app.core.utils import is_number, is_date, as_float
 from app.core.constants import (
+    IMPORT_CONTEXT,
     IMPORT_TEMPLATE_COLUMNS,
     IMPORT_TEMPLATE_HINTS,
     IMPORT_CATEGORIES_COLUMNS,
     IMPORT_DATE_FORMATS,
+    IMPORT_TRANSACTIONS_SHEET,
+    IMPORT_CATEGORIES_SHEET,
+    IMPORT_LISTS_SHEET,
+    file_text,
+)
+from app.core.localization import (
+    match_source,
+    operation_type_label,
+    operation_type_labels,
+    parse_operation_type,
 )
 from app.database import Wallet, Transaction
 from app.database.repositories import WalletRepo, CategoryRepo, TransactionRepo
 
 from .models import ImportRow, RowIssue
-
-TRANSACTIONS_SHEET = "Transactions"
-CATEGORIES_SHEET = "Categories"
-LISTS_SHEET = "Lists"
 
 # Column indexes in ImportRow / table order
 TITLE_COL = 0
@@ -126,60 +133,84 @@ class ImporterService:
 
         # Title
         if not row.title.strip():
-            add(TITLE_COL, "Title is required.")
+            add(TITLE_COL, QCoreApplication.translate("ImporterService", "Title is required."))
 
         # Date
         date_value = row.date.strip()
         if not date_value:
-            add(DATE_COL, "Date is required.")
+            add(DATE_COL, QCoreApplication.translate("ImporterService", "Date is required."))
         elif self.parse_date(date_value) is None:
             add(
                 DATE_COL,
-                f"“{date_value}” is not a valid date. Use YYYY-MM-DD or DD.MM.YYYY.",
+                QCoreApplication.translate("ImporterService", 
+                    "“{0}” is not a valid date. Use YYYY-MM-DD or DD.MM.YYYY."
+                ).format(date_value),
             )
 
         # Operation type
+        # accepted in any supported language, case-insensitive
         op_value = row.operation_type.strip()
-        op_names = [op.value for op in OperationType]
         if not op_value:
-            add(OPERATION_COL, "Operation type is required.")
-        elif op_value not in op_names:
-            suggestion = next(
-                (name for name in op_names if name.lower() == op_value.lower()), None
+            add(OPERATION_COL, QCoreApplication.translate("ImporterService", "Operation type is required."))
+        elif parse_operation_type(op_value) is None:
+            add(
+                OPERATION_COL,
+                QCoreApplication.translate(
+                    "ImporterService", "“{0}” is not an operation type. Use {1}."
+                ).format(op_value, ", ".join(operation_type_labels())),
             )
-            message = f"“{op_value}” is not an operation type. Use {', '.join(op_names)}."
-            if suggestion:
-                message = f"“{op_value}” is not an operation type. Did you mean {suggestion}?"
-            add(OPERATION_COL, message)
 
         # Categories
         main_value = row.main_category.strip()
         sub_value = row.sub_category.strip()
         if not main_value:
-            add(MAIN_COL, "Main category is required.")
+            add(MAIN_COL, QCoreApplication.translate("ImporterService", "Main category is required."))
         elif main_value not in tree:
-            add(MAIN_COL, self._missing_message(main_value, list(tree), "main category"))
+            add(
+                MAIN_COL,
+                self._missing_message(
+                    main_value,
+                    list(tree),
+                    QCoreApplication.translate("ImporterService", "“{0}” is not an existing main category."),
+                    QCoreApplication.translate("ImporterService", 
+                        "“{0}” is not an existing main category. Did you mean {1}?"
+                    ),
+                ),
+            )
 
         if not sub_value:
-            add(SUB_COL, "Sub category is required.")
+            add(SUB_COL, QCoreApplication.translate("ImporterService", "Sub category is required."))
         elif main_value in tree and sub_value not in tree[main_value]:
             add(
                 SUB_COL,
                 self._missing_message(
-                    sub_value, list(tree[main_value]), f"sub category of {main_value}"
+                    sub_value,
+                    list(tree[main_value]),
+                    QCoreApplication.translate("ImporterService", 
+                        "“{0}” is not an existing sub category of {2}."
+                    ),
+                    QCoreApplication.translate("ImporterService", 
+                        "“{0}” is not an existing sub category of {2}. Did you mean {1}?"
+                    ),
+                    main_value,
                 ),
             )
 
         # Amount
         amount_value = row.amount.strip()
         if not amount_value:
-            add(AMOUNT_COL, "Amount is required.")
+            add(AMOUNT_COL, QCoreApplication.translate("ImporterService", "Amount is required."))
         else:
             amount = self.parse_amount(amount_value)
             if amount is None:
-                add(AMOUNT_COL, f"“{amount_value}” is not a number. Use comma as decimal separator, e.g. 45,90.")
+                add(
+                    AMOUNT_COL,
+                    QCoreApplication.translate("ImporterService", 
+                        "“{0}” is not a number. Use comma as decimal separator, e.g. 45,90."
+                    ).format(amount_value),
+                )
             elif amount <= 0:
-                add(AMOUNT_COL, "Amount must be positive.")
+                add(AMOUNT_COL, QCoreApplication.translate("ImporterService", "Amount must be positive."))
 
         return issues
 
@@ -199,11 +230,11 @@ class ImporterService:
         """
         wallet_id = self.app_state.active_wallet_id
         if wallet_id is None:
-            raise ValidationError("No active wallet")
+            raise ValidationError(QCoreApplication.translate("ImporterService", "No active wallet"))
 
         tree = self.get_category_tree()
         if self.validate_rows(rows, tree):
-            raise ValidationError("Some rows are invalid")
+            raise ValidationError(QCoreApplication.translate("ImporterService", "Some rows are invalid"))
 
         transactions = [
             Transaction(
@@ -212,7 +243,7 @@ class ImporterService:
                 title=row.title.strip(),
                 description=row.description.strip() or None,
                 date=self.parse_date(row.date.strip()),
-                operation_type=OperationType(row.operation_type.strip()),
+                operation_type=parse_operation_type(row.operation_type),
                 merchant=row.merchant.strip() or None,
                 amount=self.parse_amount(row.amount.strip()),
             )
@@ -252,16 +283,31 @@ class ImporterService:
                 df = pd.read_csv(path, sep=";", dtype=str, keep_default_na=False)
             else:
                 sheets = pd.ExcelFile(path).sheet_names
-                sheet = TRANSACTIONS_SHEET if TRANSACTIONS_SHEET in sheets else 0
+                # Transactions sheet named in any language, else the first one
+                sheet = next(
+                    (
+                        name
+                        for name in sheets
+                        if match_source(name, IMPORT_CONTEXT, [IMPORT_TRANSACTIONS_SHEET])
+                    ),
+                    0,
+                )
                 df = pd.read_excel(path, sheet_name=sheet, dtype=object, keep_default_na=False)
         except Exception as e:
-            raise ValidationError(f"Could not read file: {e}")
+            raise ValidationError(
+                QCoreApplication.translate("ImporterService", "Could not read file: {0}").format(e)
+            )
 
-        header_map = {str(col).strip().lower(): col for col in df.columns}
-        columns = [header_map.get(name.lower()) for name in IMPORT_TEMPLATE_COLUMNS]
+        # Headers may be written in any supported language
+        header_map = {}
+        for col in df.columns:
+            source = match_source(str(col), IMPORT_CONTEXT, IMPORT_TEMPLATE_COLUMNS)
+            if source is not None and source not in header_map:
+                header_map[source] = col
+        columns = [header_map.get(name) for name in IMPORT_TEMPLATE_COLUMNS]
         if all(col is None for col in columns):
             raise ValidationError(
-                "No importer columns found. Use the template from File › Download template."
+                QCoreApplication.translate("ImporterService", "No importer columns found. Use the template from File › Download template.")
             )
 
         rows = []
@@ -285,7 +331,8 @@ class ImporterService:
             rows (list[ImportRow]): rows from importer.
             path (str | Path): save path.
         """
-        workbook = self._build_template([row for row in rows if not row.is_blank()])
+        rows = [self._with_active_operation_label(row) for row in rows if not row.is_blank()]
+        workbook = self._build_template(rows)
         workbook.save(path)
 
     def save_template(self, path: str | Path):
@@ -307,7 +354,7 @@ class ImporterService:
         """
         workbook = Workbook()
         sheet = workbook.active
-        sheet.title = CATEGORIES_SHEET
+        sheet.title = file_text(IMPORT_CATEGORIES_SHEET)
         self._build_categories_sheet(sheet)
         workbook.save(path)
 
@@ -348,22 +395,30 @@ class ImporterService:
         return amount
 
     @staticmethod
-    def _missing_message(value: str, options: list[str], kind: str) -> str:
+    def _missing_message(
+        value: str,
+        options: list[str],
+        not_found: str,
+        with_suggestion: str,
+        parent: str = "",
+    ) -> str:
         """
         Message for category not found, with case-insensitive suggestion.
 
         Args:
             value (str): typed value.
             options (list[str]): available names.
-            kind (str): category kind used in message.
+            not_found (str): translated template; {0} value, {2} parent.
+            with_suggestion (str): translated template; {0} value, {1} suggestion, {2} parent.
+            parent (str, optional): main category name for sub category messages.
 
         Returns:
             str: message.
         """
         suggestion = next((o for o in options if o.lower() == value.lower()), None)
         if suggestion:
-            return f"“{value}” is not an existing {kind}. Did you mean {suggestion}?"
-        return f"“{value}” is not an existing {kind}."
+            return with_suggestion.format(value, suggestion, parent)
+        return not_found.format(value, "", parent)
 
     @staticmethod
     def _cell_to_text(value, column: int) -> str:
@@ -390,8 +445,30 @@ class ImporterService:
 
     @staticmethod
     def _is_hint_row(row: ImportRow) -> bool:
-        """True for template hint row (second row of template)"""
-        return [v.lower() for v in row.values()] == [h.lower() for h in IMPORT_TEMPLATE_HINTS]
+        """True for template hint row (second row of template), in any supported language"""
+        values = row.values()
+        return len(values) == len(IMPORT_TEMPLATE_HINTS) and all(
+            match_source(value, IMPORT_CONTEXT, [hint]) is not None
+            for value, hint in zip(values, IMPORT_TEMPLATE_HINTS)
+        )
+
+    @staticmethod
+    def _with_active_operation_label(row: ImportRow) -> ImportRow:
+        """
+        Copy of row with a recognised operation type written in the active language.
+
+        Args:
+            row (ImportRow): row from importer.
+
+        Returns:
+            ImportRow: row to write; unknown operation text is kept as typed.
+        """
+        operation = parse_operation_type(row.operation_type)
+        if operation is None:
+            return row
+        values = row.values()
+        values[OPERATION_COL] = operation_type_label(operation)
+        return ImportRow.from_values(values)
 
     def _build_template(self, rows: list[ImportRow]) -> Workbook:
         """
@@ -407,9 +484,9 @@ class ImporterService:
 
         # Transactions
         sheet = workbook.active
-        sheet.title = TRANSACTIONS_SHEET
-        sheet.append(IMPORT_TEMPLATE_COLUMNS)
-        sheet.append(IMPORT_TEMPLATE_HINTS)
+        sheet.title = file_text(IMPORT_TRANSACTIONS_SHEET)
+        sheet.append([file_text(name) for name in IMPORT_TEMPLATE_COLUMNS])
+        sheet.append([file_text(hint) for hint in IMPORT_TEMPLATE_HINTS])
         for row in rows:
             sheet.append(row.values())
 
@@ -425,22 +502,23 @@ class ImporterService:
         sheet.freeze_panes = "A3"
 
         # Hidden list with operation types for data validation
-        lists = workbook.create_sheet(LISTS_SHEET)
-        operation_types = [op.value for op in OperationType]
+        lists_name = file_text(IMPORT_LISTS_SHEET)
+        lists = workbook.create_sheet(lists_name)
+        operation_types = operation_type_labels()
         for index, name in enumerate(operation_types, start=1):
             lists.cell(row=index, column=1, value=name)
         lists.sheet_state = "hidden"
 
         validation = DataValidation(
             type="list",
-            formula1=f"={LISTS_SHEET}!$A$1:$A${len(operation_types)}",
+            formula1=f"='{lists_name}'!$A$1:$A${len(operation_types)}",
             allow_blank=True,
         )
         sheet.add_data_validation(validation)
         validation.add("D3:D1048576")
 
         # Categories
-        categories = workbook.create_sheet(CATEGORIES_SHEET, index=1)
+        categories = workbook.create_sheet(file_text(IMPORT_CATEGORIES_SHEET), index=1)
         self._build_categories_sheet(categories)
 
         workbook.active = 0
@@ -453,7 +531,7 @@ class ImporterService:
         Args:
             sheet (Worksheet): sheet to fill.
         """
-        sheet.append(IMPORT_CATEGORIES_COLUMNS)
+        sheet.append([file_text(name) for name in IMPORT_CATEGORIES_COLUMNS])
         for cell in sheet[1]:
             cell.font = Font(bold=True)
             cell.fill = HEADER_FILL
@@ -466,7 +544,7 @@ class ImporterService:
                 for sub in self.category_repo.get_subcategories(parent_id=main.id):
                     if sub.is_protected:
                         continue
-                    operation = sub.operation_type.value if sub.operation_type else ""
+                    operation = operation_type_label(sub.operation_type)
                     sheet.append([operation, main.name, sub.name])
 
         for column, width in zip("ABC", (18, 24, 24)):

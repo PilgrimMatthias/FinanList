@@ -11,6 +11,7 @@ class ComboBox(QWidget):
         placeholder: str = None,
         values: list[tuple[str, any]] = [],
         default_value: str = None,
+        default_data=None,
         label_position: str = "top",
         on_change=None,
     ):
@@ -22,6 +23,9 @@ class ComboBox(QWidget):
             placeholder (str, optional): placeholder for combobox. Defaults to None.
             values (list, optional): list of values for the combobox. Defaults to [].
             default_value (str, optional): default value to combobox. Defaults to None.
+            default_data (any, optional): data of the item to pre-select; use it
+                instead of default_value when display texts are translated.
+                Defaults to None.
             label_position (str, optional): "top" stacks the label above the box,
                 "left" puts it on the same line, before the box. Defaults to "top".
         """
@@ -60,6 +64,9 @@ class ComboBox(QWidget):
         if default_value is not None:
             self.combo_box.setCurrentText(default_value)
 
+        if default_data is not None:
+            self.set_data(default_data)
+
         if on_change is not None:
             self.combo_box.currentIndexChanged.connect(on_change)
 
@@ -96,6 +103,55 @@ class ComboBox(QWidget):
         self.combo_box.insertItems(0, items)
         self.combo_box.setCurrentText(items[0])
         self.combo_box.blockSignals(False)
+
+    def set_label(self, text: str | None) -> None:
+        """Set the label above (or before) the box.
+
+        Args:
+            text (str | None): Label text.
+        """
+        self.label.setText(text or "")
+
+    def set_sub_text(self, text: str | None) -> None:
+        """Set the muted helper line and show it only when it has text.
+
+        Args:
+            text (str | None): Helper text.
+        """
+        self.sub_label.setText(text or "")
+        self.sub_label.setVisible(bool(text))
+
+    def set_placeholder(self, text: str | None) -> None:
+        """Set the placeholder shown when nothing is selected.
+
+        Args:
+            text (str | None): Placeholder text.
+        """
+        self.combo_box.setPlaceholderText(text or "")
+
+    def set_item_texts(self, texts: list[str]) -> None:
+        """Replace the display texts of existing items, in order.
+
+        Item data and the current index are kept and no signal is emitted, so a
+        language switch never changes the selection.
+
+        Args:
+            texts (list[str]): New display texts, one per item.
+        """
+        blocked = self.combo_box.blockSignals(True)
+        for index, text in enumerate(texts[: self.combo_box.count()]):
+            self.combo_box.setItemText(index, text)
+        self.combo_box.blockSignals(blocked)
+
+    def set_data(self, data) -> None:
+        """Select the item holding the given data; unknown data is ignored.
+
+        Args:
+            data (any): userData of the item to select.
+        """
+        index = self.combo_box.findData(data)
+        if index >= 0:
+            self.combo_box.setCurrentIndex(index)
 
     def is_filled(self):
         """check if text input is filled"""

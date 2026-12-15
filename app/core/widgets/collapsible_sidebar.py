@@ -1,4 +1,6 @@
 from PySide6.QtCore import (
+    QT_TRANSLATE_NOOP,
+    QCoreApplication,
     QEasingCurve,
     QParallelAnimationGroup,
     QPropertyAnimation,
@@ -16,6 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.core.localization import Retranslatable
 from app.core.theme.palette import Palette, palette_signals
 from app.core.widgets.buttons import PushButton
 from app.core.widgets.svg_icon import ICON_SIZE, svg_icon
@@ -27,13 +30,13 @@ ANIMATION_MS = 180
 
 # (page index in the main stack, label, icon template) in display order
 PAGES = [
-    (0, "Dashboard", "nav_dashboard"),
-    (1, "Analysis", "nav_analysis"),
-    (2, "History", "nav_history"),
-    (3, "Upcoming", "nav_upcoming"),
-    (5, "Investment", "nav_investment"),
-    (4, "Savings", "nav_savings"),
-    (6, "Categories", "nav_categories"),
+    (0, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Dashboard"), "nav_dashboard"),
+    (1, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Analysis"), "nav_analysis"),
+    (2, QT_TRANSLATE_NOOP("CollapsibleSidebar", "History"), "nav_history"),
+    (3, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Upcoming"), "nav_upcoming"),
+    (5, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Investment"), "nav_investment"),
+    (4, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Savings"), "nav_savings"),
+    (6, QT_TRANSLATE_NOOP("CollapsibleSidebar", "Categories"), "nav_categories"),
 ]
 
 
@@ -43,7 +46,7 @@ def _repolish(widget: QWidget) -> None:
     widget.style().polish(widget)
 
 
-class CollapsibleSidebar(QFrame):
+class CollapsibleSidebar(Retranslatable, QFrame):
     """App sidebar with user chip, Add transaction button and page navigation.
 
     Signals:
@@ -51,12 +54,14 @@ class CollapsibleSidebar(QFrame):
         add_transaction_clicked: The Add transaction button was clicked.
         user_clicked: The user chip was clicked (open the user menu).
         collapsed_changed (bool): The sidebar was collapsed (True) or expanded (False).
+        help_clicked: The Help & contact button at the bottom was clicked.
     """
 
     page_selected = Signal(int)
     add_transaction_clicked = Signal()
     user_clicked = Signal()
     collapsed_changed = Signal(bool)
+    help_clicked = Signal()
 
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
@@ -71,7 +76,7 @@ class CollapsibleSidebar(QFrame):
         palette_signals.changed.connect(lambda _theme: self._refresh_icons())
 
     def _init_view(self):
-        """Build the top row (user chip + toggle), Add transaction button, nav and animation."""
+        """Build the top row (user chip + toggle), Add transaction button, nav, Help & contact and animation."""
         self.setObjectName("sidebar")
         self.setProperty("collapsed", False)
         self.setFixedWidth(EXPANDED_WIDTH)
@@ -102,7 +107,6 @@ class CollapsibleSidebar(QFrame):
         # Add transaction
         root.addSpacing(16)
         self.add_btn = PushButton(
-            text="  Add transaction",
             height=44,
             on_click=self.add_transaction_clicked.emit,
         )
@@ -110,7 +114,6 @@ class CollapsibleSidebar(QFrame):
         self.add_btn.setMaximumWidth(QWIDGETSIZE_MAX)
         self.add_btn.setIconSize(QSize(16, 16))
         self.add_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.add_btn.setToolTip("Add transaction")
         root.addWidget(self.add_btn)
         root.addSpacing(16)
 
@@ -118,12 +121,11 @@ class CollapsibleSidebar(QFrame):
         self.nav_group = QButtonGroup(self)
         self.nav_group.setExclusive(True)
         for page, label, icon in PAGES:
-            btn = QPushButton(f"  {label}", self)
+            btn = QPushButton(self)
             btn.setObjectName("navButton")
             btn.setCheckable(True)
             btn.setFixedHeight(40)
             btn.setIconSize(ICON_SIZE)
-            btn.setToolTip(label)
             btn.setCursor(Qt.CursorShape.PointingHandCursor)
             btn.setProperty("label", label)
             btn.setProperty("icon_name", icon)
@@ -132,6 +134,24 @@ class CollapsibleSidebar(QFrame):
             self.nav[page] = btn
             root.addWidget(btn)
         root.addStretch()
+
+        # Help & contact: thin line + plain button (not in the nav group) at the very bottom
+        root.addSpacing(8)
+        self.help_separator = QFrame(self)
+        self.help_separator.setObjectName("sidebarHelpSeparator")
+        self.help_separator.setFixedHeight(1)
+        root.addWidget(self.help_separator)
+        root.addSpacing(8)
+
+        self.help_btn = QPushButton(self)
+        self.help_btn.setObjectName("sidebarHelpButton")
+        self.help_btn.setFixedHeight(40)
+        self.help_btn.setIconSize(ICON_SIZE)
+        self.help_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.help_btn.clicked.connect(self.help_clicked)
+        root.addWidget(self.help_btn)
+
+        self.retranslate_ui()
 
         # Width animation (min + max together so the layout follows)
         self._anim = QParallelAnimationGroup(self)
@@ -211,12 +231,52 @@ class CollapsibleSidebar(QFrame):
 
         self.setProperty("collapsed", collapsed)
         _repolish(self)
-        for widget in (*self.nav.values(), self.add_btn, self.user_chip):
+        for widget in (*self.nav.values(), self.add_btn, self.user_chip, self.help_btn):
             _repolish(widget)
         self._refresh_icons()
         self.collapsed_changed.emit(collapsed)
 
+    def retranslate_ui(self) -> None:
+        """Set button texts and tooltips in the active language."""
+        self.add_btn.setToolTip(self.tr("Add transaction"))
+        for btn in self.nav.values():
+            btn.setToolTip(self._nav_label(btn))
+        self.help_btn.setToolTip(self.tr("Help & contact"))
+        self.help_btn.setAccessibleName(self.tr("Help and contact"))
+        # Labels are hidden while collapsed or while the expand animation runs
+        self._apply_texts(not self._collapsed and self.width() >= EXPANDED_WIDTH)
+        self._apply_toggle_tooltip()
+
     # helpers
+    def _nav_label(self, btn: QPushButton) -> str:
+        """Return the translated label of a nav button.
+
+        Args:
+            btn (QPushButton): Nav button holding the source label as a property.
+
+        Returns:
+            str: Label in the active language.
+        """
+        return QCoreApplication.translate("CollapsibleSidebar", btn.property("label"))
+
+    def _apply_texts(self, show: bool) -> None:
+        """Show translated labels on the buttons, or clear them for the icon rail.
+
+        Args:
+            show (bool): True when labels are visible.
+        """
+        self.add_btn.setText("  " + self.tr("Add transaction") if show else "")
+        for btn in self.nav.values():
+            btn.setText(f"  {self._nav_label(btn)}" if show else "")
+        # "&&" shows a literal "&" (a single "&" marks a keyboard shortcut in button text)
+        self.help_btn.setText("  " + self.tr("Help && contact") if show else "")
+
+    def _apply_toggle_tooltip(self) -> None:
+        """Set the toggle tooltip for the current collapsed state."""
+        self.toggle.setToolTip(
+            self.tr("Expand sidebar") if self._collapsed else self.tr("Collapse sidebar")
+        )
+
     def _after_animation(self) -> None:
         """Pin the final width and bring the labels back when expanded."""
         self.setFixedWidth(COLLAPSED_WIDTH if self._collapsed else EXPANDED_WIDTH)
@@ -230,9 +290,7 @@ class CollapsibleSidebar(QFrame):
             show (bool): True for the expanded sidebar, False for the icon rail.
         """
         self.user_chip.set_compact(not show)
-        self.add_btn.setText("  Add transaction" if show else "")
-        for btn in self.nav.values():
-            btn.setText(f"  {btn.property('label')}" if show else "")
+        self._apply_texts(show)
 
         side = 16 if show else 12
         self.layout().setContentsMargins(side, 24, side, 24)
@@ -259,7 +317,8 @@ class CollapsibleSidebar(QFrame):
         self.toggle.setIcon(
             svg_icon("sidebar_expand" if self._collapsed else "sidebar_collapse", muted)
         )
-        self.toggle.setToolTip("Expand sidebar" if self._collapsed else "Collapse sidebar")
+        self._apply_toggle_tooltip()
         self.add_btn.setIcon(svg_icon("plus", on_primary, size=16))
         for btn in self.nav.values():
             btn.setIcon(svg_icon(btn.property("icon_name"), muted, accent))
+        self.help_btn.setIcon(svg_icon("help", muted))

@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, QRect, QSize
+from PySide6.QtCore import Qt, QRect, QSize, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QPainter, QColor, QFont
 from PySide6.QtWidgets import (
     QStyle,
@@ -19,8 +19,21 @@ NOTE_POINT_DROP = 2
 LINE_GAP = 1
 
 OVER_PLAN_MARKER = "▲"
-TO_DATE_TEXT = "to date"
-BELOW_FLOOR_TEXT = "below floor"
+# Painted at paint time, so they follow a live language switch
+TO_DATE_TEXT = QT_TRANSLATE_NOOP("ForecastDelegates", "to date")
+BELOW_FLOOR_TEXT = QT_TRANSLATE_NOOP("ForecastDelegates", "below floor")
+
+
+def _tr(text: str) -> str:
+    """Translate a delegate text marked with QT_TRANSLATE_NOOP("ForecastDelegates", ...).
+
+    Args:
+        text (str): Source text.
+
+    Returns:
+        str: Text in the active language.
+    """
+    return QCoreApplication.translate("ForecastDelegates", text)
 
 
 def draw_background(painter: QPainter, option: QStyleOptionViewItem, delegate, index):
@@ -155,7 +168,7 @@ class BelowFloorDelegate(StackedNoteDelegate):
         if not below_floor:
             return None
 
-        return BELOW_FLOOR_TEXT, Palette.color("danger")
+        return _tr(BELOW_FLOOR_TEXT), Palette.color("danger")
 
 
 class ToDateBadgeDelegate(QStyledItemDelegate):
@@ -190,7 +203,7 @@ class ToDateBadgeDelegate(QStyledItemDelegate):
         badge_metrics = painter.fontMetrics()
 
         badge_width = (
-            badge_metrics.horizontalAdvance(TO_DATE_TEXT) + BADGE_PADDING_H * 2
+            badge_metrics.horizontalAdvance(_tr(TO_DATE_TEXT)) + BADGE_PADDING_H * 2
         )
         badge_height = badge_metrics.height() + BADGE_PADDING_V * 2
         badge_rect = QRect(
@@ -211,7 +224,7 @@ class ToDateBadgeDelegate(QStyledItemDelegate):
         painter.drawRoundedRect(badge_rect, BADGE_RADIUS, BADGE_RADIUS)
 
         painter.setPen(accent)
-        painter.drawText(badge_rect, int(Qt.AlignmentFlag.AlignCenter), TO_DATE_TEXT)
+        painter.drawText(badge_rect, int(Qt.AlignmentFlag.AlignCenter), _tr(TO_DATE_TEXT))
 
         painter.restore()
 
@@ -227,7 +240,7 @@ class ToDateBadgeDelegate(QStyledItemDelegate):
 
         badge_metrics = QApplication.fontMetrics()
         badge_width = (
-            badge_metrics.horizontalAdvance(TO_DATE_TEXT)
+            badge_metrics.horizontalAdvance(_tr(TO_DATE_TEXT))
             + BADGE_PADDING_H * 2
             + BADGE_GAP
         )

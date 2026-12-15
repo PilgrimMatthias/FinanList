@@ -2,9 +2,10 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QFrame
 from app.core.enums import Currency
 from app.core.utils import format_balance, set_tabular
+from app.core.localization import Retranslatable
 
 
-class BalanceTile(QFrame):
+class BalanceTile(Retranslatable, QFrame):
     """
     Balnce Tile presents current wallet balance displayed as a card.
     """
@@ -17,7 +18,6 @@ class BalanceTile(QFrame):
         self.setObjectName("balanceTile")
 
         self.top_title = QLabel(self)
-        self.top_title.setText("ACCOUNT BALANCE")
         self.top_title.setObjectName("balanceTileLabel")
 
         self.balance_label = QLabel(self)
@@ -51,6 +51,12 @@ class BalanceTile(QFrame):
         main_layout.addLayout(amount_row)
         main_layout.addWidget(self.wallet_name_label)
         main_layout.addStretch()
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the static texts in the active language."""
+        self.top_title.setText(self.tr("ACCOUNT BALANCE"))
 
 
     def set_data(self, balance:float = None, currency:Currency = None, wallet_name:str = None):

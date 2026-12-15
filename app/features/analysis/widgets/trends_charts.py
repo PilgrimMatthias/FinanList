@@ -60,9 +60,9 @@ class TotalsChart(ThemedChartView):
     def _build(self) -> QChart:
         rows = self._rows
 
-        self._income_set = QBarSet("Income")
+        self._income_set = QBarSet(self.tr("Income"))
         self._income_set.append([r.income for r in rows])
-        self._expense_set = QBarSet("Expense")
+        self._expense_set = QBarSet(self.tr("Expense"))
         self._expense_set.append([r.expenses for r in rows])
 
         for bar_set in (self._income_set, self._expense_set):
@@ -118,9 +118,11 @@ class TotalsChart(ThemedChartView):
         QToolTip.showText(
             QCursor.pos(),
             f"{month_label(row.year, row.month, True)}\n"
-            f"Income {format_balance(row.income)}\n"
-            f"Expense {format_balance(row.expenses)}\n"
-            f"Difference {format_balance(row.difference)}",
+            + self.tr("Income {0}").format(format_balance(row.income))
+            + "\n"
+            + self.tr("Expense {0}").format(format_balance(row.expenses))
+            + "\n"
+            + self.tr("Difference {0}").format(format_balance(row.difference)),
         )
 
     def _recolour(self):
@@ -209,7 +211,7 @@ class CategoryChart(ThemedChartView):
         # The average needs a numeric X to span the full width; the
         # category axis would stop it at the first and last label.
         self._average = QLineSeries()
-        self._average.setName("average")
+        self._average.setName(self.tr("average"))
         self._average.append(-0.5, self._stats.monthly_avg)
         self._average.append(len(values) - 0.5, self._stats.monthly_avg)
 

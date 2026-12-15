@@ -67,7 +67,7 @@ class OccurenceRow(QWidget):
             icon_name="reset",
             palette_key="text_secondary",
             object_name="occurrenceResetButton",
-            tooltip="Reset amount",
+            tooltip=self.tr("Reset amount"),
             on_click=self.reset_amount,
             parent=self,
         )
@@ -77,7 +77,7 @@ class OccurenceRow(QWidget):
             icon_name="trash",
             palette_key="danger",
             object_name="occurrenceDeleteButton",
-            tooltip="Delete this occurrence",
+            tooltip=self.tr("Delete this occurrence"),
             on_click=self._on_delete_btn_clicked,
             parent=self,
         )
@@ -137,17 +137,17 @@ class OccurenceRow(QWidget):
         self.setProperty("cancelled", cancelled)
         self.timeline_label.setProperty("cancelled", "true" if cancelled else "false")
         self.timeline_label.setText(
-            "deleted" if cancelled else self._set_timeline(self.transaction.date)
+            self.tr("deleted") if cancelled else self._set_timeline(self.transaction.date)
         )
 
         for widget in (self.checkbox_widget, self.date_input, self.amount_input, self.reset_btn):
             widget.setEnabled(not cancelled)
 
         if cancelled:
-            self.delete_btn.set_icon("undo", "text_secondary", "Restore occurrence")
+            self.delete_btn.set_icon("undo", "text_secondary", self.tr("Restore occurrence"))
             self.delete_btn.setProperty("mode", "undo")
         else:
-            self.delete_btn.set_icon("trash", "danger", "Delete this occurrence")
+            self.delete_btn.set_icon("trash", "danger", self.tr("Delete this occurrence"))
             self.delete_btn.setProperty("mode", "")
 
         for widget in (self, self.timeline_label, self.delete_btn):
@@ -272,57 +272,27 @@ class OccurenceRow(QWidget):
         )
 
         if difference.days == 0:
-            return "today"
+            return self.tr("today")
         elif difference.days == 1:
-            return "yesterday"
+            return self.tr("yesterday")
         elif difference.days < 30:
-            return f"{difference.days} days ago"
+            return self.tr("%n day(s) ago", "", difference.days)
         elif difference.days / 365 < 1:
-            timeline_text = ""
-
             months = math.floor(difference.days / 30)
             days_left = difference.days - months * 30
 
-            # months
-            timeline_text = f"{months} months"
-            if months == 1:
-                timeline_text = f"{months} month"
-
-            # days
+            parts = [self.tr("%n month(s)", "", months)]
             if days_left > 0:
-                timeline_text += " {0} {1} ago".format(
-                    days_left, "day" if days_left == 1 else "days"
-                )
-            else:
-                timeline_text += " ago"
-
-            return timeline_text
+                parts.append(self.tr("%n day(s)", "", days_left))
         else:
-            timeline_text = ""
-
             years = math.floor(difference.days / 365)
             months = math.floor((difference.days - years * 365) / 30)
             days = difference.days - years * 365 - months * 30
 
-            # years
-            timeline_text = f"{years} years"
-            if years == 1:
-                timeline_text = f"{years} year"
-
-            # months
-            if months == 0:
-                timeline_text += ""
-            elif months == 1:
-                timeline_text += f" {months} month"
-            else:
-                timeline_text += f" {months} months"
-
-            # days
+            parts = [self.tr("%n year(s)", "", years)]
+            if months > 0:
+                parts.append(self.tr("%n month(s)", "", months))
             if days > 0:
-                timeline_text += " {0} {1} ago".format(
-                    days, "day" if days == 1 else "days"
-                )
-            else:
-                timeline_text += " ago"
+                parts.append(self.tr("%n day(s)", "", days))
 
-            return timeline_text
+        return self.tr("{0} ago").format(" ".join(parts))

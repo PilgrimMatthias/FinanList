@@ -1,6 +1,6 @@
 from typing import Callable
 
-from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex
+from PySide6.QtCore import Qt, QAbstractTableModel, QModelIndex, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QFont
 
 from app.core.theme.palette import Palette
@@ -20,17 +20,29 @@ PLACEHOLDER_ROLE = Qt.UserRole + 2
 class ImporterTableModel(QAbstractTableModel):
     """Editable model of importer rows. Last row is a placeholder - typing into it adds a row."""
 
+    # Column names shown in the table header
     COLUMNS = [
-        "Title",
-        "Description (optional)",
-        "Date",
-        "Operation type",
-        "Main category",
-        "Sub category",
-        "Merchant (optional)",
-        "Amount",
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Title"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Description (optional)"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Date"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Operation type"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Main category"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Sub category"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Merchant (optional)"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Amount"),
     ]
-    PLACEHOLDER_TEXT = "Type here to add a row…"
+    # Same columns without "(optional)", used as field names in messages
+    FIELD_NAMES = [
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Title"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Description"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Date"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Operation type"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Main category"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Sub category"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Merchant"),
+        QT_TRANSLATE_NOOP("ImporterTableModel", "Amount"),
+    ]
+    PLACEHOLDER_TEXT = QT_TRANSLATE_NOOP("ImporterTableModel", "Type here to add a row…")
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -74,7 +86,7 @@ class ImporterTableModel(QAbstractTableModel):
                 return (row, column) in self._issues
             case _ if role == PLACEHOLDER_ROLE:
                 if is_placeholder and column == TITLE_COL:
-                    return self.PLACEHOLDER_TEXT
+                    return QCoreApplication.translate("ImporterTableModel", self.PLACEHOLDER_TEXT)
                 return None
 
         return None
@@ -104,18 +116,55 @@ class ImporterTableModel(QAbstractTableModel):
         self.dataChanged.emit(index, index, [Qt.DisplayRole, Qt.EditRole])
         return True
 
+    def relabel_column(self, column: int, relabel: Callable[[str], str]) -> None:
+        """Rewrite every value of a column, e.g. operation types after a language switch.
+
+        Emits dataChanged without Qt.EditRole: values change their wording only,
+        not their meaning.
+
+        Args:
+            column (int): column index.
+            relabel (Callable[[str], str]): returns the new text for a value.
+        """
+        changed = False
+        for row in self._rows:
+            text = relabel(row.get(column))
+            if text != row.get(column):
+                row.set(column, text)
+                changed = True
+        if changed and self._rows:
+            self.dataChanged.emit(
+                self.index(0, column), self.index(len(self._rows) - 1, column), [Qt.DisplayRole]
+            )
+
     def flags(self, index: QModelIndex):
         if not index.isValid():
             return Qt.NoItemFlags
         return Qt.ItemIsEnabled | Qt.ItemIsSelectable | Qt.ItemIsEditable
+
+    def field_names(self) -> list[str]:
+        """Return the column names for messages, in the active language.
+
+        Returns:
+            list[str]: Translated field names without "(optional)".
+        """
+        return [QCoreApplication.translate("ImporterTableModel", name) for name in self.FIELD_NAMES]
+
+    def retranslate(self) -> None:
+        """Tell views that headers and the placeholder row changed language."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
+        if self.rowCount():
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(self.rowCount() - 1, len(self.COLUMNS) - 1)
+            )
 
     def headerData(self, section: int, orientation, role=Qt.DisplayRole):
         if orientation == Qt.Horizontal:
             match role:
                 case Qt.DisplayRole:
                     if section == AMOUNT_COL and self._currency:
-                        return f"Amount ({self._currency})"
-                    return self.COLUMNS[section]
+                        return QCoreApplication.translate("ImporterTableModel", "Amount ({0})").format(self._currency)
+                    return QCoreApplication.translate("ImporterTableModel", self.COLUMNS[section])
                 case Qt.TextAlignmentRole:
                     if section == AMOUNT_COL:
                         return int(Qt.AlignRight | Qt.AlignVCenter)

@@ -185,6 +185,23 @@ class SegmentedControl(QWidget):
         for data, button in self.buttons.items():
             button.setEnabled(data in allowed)
 
+    def set_item_texts(self, texts: list[str]) -> None:
+        """Replace the display texts of the segments, in order.
+
+        Data and the selection are kept. The bold-width reservation is redone
+        because the new texts may be wider.
+
+        Args:
+            texts (list[str]): New texts, one per segment.
+        """
+        self.values = [(data, text) for (data, _), text in zip(self.values, texts)]
+        for data, text in self.values:
+            button = self.buttons[data]
+            button.setText(str(text))
+            button.setMinimumWidth(0)
+        if self.bold_reserved:
+            self.reserve_bold_width()
+
     def set_text(self, text: str):
         self.update_label(self.label, text)
 

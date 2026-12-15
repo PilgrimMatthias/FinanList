@@ -16,6 +16,8 @@ from app.database.models import RecurringTransaction
 from ..models import OccurenceDesision, RecurringTransactionDisplay
 from .occurence_row import OccurenceRow
 from .recurring_actions import RecurringMenuButton
+from app.core.localization import recurrence_label
+from .recurring_actions import OccurrenceIconButton
 
 
 class DueTransactionRow(QFrame):
@@ -72,7 +74,7 @@ class DueTransactionRow(QFrame):
 
         self.interval_label = QLabel(self)
         self.interval_label.setObjectName("dueRowInterval")
-        self.interval_label.setText(recurring.recurrence_interval)
+        self.interval_label.setText(recurrence_label(recurring.recurrence_interval))
 
         self.amount_label = QLabel(self)
         self.amount_label.setText(
@@ -89,7 +91,7 @@ class DueTransactionRow(QFrame):
 
         self.more_btn = RecurringMenuButton(
             name=recurring.title,
-            interval=recurring.recurrence_interval,
+            interval=recurrence_label(recurring.recurrence_interval),
             amount_text=self._format_amount(
                 recurring, self.rec_display.currency, recurring.amount
             ),
@@ -126,7 +128,7 @@ class DueTransactionRow(QFrame):
         self._update_count_label()
 
         self.confirm_all_btn = PushButton(
-            text="Select all",
+            text=self.tr("Select all"),
             width=100,
             height=32,
             font_size=8,
@@ -134,7 +136,7 @@ class DueTransactionRow(QFrame):
             on_click=self._confirm_all,
         )
         self.skip_all_btn = PushButton(
-            text="Clear",
+            text=self.tr("Clear"),
             width=80,
             height=32,
             font_size=8,
@@ -142,17 +144,19 @@ class DueTransactionRow(QFrame):
             object_name="dueSkipButton",
             on_click=self._skip_all,
         )
-        self.reset_all_btn = PushButton(
-            text="Reset amounts",
-            width=130,
-            height=32,
-            font_size=8,
-            alternate_look=True,
-            object_name="dueSkipButton",
+
+        self.reset_all_btn = OccurrenceIconButton(
+            icon_name="reset",
+            palette_key="text_secondary",
+            object_name="occurrenceResetButton",
+            tooltip=self.tr("Reset amount"),
             on_click=self.reset_all,
+            parent=self,
         )
+        self.reset_all_btn.setProperty("iconOnly", True)
+
         self.review_btn = PushButton(
-            text="Review",
+            text=self.tr("Review"),
             width=90,
             height=32,
             font_size=8,
@@ -339,7 +343,7 @@ class DueTransactionRow(QFrame):
         self.scroll_area.setVisible(self.expand_btn.is_expanded())
 
         show = self.scroll_area.isHidden()
-        self.review_btn.setText("Collapse" if not show else "Review")
+        self.review_btn.setText(self.tr("Collapse") if not show else self.tr("Review"))
         self._summary_widget.setVisible(show)
 
     def _on_review_click(self):
@@ -352,7 +356,7 @@ class DueTransactionRow(QFrame):
         self.scroll_area.setVisible(show)
         self._summary_widget.setVisible(not show)
         self.expand_btn.set_expanded(show)
-        self.review_btn.setText("Collapse" if show else "Review")
+        self.review_btn.setText(self.tr("Collapse") if show else self.tr("Review"))
 
     def _on_row_amount_change(self):
         """Recalculate the header amount from checked rows."""
@@ -376,8 +380,11 @@ class DueTransactionRow(QFrame):
         """Show "N occurrences · M selected" for the remaining occurrences."""
         total = self.pending_count()
         selected = len(self._checked)
-        noun = "occurrence" if total == 1 else "occurrences"
-        self.count_label.setText(f"{total} {noun} · {selected} selected")
+        self.count_label.setText(
+            self.tr("%n occurrence(s)", "", total)
+            + " · "
+            + self.tr("{0} selected").format(selected)
+        )
 
     # helpers
     def get_checked_transactions(self) -> list[OccurenceDesision]:
@@ -487,7 +494,7 @@ class DueTransactionRow(QFrame):
             str: Amount text.
         """
         if len(self._checked) == 0:
-            return "Nothing selected"
+            return self.tr("Nothing selected")
         return self._format_amount(recurring, currency, amount or recurring.amount)
 
     def _format_amount(

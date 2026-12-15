@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QSize, Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
     QDialog,
@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.config import WELCOME_IMAGES_DIR
+from app.core.localization import Retranslatable
 from app.core.theme.palette import Palette, palette_signals
 from app.core.widgets.buttons import PushButton
 from app.core.widgets.svg_icon import ICON_SIZE, svg_icon, svg_pixmap
@@ -23,6 +24,18 @@ from .steps import WELCOME_STEPS, WelcomeStep
 
 DIALOG_WIDTH, DIALOG_HEIGHT = 880, 580
 IMAGE_WIDTH, IMAGE_HEIGHT = 560, 340
+
+
+def _step_text(text: str) -> str:
+    """Translate a text from WELCOME_STEPS.
+
+    Args:
+        text (str): Source text marked with QT_TRANSLATE_NOOP("WelcomeSteps", ...).
+
+    Returns:
+        str: Text in the active language.
+    """
+    return QCoreApplication.translate("WelcomeSteps", text)
 
 
 def _label(text: str, object_name: str, wrap: bool = True) -> QLabel:
@@ -43,15 +56,17 @@ def _label(text: str, object_name: str, wrap: bool = True) -> QLabel:
     return label
 
 
-class _StepPage(QWidget):
+class _StepPage(Retranslatable, QWidget):
     """One page of the tour: image on the left, text and numbered items on the right."""
 
-    def __init__(self, step: WelcomeStep, image_dir: Path, parent: QWidget | None = None):
+    def __init__(
+        self, step: WelcomeStep, image_dir: Path, parent: QWidget | None = None
+    ):
         super().__init__(parent)
 
-        # here place variables used in class
         self._step = step
         self._image_dir = image_dir
+        self._texts: list[tuple[QLabel, str]] = []
 
         self._init_view()
 
@@ -70,17 +85,39 @@ class _StepPage(QWidget):
         column = QVBoxLayout()
         column.setSpacing(14)
         if self._step.lead:
-            column.addWidget(_label(self._step.lead, "welcomeLead"))
+            column.addWidget(self._text_label(self._step.lead, "welcomeLead"))
         if self._step.intro:
-            column.addWidget(_label(self._step.intro, "welcomeIntro"))
+            column.addWidget(self._text_label(self._step.intro, "welcomeIntro"))
         for number, (title, text) in enumerate(self._step.items, 1):
             column.addLayout(self._item_layout(number, title, text))
         for note in self._step.notes:
-            column.addWidget(_label(note, "welcomeIntro"))
+            column.addWidget(self._text_label(note, "welcomeIntro"))
         column.addStretch()
         row.addLayout(column, 1)
 
+        self.retranslate_ui()
+
+    # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set the step texts in the active language."""
+        for label, source in self._texts:
+            label.setText(_step_text(source))
+
     # helpers
+    def _text_label(self, source: str, object_name: str) -> QLabel:
+        """Create a label whose text follows the active language.
+
+        Args:
+            source (str): Source text from WELCOME_STEPS.
+            object_name (str): QSS object name.
+
+        Returns:
+            QLabel: The label (text is set by retranslate_ui).
+        """
+        label = _label("", object_name)
+        self._texts.append((label, source))
+        return label
+
     def _load_image(self):
         """Load the step image; 1120 px wide files are shown at 2x for HiDPI sharpness."""
         pixmap = QPixmap(str(self._image_dir / self._step.image))
@@ -109,13 +146,13 @@ class _StepPage(QWidget):
         number_label.setObjectName("welcomeItemNumber")
         number_label.setFixedSize(22, 22)
         item.addWidget(number_label, 0, 0, 2, 1, Qt.AlignmentFlag.AlignTop)
-        item.addWidget(_label(title, "welcomeItemTitle"), 0, 1)
-        item.addWidget(_label(text, "welcomeItemText"), 1, 1)
+        item.addWidget(self._text_label(title, "welcomeItemTitle"), 0, 1)
+        item.addWidget(self._text_label(text, "welcomeItemText"), 1, 1)
         item.setColumnStretch(1, 1)
         return item
 
 
-class WelcomeDialog(QDialog):
+class WelcomeDialog(Retranslatable, QDialog):
     """Modal welcome tour with Skip, progress dots and Previous / Next.
 
     Signals:
@@ -134,7 +171,6 @@ class WelcomeDialog(QDialog):
     ):
         super().__init__(parent)
 
-        # here place variables used in class
         self._user_name = user_name
         self._steps = steps or WELCOME_STEPS
         self._image_dir = image_dir
@@ -143,14 +179,12 @@ class WelcomeDialog(QDialog):
 
         self._init_view()
 
-        self._refresh_icons()
-        palette_signals.changed.connect(lambda _theme: self._refresh_icons())
+        self.retranslate_ui()
         self.go(0)
 
     def _init_view(self):
         """Build the header, the page stack and the footer."""
         self.setObjectName("welcomeDialog")
-        self.setWindowTitle("Welcome to FinanList")
         self.setModal(True)
         self.setFixedSize(DIALOG_WIDTH, DIALOG_HEIGHT)
 
@@ -168,16 +202,6 @@ class WelcomeDialog(QDialog):
         titles.addWidget(self.step_label)
         titles.addWidget(self.title)
         header.addLayout(titles, 1)
-
-        self.close_btn = QPushButton(self)
-        self.close_btn.setObjectName("welcomeClose")
-        self.close_btn.setFixedSize(36, 36)
-        self.close_btn.setIconSize(ICON_SIZE)
-        self.close_btn.setToolTip("Close")
-        self.close_btn.setAccessibleName("Close welcome screen")
-        self.close_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.close_btn.clicked.connect(self.reject)
-        header.addWidget(self.close_btn, 0, Qt.AlignmentFlag.AlignTop)
         root.addLayout(header)
 
         # Pages
@@ -192,7 +216,7 @@ class WelcomeDialog(QDialog):
         footer_layout = QHBoxLayout(footer)
         footer_layout.setContentsMargins(28, 16, 28, 16)
 
-        self.skip_btn = QPushButton("Skip tour", footer)
+        self.skip_btn = QPushButton(footer)
         self.skip_btn.setObjectName("welcomeSkip")
         self.skip_btn.setFixedHeight(40)
         self.skip_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -212,19 +236,26 @@ class WelcomeDialog(QDialog):
         footer_layout.addStretch(1)
 
         self.prev_btn = PushButton(
-            text="Previous",
             width=110,
             height=44,
             alternate_look=True,
             on_click=lambda: self.go(self.stack.currentIndex() - 1),
         )
-        self.next_btn = PushButton(text="Next", width=110, height=44, on_click=self._next)
+        self.next_btn = PushButton(width=110, height=44, on_click=self._next)
         self.next_btn.setDefault(True)
         footer_layout.addWidget(self.prev_btn)
         footer_layout.addWidget(self.next_btn)
         root.addWidget(footer)
 
     # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set the dialog texts in the active language."""
+        self.setWindowTitle(self.tr("Welcome to FinanList"))
+        self.skip_btn.setText(self.tr("Skip tour"))
+        self.prev_btn.setText(self.tr("Previous"))
+        if self.stack.count():
+            self.go(self.stack.currentIndex())
+
     def go(self, index: int) -> None:
         """Show a step and update the header, dots and footer buttons.
 
@@ -236,11 +267,15 @@ class WelcomeDialog(QDialog):
         step = self._steps[index]
         last = index == len(self._steps) - 1
 
-        self.step_label.setText(f"STEP {index + 1} OF {len(self._steps)}")
-        self.title.setText(self._format_title(step.title))
+        self.step_label.setText(
+            self.tr("STEP {0} OF {1}").format(index + 1, len(self._steps))
+        )
+        self.title.setText(self._format_title(_step_text(step.title)))
         self.prev_btn.setEnabled(index > 0)
-        self.next_btn.setText("Start using FinanList" if last else "Next")
-        self.next_btn.set_width(190 if last else 110)
+        self.next_btn.setText(
+            self.tr("Start using FinanList") if last else self.tr("Next")
+        )
+        self.next_btn.set_width(250 if last else 110)
         self.skip_btn.setVisible(not last)
 
         for i, dot in enumerate(self.dots):
@@ -286,12 +321,8 @@ class WelcomeDialog(QDialog):
             return title.format(name=self._user_name)
         return title.replace(", {name}", "").replace("{name}", "")
 
-    def _refresh_icons(self) -> None:
-        """Recolour the close icon for the current theme."""
-        self.close_btn.setIcon(svg_icon("close", Palette.hex("text_secondary")))
 
-
-class WelcomeShowButton(QPushButton):
+class WelcomeShowButton(Retranslatable, QPushButton):
     """Big Settings › Help button that opens the welcome tour.
 
     Layout: round play icon, title + hint, chevron. Styled by QSS:
@@ -309,7 +340,6 @@ class WelcomeShowButton(QPushButton):
         """
         super().__init__(parent)
 
-        # here place variables used in class
         self._user_name_provider = user_name_provider
 
         self._init_view()
@@ -323,8 +353,6 @@ class WelcomeShowButton(QPushButton):
         self.setObjectName("welcomeShowButton")
         self.setFixedHeight(72)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.setToolTip("A 2-minute tour of the main screens")
-        self.setAccessibleName("Show welcome screen")
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(16, 0, 16, 0)
@@ -338,9 +366,9 @@ class WelcomeShowButton(QPushButton):
         texts = QVBoxLayout()
         texts.setSpacing(2)
         texts.setContentsMargins(0, 0, 0, 0)
-        self.title_label = QLabel("Show welcome screen", self)
+        self.title_label = QLabel(self)
         self.title_label.setObjectName("welcomeShowTitle")
-        self.hint_label = QLabel("A 2-minute tour of the main screens", self)
+        self.hint_label = QLabel(self)
         self.hint_label.setObjectName("welcomeShowHint")
         texts.addStretch()
         texts.addWidget(self.title_label)
@@ -358,7 +386,16 @@ class WelcomeShowButton(QPushButton):
         layout.addLayout(texts, 1)
         layout.addWidget(self.chevron)
 
+        self.retranslate_ui()
+
     # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set the button texts in the active language."""
+        self.setToolTip(self.tr("A 2-minute tour of the main screens"))
+        self.setAccessibleName(self.tr("Show welcome screen"))
+        self.title_label.setText(self.tr("Show welcome screen"))
+        self.hint_label.setText(self.tr("A 2-minute tour of the main screens"))
+
     def _open_tour(self):
         """Open the welcome tour as a modal dialog over this button's window."""
         user_name = self._user_name_provider() if self._user_name_provider else ""
@@ -367,5 +404,9 @@ class WelcomeShowButton(QPushButton):
     # helpers
     def _refresh_icons(self):
         """Recolour the play icon and chevron for the current theme."""
-        self.icon_label.setPixmap(svg_pixmap("help_play", Palette.hex("on_primary"), size=22))
-        self.chevron.setPixmap(svg_pixmap("chevron_right", Palette.hex("accent"), size=20))
+        self.icon_label.setPixmap(
+            svg_pixmap("help_play", Palette.hex("on_primary"), size=22)
+        )
+        self.chevron.setPixmap(
+            svg_pixmap("chevron_right", Palette.hex("accent"), size=20)
+        )

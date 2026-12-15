@@ -53,6 +53,7 @@ class SettingsService:
 
     def set_language(self, lang:str):
         self.settings.setValue("language", lang)
+        self.app_state.language_changed.emit(lang)
 
     def get_date_format(self):
         return self.settings.value("date_format", "%d.%m.%Y", type=str)

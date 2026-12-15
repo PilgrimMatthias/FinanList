@@ -1,44 +1,89 @@
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QWidget, QHBoxLayout, QScrollArea, QFrame
-from PySide6.QtCore import Qt
-from app.core.widgets.line_frames import HLine
-from app.core.widgets.buttons import PushButton
-from app.core.widgets.dialog_footer import DialogFooter
-from app.core.widgets.combo_box import ComboBox
-from app.core.widgets.radio_input import RadioInput
-from app.core.widgets.toggle_switch import SwitchInput
-from .service import SettingsService
-from ..welcome import WelcomeShowButton
-from app.core.app_state import AppState
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, Qt
+from PySide6.QtWidgets import QDialog, QFrame, QLabel, QScrollArea, QVBoxLayout, QWidget
 
-_THEMES = [["dark", "dark"], ["light", "light"]]
-_SECTIONS = [[0, "Dashboard"], [1, "Analysis"], [2, "History"], [3, "Upcoming"], [4, "Investment"], [5, "Upcoming"], [6, "Categories"]]
+from app.core.app_state import AppState
+from app.core.localization import Language, Retranslatable
+from app.core.widgets.buttons import PushButton
+from app.core.widgets.combo_box import ComboBox
+from app.core.widgets.dialog_footer import DialogFooter
+from app.core.widgets.line_frames import HLine
+from app.core.widgets.toggle_switch import SwitchInput
+
+from .service import SettingsService
+
+_THEMES = [
+    ["dark", QT_TRANSLATE_NOOP("SettingsView", "dark")],
+    ["light", QT_TRANSLATE_NOOP("SettingsView", "light")],
+]
+_SECTIONS = [
+    [0, QT_TRANSLATE_NOOP("SettingsView", "Dashboard")],
+    [1, QT_TRANSLATE_NOOP("SettingsView", "Analysis")],
+    [2, QT_TRANSLATE_NOOP("SettingsView", "History")],
+    [3, QT_TRANSLATE_NOOP("SettingsView", "Upcoming")],
+    [4, QT_TRANSLATE_NOOP("SettingsView", "Investment")],
+    [5, QT_TRANSLATE_NOOP("SettingsView", "Upcoming")],
+    [6, QT_TRANSLATE_NOOP("SettingsView", "Categories")],
+]
 _ROWS_PER_PAGE = [[50, "50"], [100, "100"], [150, "150"]]
-_LANGUAGES = [["en", "English"]]
+# Native names - never translated
+_LANGUAGES = [[language.value, language.native_name] for language in Language]
+# Date patterns are formats, not text - never translated
 _DATE_FORMATS = [["%d.%m.%Y", "DD.MM.YYYY"], ["%d-%m-%Y", "DD-MM-YYYY"]]
 
-class SettingsView(QDialog):
-    def __init__(self, service: SettingsService, app_state: AppState, user_name_provider=None, parent=None):
+
+def _translated(items: list) -> list:
+    """Translate the display text of (data, source text) pairs.
+
+    Args:
+        items (list): Pairs marked with QT_TRANSLATE_NOOP("SettingsView", ...).
+
+    Returns:
+        list: Pairs with the display text in the active language.
+    """
+    return [
+        [data, QCoreApplication.translate("SettingsView", text)] for data, text in items
+    ]
+
+
+class SettingsView(Retranslatable, QDialog):
+    def __init__(
+        self,
+        service: SettingsService,
+        app_state: AppState,
+        user_name_provider=None,
+        parent=None,
+    ):
+        """Application settings dialog.
+
+        Args:
+            service (SettingsService): Persists the settings.
+            app_state (AppState): Shared application state.
+            user_name_provider (callable, optional): Returns the active user's name for the welcome tour.
+            parent (QWidget, optional): Parent widget.
+        """
         super().__init__(parent)
 
+        # here place variables used in class
         self.service = service
         self.app_state = app_state
-        self.user_name_provider = user_name_provider  # active user's name for the welcome tour
+        self.user_name_provider = (
+            user_name_provider  # active user's name for the welcome tour
+        )
 
-        self._init_window()
+        self._init_view()
 
-    def _init_window(self):
-        self.setFixedSize(450,600)
+    def _init_view(self):
+        """Build the header, the settings sections and the footer."""
+        self.setFixedSize(450, 600)
         self.setObjectName("settingsDialog")
 
-        title_label = QLabel(self)
-        title_label.setText("Settings")
-        title_label.setObjectName("settingsDialogTitle")
-        title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.title_label = QLabel(self)
+        self.title_label.setObjectName("settingsDialogTitle")
+        self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
-        subtitle_label = QLabel(self)
-        subtitle_label.setText("Preferences for the application")
-        subtitle_label.setObjectName("settingsDialogSubtitle")
-        subtitle_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.subtitle_label = QLabel(self)
+        self.subtitle_label.setObjectName("settingsDialogSubtitle")
+        self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         scroll_area = QScrollArea(self)
         scroll_area.setWidgetResizable(True)
@@ -53,91 +98,76 @@ class SettingsView(QDialog):
         scroll_area.setWidget(settings_widget)
 
         # Appearance
-        appearance_label = QLabel()
-        appearance_label.setText("APPEARANCE")
-        appearance_label.setObjectName("settingsSectionLabel")
-
+        self.appearance_label = QLabel()
+        self.appearance_label.setObjectName("settingsSectionLabel")
 
         self.theme_box = ComboBox(
-            values=_THEMES,
-            text="Theme",
-            default_value=self.service.get_theme(),
-            on_change=self._set_theme
+            values=_translated(_THEMES), on_change=self._set_theme
         )
+        self.theme_box.combo_box.blockSignals(True)
+        self.theme_box.set_data(self.service.get_theme())
+        self.theme_box.combo_box.blockSignals(False)
 
         # Startup
-        startup_label = QLabel()
-        startup_label.setText("STARTUP")
-        startup_label.setObjectName("settingsSectionLabel")
-
+        self.startup_label = QLabel()
+        self.startup_label.setObjectName("settingsSectionLabel")
 
         self.remeber_last_user_input = SwitchInput(
-            text="Remember last user",
-            sub_text="Skip the profile picker next launch",
             default_value=self.service.get_remember_last_user(),
             on_change=self.service.set_remember_last_user,
         )
         self.remeber_last_user_input.label.setObjectName("formSectionLabel")
         self.startup_box = ComboBox(
-            values=_SECTIONS,
-            text="Open on",
-            default_value=self._set_default_section_text(self.service.get_default_page()),
-            on_change=self.service.set_default_page
+            values=_translated(_SECTIONS),
+        )
+        # select before connecting, so the initial selection is not written back
+        self.startup_box.combo_box.setCurrentIndex(
+            self._section_index(self.service.get_default_page())
+        )
+        self.startup_box.combo_box.currentIndexChanged.connect(
+            self.service.set_default_page
         )
 
         # Data
-        data_label = QLabel()
-        data_label.setText("DATA")
-        data_label.setObjectName("settingsSectionLabel")
+        self.data_label = QLabel()
+        self.data_label.setObjectName("settingsSectionLabel")
 
-
-        rows_page_box = ComboBox(
+        self.rows_page_box = ComboBox(
             values=_ROWS_PER_PAGE,
-            text="Rows per page",
-            sub_text="History and Upcoming tables",
             default_value=str(self.service.get_page_size()),
-            on_change=self._set_page_size
+            on_change=self._set_page_size,
         )
         # helper text sits under the box
-        rows_page_box.widget_layout.removeWidget(rows_page_box.sub_label)
-        rows_page_box.widget_layout.addWidget(rows_page_box.sub_label)
+        self.rows_page_box.widget_layout.removeWidget(self.rows_page_box.sub_label)
+        self.rows_page_box.widget_layout.addWidget(self.rows_page_box.sub_label)
 
         # Regional
-        regional_label = QLabel()
-        regional_label.setText("REGIONAL")
-        regional_label.setObjectName("settingsSectionLabel")
-
+        self.regional_label = QLabel()
+        self.regional_label.setObjectName("settingsSectionLabel")
 
         self.language_box = ComboBox(
             values=_LANGUAGES,
-            text="Language",
-            default_value=[lang[1] for lang in _LANGUAGES if lang[0] == self.service.get_language()][0],
-            on_change=self._set_language
         )
+        self.language_box.set_data(
+            Language.from_code(self.service.get_language()).value
+        )
+        self.language_box.combo_box.currentIndexChanged.connect(self._set_language)
 
         self.date_format_box = ComboBox(
-            values=_DATE_FORMATS,
-            text="Date format",
-            default_value=[date_f[1] for date_f in _DATE_FORMATS if date_f[0] == self.service.get_date_format()][0],
-            on_change=self._set_date_format
+            values=_DATE_FORMATS, on_change=self._set_date_format
         )
+        self.date_format_box.combo_box.blockSignals(True)
+        self.date_format_box.set_data(self.service.get_date_format())
+        self.date_format_box.combo_box.blockSignals(False)
 
         # Help
-        help_label = QLabel()
-        help_label.setText("HELP")
-        help_label.setObjectName("settingsSectionLabel")
-
-        self.welcome_btn = WelcomeShowButton(
-            user_name_provider=self.user_name_provider, parent=self
-        )
 
         # Sections: overline, fields; a rule *between* sections
         sections = [
-            (appearance_label, [self.theme_box]),
-            (startup_label, [self.remeber_last_user_input, self.startup_box]),
-            (data_label, [rows_page_box]),
-            (regional_label, [self.language_box, self.date_format_box]),
-            (help_label, [self.welcome_btn]),
+            (self.appearance_label, [self.theme_box]),
+            (self.startup_label, [self.remeber_last_user_input, self.startup_box]),
+            (self.data_label, [self.rows_page_box]),
+            (self.regional_label, [self.language_box, self.date_format_box]),
         ]
         for idx, (label, fields) in enumerate(sections):
             if idx > 0:
@@ -149,20 +179,16 @@ class SettingsView(QDialog):
                 settings_layout.addWidget(field)
         settings_layout.addStretch()
 
-
-        close_btn = PushButton(
-            text="Close",
-            width=100,
-            alternate_look=True,
-            on_click=lambda: self.close()
+        self.close_btn = PushButton(
+            width=100, alternate_look=True, on_click=lambda: self.close()
         )
 
         header = QWidget(self)
         header_layout = QVBoxLayout(header)
         header_layout.setSpacing(4)
         header_layout.setContentsMargins(24, 24, 24, 8)
-        header_layout.addWidget(title_label)
-        header_layout.addWidget(subtitle_label)
+        header_layout.addWidget(self.title_label)
+        header_layout.addWidget(self.subtitle_label)
 
         # Main layout
         main_layout = QVBoxLayout(self)
@@ -172,26 +198,70 @@ class SettingsView(QDialog):
         # Add widgets
         main_layout.addWidget(header)
         main_layout.addWidget(scroll_area)
-        main_layout.addWidget(DialogFooter(close_btn, parent=self))
+        main_layout.addWidget(DialogFooter(self.close_btn, parent=self))
 
+        self.retranslate_ui()
 
-    # Helpers
-    def _set_default_section_text(self, section_num:int):
-        return [section[1] for section in _SECTIONS if section[0] == section_num][0]
+    # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set every text of the dialog in the active language."""
+        self.title_label.setText(self.tr("Settings"))
+        self.subtitle_label.setText(self.tr("Preferences for the application"))
+
+        self.appearance_label.setText(self.tr("APPEARANCE"))
+        self.theme_box.set_label(self.tr("Theme"))
+        self.theme_box.set_item_texts([text for _, text in _translated(_THEMES)])
+
+        self.startup_label.setText(self.tr("STARTUP"))
+        self.remeber_last_user_input.set_label(
+            self.tr("Remember last user"),
+            self.tr("Skip the profile picker next launch"),
+        )
+        self.startup_box.set_label(self.tr("Open on"))
+        self.startup_box.set_item_texts([text for _, text in _translated(_SECTIONS)])
+
+        self.data_label.setText(self.tr("DATA"))
+        self.rows_page_box.set_label(self.tr("Rows per page"))
+        self.rows_page_box.set_sub_text(self.tr("History and Upcoming tables"))
+
+        self.regional_label.setText(self.tr("REGIONAL"))
+        self.language_box.set_label(self.tr("Language"))
+        self.date_format_box.set_label(self.tr("Date format"))
+
+        self.close_btn.setText(self.tr("Close"))
+
+    # helpers
+    def _section_index(self, section_num: int) -> int:
+        """Return the combo index of a start page.
+
+        Args:
+            section_num (int): Page index stored in settings.
+
+        Returns:
+            int: Combo index, 0 when unknown.
+        """
+        for index, (section, _) in enumerate(_SECTIONS):
+            if section == section_num:
+                return index
+        return 0
 
     # Setters
     def _set_theme(self):
-        self.service.set_theme(self.theme_box.get_value())
+        """Store the selected theme."""
+        self.service.set_theme(self.theme_box.get_data())
 
     def _set_page_size(self, idx):
+        """Store the selected page size.
+
+        Args:
+            idx (int): Combo index.
+        """
         self.service.set_page_size(_ROWS_PER_PAGE[idx][0])
 
     def _set_language(self):
-        selected = self.language_box.get_value()
-        lang = [lang[0] for lang in _LANGUAGES if lang[1] == selected][0]
-        self.service.set_language(lang)
+        """Store the selected language; the app switches to it live."""
+        self.service.set_language(self.language_box.get_data())
 
     def _set_date_format(self):
-        selected = self.date_format_box.get_value()
-        date_format = [date_f[0] for date_f in _DATE_FORMATS if date_f[1] == selected][0]
-        self.service.set_date_format(date_format)
+        """Store the selected date format."""
+        self.service.set_date_format(self.date_format_box.get_data())

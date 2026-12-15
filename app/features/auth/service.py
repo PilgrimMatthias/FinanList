@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from app.core import AppState
 from app.database.repositories import (
     UserRepo,
@@ -8,7 +9,13 @@ from app.database.repositories import (
 from app.database import User, UserProfile, Wallet, Category
 from app.features.settings.service import SettingsService
 from app.core.enums import Currency, OperationType
-from app.core.constants import DEFAULT_MAIN_CATEGORIES, DEFAULT_SUB_CATEGORIES
+from app.core.constants import (
+    DEFAULT_INCOME_CATEGORY,
+    DEFAULT_MAIN_CATEGORIES,
+    DEFAULT_SUB_CATEGORIES,
+    DEFAULT_WALLET_NAME,
+    default_name,
+)
 from app.core.exceptions import ValidationError
 
 
@@ -48,15 +55,15 @@ class AuthService:
 
         # Validation
         if gross_salary_monthly < 0:
-            raise ValidationError("Gross salary (monthly) must equel or higher than 0")
+            raise ValidationError(QCoreApplication.translate("AuthService", "Gross salary (monthly) must equel or higher than 0"))
         if net_salary_monthly < 0:
-            raise ValidationError("Net salary (monthly) must equel or higher than 0")
+            raise ValidationError(QCoreApplication.translate("AuthService", "Net salary (monthly) must equel or higher than 0"))
         if everyday_spending_monthly < 0:
             raise ValidationError(
-                "Estimated expenses (monthly) must equel or higher than 0"
+                QCoreApplication.translate("AuthService", "Estimated expenses (monthly) must equel or higher than 0")
             )
         if initial_balance < 0:
-            raise ValidationError("Inittial balance must equel or higher than 0")
+            raise ValidationError(QCoreApplication.translate("AuthService", "Inittial balance must equel or higher than 0"))
 
         with self.user_repo.db.transaction():
             # Create new user
@@ -70,7 +77,7 @@ class AuthService:
             # Create first wallet
             new_wallet = Wallet(
                 user_id=new_user.id,
-                name="Private Wallet",
+                name=default_name(DEFAULT_WALLET_NAME),
                 currency=currency,
                 initial_balance=initial_balance,
                 net_salary_monthly=net_salary_monthly,
@@ -81,7 +88,7 @@ class AuthService:
             for main_category in DEFAULT_MAIN_CATEGORIES:
                 temp_main_category = Category(
                     wallet_id=new_wallet.id,
-                    name=main_category,
+                    name=default_name(main_category),
                     operation_type=OperationType.EXPENSE,
                 )
                 temp_main_category = self.category_repo.create_no_commit(
@@ -91,7 +98,7 @@ class AuthService:
                 for sub_category in DEFAULT_SUB_CATEGORIES:
                     temp_sub_category = Category(
                         wallet_id=new_wallet.id,
-                        name=sub_category,
+                        name=default_name(sub_category),
                         operation_type=OperationType.EXPENSE,
                         parent_id=temp_main_category.id,
                     )
@@ -102,7 +109,7 @@ class AuthService:
                 if main_category == "Private":
                     temp_sub_category = Category(
                         wallet_id=new_wallet.id,
-                        name="Income",
+                        name=default_name(DEFAULT_INCOME_CATEGORY),
                         operation_type=OperationType.INCOME,
                         parent_id=temp_main_category.id,
                     )

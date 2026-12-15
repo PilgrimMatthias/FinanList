@@ -1,4 +1,4 @@
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QFont
 
 from app.core.app_state import AppState
@@ -19,14 +19,14 @@ class ForecastTableModel(QAbstractTableModel):
     recalculated = Signal()
 
     COLUMNS = [
-        "Month",
-        "Opening",
-        "Income",
-        "Expenses",
-        "Savings",
-        "Invest.",
-        "Est. other",
-        "Closing",
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Month"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Opening"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Income"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Expenses"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Savings"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Invest."),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Est. other"),
+        QT_TRANSLATE_NOOP("ForecastTableModel", "Closing"),
     ]
     MONTH_COL = 0
     OPENING_COL = 1
@@ -114,7 +114,7 @@ class ForecastTableModel(QAbstractTableModel):
 
     def headerData(self, section: int, orientation, role: int = Qt.DisplayRole):
         if role == Qt.DisplayRole and orientation == Qt.Horizontal:
-            return self.COLUMNS[section]
+            return QCoreApplication.translate("ForecastTableModel", self.COLUMNS[section])
         if role == Qt.TextAlignmentRole and orientation == Qt.Horizontal:
             if section == self.MONTH_COL:
                 return int(Qt.AlignVCenter | Qt.AlignLeft)
@@ -128,6 +128,14 @@ class ForecastTableModel(QAbstractTableModel):
             if role == Qt.ForegroundRole:
                 return Palette.color("estimate_text")
         return None
+
+    def retranslate(self) -> None:
+        """Tell views that headers and tooltips changed after a language switch."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
+        if self._rows:
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(len(self._rows) - 1, len(self.COLUMNS) - 1)
+            )
 
     def flags(self, index):
         return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -164,24 +172,24 @@ class ForecastTableModel(QAbstractTableModel):
         """Explain the two cells whose number is not self-evident."""
         if col == self.EXPENSES_COL and row.actuals is not None:
             spent = row.actuals.expenses
-            return (
-                f"{format_amount(spent)} spent · "
-                f"{format_amount(row.expenses - spent)} scheduled"
+            return QCoreApplication.translate("ForecastTableModel", "{0} spent · {1} scheduled").format(
+                format_amount(spent), format_amount(row.expenses - spent)
             )
 
         if col == self.EST_OTHER_COL and row.over_plan_by:
             if row.is_current_month:
                 # Behaviour that already happened.
-                return f"{format_amount(row.over_plan_by)} over your everyday plan"
+                return QCoreApplication.translate("ForecastTableModel", "{0} over your everyday plan").format(
+                    format_amount(row.over_plan_by)
+                )
             # Nothing has happened yet - this is a statement about the plan,
             # not about spending.
-            return (
-                f"Scheduled items exceed your plan by "
-                f"{format_amount(row.over_plan_by)}"
+            return QCoreApplication.translate("ForecastTableModel", "Scheduled items exceed your plan by {0}").format(
+                format_amount(row.over_plan_by)
             )
 
         if col == self.CLOSING_COL and row.below_floor:
-            return f"{format_amount(row.floor_gap)} below your floor"
+            return QCoreApplication.translate("ForecastTableModel", "{0} below your floor").format(format_amount(row.floor_gap))
 
         return None
 

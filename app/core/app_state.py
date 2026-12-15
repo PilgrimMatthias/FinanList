@@ -8,6 +8,7 @@ class AppState(QObject):
     transaction_changed = Signal(int)  # emits wallet_id
     recurring_transaction_changed = Signal(int)  # emits wallet_id
     theme_changed = Signal(str)
+    language_changed = Signal(str)  # emits language code, e.g. "pl"
     page_size_changed = Signal(int)
 
     def __init__(self):

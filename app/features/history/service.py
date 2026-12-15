@@ -1,10 +1,12 @@
+from PySide6.QtCore import QCoreApplication
 from app.core import AppState
 from app.database.repositories import (
     TransactionRepo,
 )
 from app.database.models import Transaction
 from .models import TransactionDisplay
-from app.core.constants import TRANSACTIONS_EXPORT_COLUMNS
+from app.core.constants import TRANSACTIONS_EXPORT_COLUMNS, EXPORT_CONTEXT, file_text
+from app.core.localization import category_name_label, operation_type_label
 from app.core.exceptions import ValidationError
 import pandas as pd
 from pathlib import Path
@@ -93,7 +95,7 @@ class HistoryService:
             ValidationError: _description_
         """
         if not save_path:
-            raise ValidationError("Save path not specified")
+            raise ValidationError(QCoreApplication.translate("HistoryService", "Save path not specified"))
 
         rows_to_export = self.transaction_repo.get_exported(
             wallet_id=self.app_state.active_user_id, ids=ids
@@ -104,6 +106,13 @@ class HistoryService:
         )
         df_export["Date"] = df_export["Date"].apply(
             lambda x: cast_str_to_datetime(x, format="%Y-%m-%d %H:%M:%S")
+        )
+        # Values and column names in the active language (stored values stay English)
+        df_export["Operation type"] = df_export["Operation type"].apply(operation_type_label)
+        for column in ("Main category", "Sub category"):
+            df_export[column] = df_export[column].apply(category_name_label)
+        df_export = df_export.rename(
+            columns={name: file_text(name, EXPORT_CONTEXT) for name in TRANSACTIONS_EXPORT_COLUMNS}
         )
 
         # Getting choosen path and extension by user

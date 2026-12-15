@@ -4,6 +4,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.features.upcoming.widgets.due_transaction_dialog import DueTransactionDialog
 
 from .service import DashboardService
@@ -17,7 +18,7 @@ from .widgets import (
 )
 
 
-class DashboardView(QWidget):
+class DashboardView(Retranslatable, QWidget):
     review_recent_signal = Signal()
     review_upcoming_signal = Signal()
 
@@ -48,7 +49,6 @@ class DashboardView(QWidget):
         welcome_row_layout.setContentsMargins(0, 0, 0, 0)
 
         self.name_label = QLabel(self)
-        self.name_label.setText("Hello")
         self.name_label.setObjectName("dashboardNameLabel")
 
         self.month_label = QLabel(self)
@@ -118,6 +118,13 @@ class DashboardView(QWidget):
         main_layout.addWidget(middle_row)
         main_layout.addWidget(bottom_row, stretch=1)
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set the greeting and rebuild data-driven texts in the active language."""
+        self.name_label.setText(self.tr("Hello"))
+        self._reload(self.app_state.active_wallet_id)
+
     def _reload(self, wallet_id: int = None):
         """Full reload — model + UI"""
         if wallet_id is None or self.app_state._active_user_id is None:
@@ -145,7 +152,7 @@ class DashboardView(QWidget):
         upcoming_operations = self.service.get_upcomings(wallet_id=wallet_id, limit=5)
 
         # Update widgets
-        self.name_label.setText(f"Hello, {user_name}")
+        self.name_label.setText(self.tr("Hello {0}!").format(user_name))
         self.balance_tile.set_data(
             balance=balance, currency=wallet.currency, wallet_name=wallet.name
         )

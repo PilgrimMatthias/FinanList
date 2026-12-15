@@ -4,13 +4,14 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from app.core import DialogFooter, HLine, PushButton, TextInput, show_error
 from app.core.app_state import AppState
 from app.core.exceptions import ValidationError
+from app.core.localization import Retranslatable
 from app.core.utils import cast_str_to_datetime, format_balance
 
 from .service import ProfileService
 from .widgets.delete_user_dialog import DeleteUserDialog
 
 
-class ProfileView(QDialog):
+class ProfileView(Retranslatable, QDialog):
     user_deleted = Signal()  # the active user was deleted - log out
 
     def __init__(
@@ -22,6 +23,7 @@ class ProfileView(QDialog):
         self.user = None
         self.user_profile = None
         self.profile_summary = None
+        self._member_since = None  # formatted creation date
 
         self.app_state.user_changed.connect(self._reload)
 
@@ -30,8 +32,7 @@ class ProfileView(QDialog):
     def _init_view(self):
         self.setFixedSize(450, 500)
 
-        title_label = QLabel(self)
-        title_label.setText("Profile")
+        self.title_label = title_label = QLabel(self)
         title_label.setObjectName("profileDialogTitle")
         title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -62,7 +63,6 @@ class ProfileView(QDialog):
         self.name_label.setText("Name")
 
         self.member_label = QLabel(self)
-        self.member_label.setText("Member since 1 January 1990")
         self.member_label.setObjectName("profileDialogMemberLabel")
 
         name_layout.addWidget(self.name_label)
@@ -72,30 +72,26 @@ class ProfileView(QDialog):
         icon_layout.addWidget(name_widget)
         icon_layout.addStretch()
 
-        self.name_edit = TextInput(self, text="Name", default_text="Name")
+        self.name_edit = TextInput(self, default_text="Name")
         self.name_edit.text_input.textEdited.connect(self._check_user_changes)
         self.name_edit.text_input.textEdited.connect(self._update_name)
 
         self.changes_label = QLabel(self)
-        self.changes_label.setText("Unsaved changes")
         self.changes_label.setObjectName("profileUnsaved")
         self.changes_label.hide()
 
-        cancel_btn = PushButton(
-            text="Cancel",
+        self.cancel_btn = cancel_btn = PushButton(
             width=100,
             object_name="dangerButton",
             on_click=lambda: self.close(),
         )
-        save_btn = PushButton(
-            text="Save",
+        self.save_btn = save_btn = PushButton(
             width=90,
             object_name="primaryButton",
             on_click=self._save_profile,
         )
 
         self.delete_btn = PushButton(
-            text="Delete user",
             width=120,
             object_name="dangerButton",
             on_click=self._delete_user,
@@ -123,6 +119,23 @@ class ProfileView(QDialog):
         main_layout.addWidget(body)
         main_layout.addWidget(footer)
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text of the dialog in the active language."""
+        self.title_label.setText(self.tr("Profile"))
+        self.name_edit.set_label(self.tr("Name"))
+        self.changes_label.setText(self.tr("Unsaved changes"))
+        self.cancel_btn.setText(self.tr("Cancel"))
+        self.save_btn.setText(self.tr("Save"))
+        self.delete_btn.setText(self.tr("Delete user"))
+        self._update_member_label()
+
+    def _update_member_label(self) -> None:
+        """Set the "Member since <date>" line."""
+        date_text = self._member_since or "1 January 1990"
+        self.member_label.setText(self.tr("Member since {0}").format(date_text))
+
     def _reload(self, user_id: int = None):
         """Reload UI"""
         user_id = user_id or self.app_state.active_user_id
@@ -136,7 +149,8 @@ class ProfileView(QDialog):
         self.name_label.setText(self.user.name)
 
         created_at = cast_str_to_datetime(self.user.created_at, "%Y-%m-%d %H:%M:%S")
-        self.member_label.setText(f"Member since {created_at.strftime('%d %B %Y')}")
+        self._member_since = created_at.strftime('%d %B %Y')
+        self._update_member_label()
 
     def showEvent(self, event):
         """Override show with reload mechanism"""

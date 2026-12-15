@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from .buttons import PushButton
+from app.core.localization import Retranslatable
 from app.core.theme.palette import Palette
 
 
@@ -39,9 +40,9 @@ class ColorCircle(QWidget):
         painter.drawEllipse(1, 1, self.width() - 2, self.height() - 2)
 
 
-class ColorPicker(QWidget):
+class ColorPicker(Retranslatable, QWidget):
     def __init__(
-        self, parent=None, text: str = "Color", default_color: str | None = None
+        self, parent=None, text: str | None = None, default_color: str | None = None
     ):
         super().__init__()
 
@@ -73,8 +74,7 @@ class ColorPicker(QWidget):
         self.color_name_label.setObjectName("inputSubLabel")
 
         self.pick_btn = PushButton(
-            text="Pick color",
-            width=100,
+            width=120,
             height=30,
             alternate_look=True,
             on_click=self._open_color_picker,
@@ -87,6 +87,21 @@ class ColorPicker(QWidget):
 
         self.widget_layout.addWidget(self.label)
         self.widget_layout.addWidget(self.color_widget)
+
+        self.retranslate_ui()
+
+    # ui manipulations
+    def retranslate_ui(self) -> None:
+        """Set the pick button text in the active language."""
+        self.pick_btn.setText(self.tr("Pick color"))
+
+    def set_label(self, text: str | None) -> None:
+        """Set the label above the picker.
+
+        Args:
+            text (str | None): Label text.
+        """
+        self.label.setText(text or "")
 
     def _set_color(self, color: str):
         self.color = color

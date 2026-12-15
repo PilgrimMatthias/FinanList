@@ -32,6 +32,7 @@ from app.config import (
 )
 from app.core.exceptions import AppError, ValidationError
 from ..models import WalletSummary
+from app.core.localization import Retranslatable
 
 
 class DialogType(StrEnum):
@@ -44,7 +45,7 @@ SUGGESTION_WINDOWS = [(3, "3"), (6, "6"), (12, "12")]
 DEFAULT_WINDOW = 6
 
 
-class WalletFormDialog(QDialog):
+class WalletFormDialog(Retranslatable, QDialog):
     """# Wallet Form Dialog
 
     Dialog used for creation of editing wallets.
@@ -71,6 +72,7 @@ class WalletFormDialog(QDialog):
         # Average monthly scheduled outflow, refreshed with the window.
         # Needed by the summary, which otherwise only sees everyday spending.
         self.recurring_outflow = 0.0
+        self._no_history = False
 
         if self.wallet:
             self.dialog_type = DialogType.EDIT
@@ -84,7 +86,6 @@ class WalletFormDialog(QDialog):
 
         # Title
         self.title_label = QLabel(self)
-        self.title_label.setText("New wallet" if not self.wallet else "Edit wallet")
         self.title_label.setObjectName("transactionLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
@@ -97,16 +98,12 @@ class WalletFormDialog(QDialog):
         # Transaction name input
         self.name_input = TextInput(
             parent=self,
-            text="Name",
-            placeholder="Enter wallet name",
             default_text=self._set_name(),
         )
 
         # Currency input
         self.currency_input = ComboBox(
             parent=self,
-            text="Currency",
-            placeholder="Choose currency",
             values=[
                 (currency.value, "{0} · {1}".format(currency.name, currency.value))
                 for currency in Currency
@@ -120,7 +117,6 @@ class WalletFormDialog(QDialog):
         # Balance input
         self.in_balance_input = TextInput(
             parent=self,
-            text="Initial balance",
             placeholder="0,00",
             validate_number=True,
             default_text=self._set_initial_balance(),
@@ -128,9 +124,6 @@ class WalletFormDialog(QDialog):
 
         # --- Monthly plan ------------------------------------------------
         self.month_control = SegmentedControl(
-            text="Monthly plan",
-            sub_text="Suggest from last",
-            end_text="months",
             values=SUGGESTION_WINDOWS,
             default_value=DEFAULT_WINDOW,
             label_position="left",
@@ -139,7 +132,6 @@ class WalletFormDialog(QDialog):
 
         self.net_salary_edit = TextInput(
             self,
-            text="Planned monthly income",
             default_text=self._set_net_salary(),
             validate_number=True,
         )
@@ -151,11 +143,9 @@ class WalletFormDialog(QDialog):
 
         self.expenses_edit = TextInput(
             self,
-            text="Everyday spending",
             default_text=self._set_everyday_spending(),
             validate_number=True,
         )
-        self.expenses_edit.set_helper_text("Monthly, excluding scheduled bills and transfers")
         self.expenses_edit.toggle_error(False)
         for amount_field in (self.in_balance_input, self.net_salary_edit, self.expenses_edit):
             amount_field.set_amount_style()
@@ -177,8 +167,7 @@ class WalletFormDialog(QDialog):
         left_month_layout.setSpacing(5)
         left_month_layout.setContentsMargins(0, 0, 0, 0)
 
-        left_title = QLabel(self)
-        left_title.setText("Left each month")
+        self.left_title = left_title = QLabel(self)
         left_title.setObjectName("leftMonthTitle")
 
         self.left_amount = QLabel(self)
@@ -192,8 +181,7 @@ class WalletFormDialog(QDialog):
         savings_rate_layout.setSpacing(5)
         savings_rate_layout.setContentsMargins(0, 0, 0, 0)
 
-        savings_title = QLabel(self)
-        savings_title.setText("Savings rate")
+        self.savings_title = savings_title = QLabel(self)
         savings_title.setObjectName("savingsRateLabel")
 
         self.savings_rate_amount = QLabel(self)
@@ -216,21 +204,15 @@ class WalletFormDialog(QDialog):
         input_layout.addWidget(summary_widget)
 
         # --- Forecast floor ----------------------------------------------
-        floor_section_label = QLabel("Forecast", self)
+        self.floor_section_label = floor_section_label = QLabel(self)
         floor_section_label.setObjectName("formSectionLabel")
 
         self.floor_input = TextInput(
             self,
-            text="Balance floor",
-            placeholder="Not set",
             default_text=self._set_forecast_floor(),
             validate_number=True,
         )
         self.floor_input.set_amount_style()
-        self.floor_input.set_helper_text(
-            "The lowest balance you want to keep. Forecast draws it as a red line "
-            "and flags months that would fall below it. Leave empty to turn it off."
-        )
         self.floor_input.toggle_error(False)
 
         input_layout.addSpacing(12)
@@ -238,14 +220,12 @@ class WalletFormDialog(QDialog):
         input_layout.addWidget(self.floor_input)
 
         self.cancel_btn = PushButton(
-            text="Cancel",
             object_name="dangerButton",
             width=100,
             on_click=self.close,
         )
 
         self.create_btn = PushButton(
-            text="Create" if self.dialog_type == DialogType.CREATE else "Save",
             width=90,
             object_name="primaryButton",
             on_click=self._create_or_save,
@@ -276,8 +256,43 @@ class WalletFormDialog(QDialog):
         main_layout.addWidget(body)
         main_layout.addWidget(DialogFooter(self.cancel_btn, self.create_btn, parent=self))
 
+        self.retranslate_ui()
         self._init_suggestions()
         self._update_summary()
+
+    def retranslate_ui(self) -> None:
+        """Set every text of the form in the active language."""
+        self.title_label.setText(self.tr("New wallet") if not self.wallet else self.tr("Edit wallet"))
+        self.name_input.set_label(self.tr("Name"))
+        self.name_input.set_placeholder(self.tr("Enter wallet name"))
+        self.currency_input.set_label(self.tr("Currency"))
+        self.currency_input.set_placeholder(self.tr("Choose currency"))
+        self.in_balance_input.set_label(self.tr("Initial balance"))
+        self.month_control.set_text(self.tr("Monthly plan"))
+        if self._no_history:
+            self.month_control.set_sub_text(self.tr("Not enough history to suggest from"))
+            self.month_control.set_end_text("")
+        else:
+            self.month_control.set_sub_text(self.tr("Suggest from last"))
+            self.month_control.set_end_text(self.tr("months"))
+        self.net_salary_edit.set_label(self.tr("Planned monthly income"))
+        self.expenses_edit.set_label(self.tr("Everyday spending"))
+        self.expenses_edit.set_helper_text(self.tr("Monthly, excluding scheduled bills and transfers"))
+        self.left_title.setText(self.tr("Left each month"))
+        self.savings_title.setText(self.tr("Savings rate"))
+        self.floor_section_label.setText(self.tr("Forecast"))
+        self.floor_input.set_label(self.tr("Balance floor"))
+        self.floor_input.set_placeholder(self.tr("Not set"))
+        self.floor_input.set_helper_text(
+            self.tr("The lowest balance you want to keep. Forecast draws it as a red line and flags months that would fall below it. Leave empty to turn it off.")
+        )
+        self.income_hint_btn.setText(self.tr("Use"))
+        self.expenses_hint_btn.setText(self.tr("Use"))
+        self._update_hint_texts()
+        self.cancel_btn.setText(self.tr("Cancel"))
+        self.create_btn.setText(
+            self.tr("Create") if self.dialog_type == DialogType.CREATE else self.tr("Save")
+        )
 
     # Setters for inputs
     def _set_name(self):
@@ -344,7 +359,6 @@ class WalletFormDialog(QDialog):
         label.setObjectName("inputSubLabel")
 
         button = PushButton(
-            text="Use",
             object_name="viewAllButton",
             width=34,
             height=18,
@@ -376,7 +390,8 @@ class WalletFormDialog(QDialog):
         self.month_control.set_enabled_values(usable)
 
         if not usable:
-            self.month_control.set_sub_text("Not enough history to suggest from")
+            self._no_history = True
+            self.month_control.set_sub_text(self.tr("Not enough history to suggest from"))
             self.month_control.set_end_text("")
             return
 
@@ -410,20 +425,29 @@ class WalletFormDialog(QDialog):
             self.expenses_hint.hide()
             return
 
-        counted = self.suggestion.months_counted
-
-        self.income_hint_label.setText(
-            f"Last {counted} months: {format_balance(self.suggestion.income)}"
-        )
-        self.expenses_hint_label.setText(
-            f"Last {counted} months, everyday spending: "
-            f"{format_balance(self.suggestion.expenses)}"
-        )
+        self._update_hint_texts()
 
         self.income_hint.show()
         self.expenses_hint.show()
 
         self._update_summary()
+
+    def _update_hint_texts(self):
+        """Set the "Last N months: X" hint texts for the current suggestion."""
+        if self.suggestion is None:
+            return
+
+        counted = self.suggestion.months_counted
+        self.income_hint_label.setText(
+            self.tr("Last %n month(s): {0}", "", counted).format(
+                format_balance(self.suggestion.income)
+            )
+        )
+        self.expenses_hint_label.setText(
+            self.tr("Last %n month(s), everyday spending: {0}", "", counted).format(
+                format_balance(self.suggestion.expenses)
+            )
+        )
 
     def _use_income_suggestion(self):
         """Copy the suggested income into the input"""
@@ -446,15 +470,15 @@ class WalletFormDialog(QDialog):
 
         # Validate inputs
         required_fields = {
-            "name": self.name_input,
-            "currency": self.currency_input,
-            "initial balance": self.in_balance_input,
+            self.tr("name"): self.name_input,
+            self.tr("currency"): self.currency_input,
+            self.tr("initial balance"): self.in_balance_input,
         }
         msg = [name for name, field in required_fields.items() if not field.is_filled()]
 
         # Display error box if sth must be filled
         if len(msg) > 0:
-            self._show_error(f"Please fill in: {', '.join(msg)}")
+            self._show_error(self.tr("Please fill in: {0}").format(", ".join(msg)))
             return
 
         if self.dialog_type == DialogType.EDIT:
@@ -478,7 +502,7 @@ class WalletFormDialog(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     def _update_wallet(self):
         """Update wallet method"""
@@ -496,7 +520,7 @@ class WalletFormDialog(QDialog):
         except ValidationError as e:
             self._show_error(str(e))
         except AppError as e:
-            self._show_error(f"Something went wrong: {e}")
+            self._show_error(self.tr("Something went wrong: {0}").format(e))
 
     @staticmethod
     def _plan_value(field):

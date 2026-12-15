@@ -1,5 +1,5 @@
 import math
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
 from PySide6.QtGui import QColor, QFont
 from ..service import HistoryService
 from app.core.app_state import AppState
@@ -14,7 +14,15 @@ from app.core.utils import cast_date_to_proper_format
 class HistoryTableModel(QAbstractTableModel):
     checkbox_clicked = Signal()
 
-    COLUMNS = ["", "Name", "Merchant", "Date", "Type", "Category", "Amount"]
+    COLUMNS = [
+        "",
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Name"),
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Merchant"),
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Date"),
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Type"),
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Category"),
+        QT_TRANSLATE_NOOP("HistoryTableModel", "Amount"),
+    ]
     CHECKBOX_COL = 0
     TYPE_COL = 4
     CATEGORY_COL = 5
@@ -132,8 +140,13 @@ class HistoryTableModel(QAbstractTableModel):
         if role != Qt.DisplayRole:
             return None
         if orientation == Qt.Horizontal:
-            return self.COLUMNS[section]
+            text = self.COLUMNS[section]
+            return QCoreApplication.translate("HistoryTableModel", text) if text else text
         return None
+
+    def retranslate(self) -> None:
+        """Tell the view the header texts changed after a language switch."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
 
     def setData(self, index, value, role=Qt.EditRole):
         """Called when user clicks a checkbox."""

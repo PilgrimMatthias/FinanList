@@ -2,10 +2,11 @@ from PySide6.QtWidgets import QVBoxLayout, QHBoxLayout, QLabel, QFrame, QWidget
 from ..models import MonthSummary
 from app.core.widgets.line_frames import HLine
 from app.core.utils import format_balance, format_signed, set_tabular, MINUS_SIGN
+from app.core.localization import Retranslatable
 
 
 
-class MonthTile(QFrame):
+class MonthTile(Retranslatable, QFrame):
     """
     Month tile presents current month income and outgoing amount with net calculation.
 
@@ -18,7 +19,6 @@ class MonthTile(QFrame):
         self.setObjectName("monthTile")    
 
         self.month_label = QLabel(self)
-        self.month_label.setText(f"{self.current_month.upper()} SO FAR")
         self.month_label.setObjectName("monthTileTopLabel")
 
         # Income widget
@@ -27,8 +27,7 @@ class MonthTile(QFrame):
         income_layout.setSpacing(0)
         income_layout.setContentsMargins(0,0,0,0)
 
-        income_label = QLabel(self)
-        income_label.setText("Income")
+        self.income_label = income_label = QLabel(self)
         income_label.setObjectName("monthTileMiddleLabel")
 
         self.income_amount_label = QLabel(self)
@@ -45,8 +44,7 @@ class MonthTile(QFrame):
         expenses_layout.setSpacing(0)
         expenses_layout.setContentsMargins(0,0,0,0)
 
-        expenses_label = QLabel(self)
-        expenses_label.setText("Outgoing")
+        self.expenses_label = expenses_label = QLabel(self)
         expenses_label.setObjectName("monthTileMiddleLabel")
 
         self.expenses_amount_label = QLabel(self)
@@ -63,8 +61,7 @@ class MonthTile(QFrame):
         net_layout.setSpacing(0)
         net_layout.setContentsMargins(0,0,0,0)
 
-        net_label = QLabel(self)
-        net_label.setText("Net")
+        self.net_label = net_label = QLabel(self)
         net_label.setObjectName("monthTileBottomLabel")
 
         self.net_amount_label = QLabel(self)
@@ -95,11 +92,24 @@ class MonthTile(QFrame):
         main_layout.addWidget(net_widget)
         main_layout.addStretch()
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text in the active language."""
+        self.income_label.setText(self.tr("Income"))
+        self.expenses_label.setText(self.tr("Outgoing"))
+        self.net_label.setText(self.tr("Net"))
+        self._update_month_label()
+
+    def _update_month_label(self) -> None:
+        """Set the "<MONTH> SO FAR" caption."""
+        self.month_label.setText(self.tr("{0} SO FAR").format(self.current_month.upper()))
+
     def set_data(self, current_month:str = None, month_summary: MonthSummary = None):
         """Set's data in ui"""
         if current_month is not None:
             self.current_month = current_month
-            self.month_label.setText(f"{self.current_month.upper()} SO FAR")
+            self._update_month_label()
 
         if month_summary is not None:
             self.month_summary = month_summary

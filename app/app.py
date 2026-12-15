@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 
 from app.config import APP_NAME, WINDOW_HEIGHT, WINDOW_WIDTH
 from app.core import AppState, CollapsibleSidebar, PushButton, center_window
+from app.core.localization import Retranslatable
 from app.database.connection import Database
 from app.database.repositories import (
     CategoryRepo,
@@ -32,6 +33,7 @@ from app.features import (
     DashboardService,
     DashboardView,
     DueTransactionDialog,
+    HelpContactDialog,
     HistoryService,
     HistoryView,
     ImporterService,
@@ -51,7 +53,7 @@ from app.features import (
 )
 
 
-class MainWindow(QMainWindow):
+class MainWindow(Retranslatable, QMainWindow):
     def __init__(
         self, database: Database, app_state: AppState, settings_service: SettingsService
     ):
@@ -66,6 +68,7 @@ class MainWindow(QMainWindow):
         self._init_services()
         self._init_ui()
         self._init_user_menu()
+        self.retranslate_ui()
 
     def _init_services(self):
         """Create repos and services — single source of wiring."""
@@ -175,6 +178,7 @@ class MainWindow(QMainWindow):
         self.sidebar.page_selected.connect(self.set_current_section)
         self.sidebar.add_transaction_clicked.connect(self.add_transaction)
         self.sidebar.user_clicked.connect(self.show_dropdown_menu)
+        self.sidebar.help_clicked.connect(self.show_help_contact)
         self.sidebar.set_page_visible(4, False)  # Savings - not ready yet
         self.sidebar.set_page_visible(5, False)  # Investment - not ready yet
         self.sidebar.set_collapsed(
@@ -310,7 +314,6 @@ class MainWindow(QMainWindow):
 
         # Account settings buttons
         self.profile_btn = PushButton(
-            text="Profile",
             height=30,
             width=125,
             object_name="neutralButton",
@@ -319,7 +322,6 @@ class MainWindow(QMainWindow):
 
         # App settings button
         self.app_settings_btn = PushButton(
-            text="App Settings",
             height=30,
             width=125,
             object_name="neutralButton",
@@ -328,7 +330,6 @@ class MainWindow(QMainWindow):
 
         # Wallets button
         self.wallet_btn = PushButton(
-            text="Wallets",
             height=30,
             width=125,
             object_name="neutralButton",
@@ -337,7 +338,6 @@ class MainWindow(QMainWindow):
 
         # Wallets button
         self.logout_btn = PushButton(
-            text="Log out",
             height=30,
             width=125,
             object_name="neutralButton",
@@ -356,6 +356,13 @@ class MainWindow(QMainWindow):
 
         # Add the QWidgetAction to the dropdown menu
         self.user_menu.addAction(widget_action)
+
+    def retranslate_ui(self) -> None:
+        """Set the user menu texts in the active language."""
+        self.profile_btn.setText(self.tr("Profile"))
+        self.app_settings_btn.setText(self.tr("App Settings"))
+        self.wallet_btn.setText(self.tr("Wallets"))
+        self.logout_btn.setText(self.tr("Log out"))
 
     def show_dropdown_menu(self):
         """
@@ -409,6 +416,16 @@ class MainWindow(QMainWindow):
                 parent=self,
             )
             dialog.exec()
+
+    def show_help_contact(self):
+        """Open the Help & contact dialog; it can reopen the welcome tour."""
+        dialog = HelpContactDialog(parent=self)
+        dialog.show_welcome_requested.connect(self.show_welcome_tour)
+        dialog.exec()
+
+    def show_welcome_tour(self):
+        """Show the welcome tour on request, without touching the "seen" flag."""
+        WelcomeDialog(user_name=self._active_user_name(), parent=self).exec()
 
     def _show_welcome_once(self):
         """Show the welcome tour once per user, before the due-transactions dialog.

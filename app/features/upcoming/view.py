@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from app.core import Frame, PushButton, show_error, show_confirmation, SvgIcon
 from app.core.exceptions import ValidationError
 from app.core.app_state import AppState
+from app.core.localization import Retranslatable
 from app.config import SEARCH_ICON, EMPTY_TRANSACTIONS
 from .service import UpcomingService
 from .widgets.upcoming_table import UpcomingTableModel
@@ -28,7 +29,7 @@ from ..transaction.view import TransactionView
 
 from app.features.settings.service import SettingsService
 
-class UpcomingView(QWidget):
+class UpcomingView(Retranslatable, QWidget):
     SORT_KEYS = {
         1: "title",
         2: "interval",
@@ -73,7 +74,6 @@ class UpcomingView(QWidget):
         top_btn_layout.setContentsMargins(0, 0, 0, 8)
 
         self.select_btn = PushButton(
-            text="Select",
             alternate_look=True,
             width=96,
             height=32,
@@ -81,9 +81,8 @@ class UpcomingView(QWidget):
             on_click=self._set_selection_mode,
         )
         self.show_due_dialog = PushButton(
-            text="Show due transactions",
             alternate_look=False,
-            width=220,
+            width=230,
             height=32,
             font_size=9,
             on_click=self._show_due_dialog,
@@ -94,10 +93,9 @@ class UpcomingView(QWidget):
         self.due_badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.due_badge.setFixedSize(20, 20)
         self.due_badge.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.due_badge.move(220 - 20 - 10, 6)
+        self.due_badge.move(233 - 20 - 10, 6)
         self.show_due_dialog.setProperty("badge", True)  # QSS reserves room on the right
         self.select_all_btn = PushButton(
-            text="Select all",
             alternate_look=True,
             width=96,
             height=32,
@@ -107,7 +105,6 @@ class UpcomingView(QWidget):
         self.select_all_btn.hide()
 
         self.delete_btn = PushButton(
-            text="Delete",
             object_name="dangerButton",
             width=96,
             height=32,
@@ -118,7 +115,6 @@ class UpcomingView(QWidget):
 
         self.search_box = QLineEdit(self)
         self.search_box.setObjectName("searchInput")
-        self.search_box.setPlaceholderText("Search recurring…")
         self.search_box.setMinimumWidth(250)
         self.search_box.setMaximumWidth(400)
         self.search_box.editingFinished.connect(self._on_editing_finished)
@@ -185,16 +181,10 @@ class UpcomingView(QWidget):
         empty_tr_icon.setFixedSize(80, 80)
 
         self.ntd_top_label = QLabel(self)
-        self.ntd_top_label.setText(
-            "No recurring transactions yet.",
-        )
         self.ntd_top_label.setObjectName("not_tr_label")
         self.ntd_top_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.ntd_bottom_label = QLabel(self)
-        self.ntd_bottom_label.setText(
-            'Create a transaction with a repeat interval to see it here.',
-        )
         self.ntd_bottom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         no_tr_in_db_layout.addStretch()
@@ -228,6 +218,20 @@ class UpcomingView(QWidget):
 
         # Set alignment of widget
         main_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text in the active language, following the current state."""
+        selection = self.upcoming_table_model.is_selection_mode
+        self.select_btn.setText(self.tr("Cancel") if selection else self.tr("Select"))
+        self.show_due_dialog.setText(self.tr("Show due transactions"))
+        self.search_box.setPlaceholderText(self.tr("Search recurring…"))
+        self._set_select_all_text()
+        self._on_checkbox_clicked()
+        self._set_empty_state_texts()
+        self.upcoming_table_model.retranslate()
+        self.upcoming_table.viewport().update()
 
     def _reload(self, wallet_id: int = None):
         """Full reload — model + UI"""
@@ -282,31 +286,35 @@ class UpcomingView(QWidget):
         if not self.upcoming_table_model.is_selection_mode:
             return
 
-        if self.upcoming_table_model.all_selected():
-            self.select_all_btn.setText("Deselect all")
+        self._set_select_all_text()
+
+    def _set_select_all_text(self):
+        """Set "Select all" / "Deselect all" for the current selection."""
+        if self.upcoming_table_model.is_selection_mode and self.upcoming_table_model.all_selected():
+            self.select_all_btn.setText(self.tr("Deselect all"))
         else:
-            self.select_all_btn.setText("Select all")
+            self.select_all_btn.setText(self.tr("Select all"))
+
+    def _set_empty_state_texts(self):
+        """Set the empty state texts: no recurring at all, or none matching."""
+        if self._total_wallet_count == 0:
+            self.ntd_top_label.setText(self.tr("No recurring transactions yet."))
+            self.ntd_bottom_label.setText(
+                self.tr("Create a transaction with a repeat interval to see it here.")
+            )
+        else:
+            self.ntd_top_label.setText(self.tr("No recurring transactions found."))
+            self.ntd_bottom_label.setText("")
 
     def _update_empty_state(self):
 
         # Show state based on number of transactions
         if self._total_wallet_count == 0:
             self.stacked_states.setCurrentIndex(1)
-
-            self.ntd_top_label.setText(
-                "No recurring transactions yet.",
-            )
-            self.ntd_bottom_label.setText(
-                'Create a transaction with a repeat interval to see it here.',
-            )
+            self._set_empty_state_texts()
 
         elif self.upcoming_table_model.rowCount() == 0 and self._total_wallet_count > 0:
-            self.ntd_top_label.setText(
-                "No recurring transactions found.",
-            )
-            self.ntd_bottom_label.setText(
-                "",
-            )
+            self._set_empty_state_texts()
             self.stacked_states.setCurrentIndex(1)
         else:
             self.stacked_states.setCurrentIndex(0)
@@ -323,7 +331,7 @@ class UpcomingView(QWidget):
         self.upcoming_table.setColumnHidden(0, False)
         self.upcoming_table_model.set_selection_mode(True)
 
-        self.select_btn.setText("Cancel")
+        self.select_btn.setText(self.tr("Cancel"))
         # self.export_btn.setText("Export selected")
         # self.export_btn.set_width(120)
         self.select_all_btn.show()
@@ -334,10 +342,10 @@ class UpcomingView(QWidget):
         self.upcoming_table.setColumnHidden(0, True)
         self.upcoming_table_model.set_selection_mode(False)
 
-        self.select_btn.setText("Select")
+        self.select_btn.setText(self.tr("Select"))
         # self.export_btn.setText("Export")
         # self.export_btn.set_width(100)
-        self.select_all_btn.setText("Select all")
+        self.select_all_btn.setText(self.tr("Select all"))
         self.select_all_btn.hide()
         self.delete_btn.hide()
 
@@ -345,10 +353,7 @@ class UpcomingView(QWidget):
         """On select all button click - toggle selecction in table model and changes btn names"""
         self.upcoming_table_model.toggle_select_all()
 
-        if self.upcoming_table_model.all_selected():
-            self.select_all_btn.setText("Deselect all")
-        else:
-            self.select_all_btn.setText("Select all")
+        self._set_select_all_text()
 
     def _on_header_clicked(self, section: int):
         """On table view header click - triggers sorting mechanism"""
@@ -386,9 +391,9 @@ class UpcomingView(QWidget):
         """On check box click in table - sets delete btn text with proper number of selected rows"""
         selected_count = len(self.upcoming_table_model.get_selected_ids())
         if selected_count > 0:
-            self.delete_btn.setText(f"Delete ({selected_count})")
+            self.delete_btn.setText(self.tr("Delete ({0})").format(selected_count))
         else:
-            self.delete_btn.setText("Delete")
+            self.delete_btn.setText(self.tr("Delete"))
 
     def _on_delete_clicked(self):
         """On delete click - ask user about deletion - delets selected ids.
@@ -398,13 +403,13 @@ class UpcomingView(QWidget):
         upcomings_to_delete = self.upcoming_table_model.get_selected_ids()
 
         if len(upcomings_to_delete) == 0:
-            message = "No upcomings to delete!\nSelect upcomings to delete them"
-            show_error(self, message=message, title="Delete error")
+            message = self.tr("No upcomings to delete!\nSelect upcomings to delete them")
+            show_error(self, message=message, title=self.tr("Delete error"))
             return
 
-        message = f"Delete {len(upcomings_to_delete)} upcomings transactions?\n\n"
+        message = self.tr("Delete %n upcoming transaction(s)?", "", len(upcomings_to_delete)) + "\n\n"
         if show_confirmation(
-            self, message, title="Delete transactions", confirm_text="Delete"
+            self, message, title=self.tr("Delete transactions"), confirm_text=self.tr("Delete")
         ):
             try:
                 self.service.delete_transactions(upcomings_to_delete)

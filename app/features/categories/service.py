@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 from app.core import AppState
 from app.database.repositories import (
     WalletRepo,
@@ -121,28 +122,34 @@ class CategoryService:
     ):
         # Validation
         if name is None or name.strip() == "":
-            raise ValidationError("Name must not be empty")
+            raise ValidationError(QCoreApplication.translate("CategoryService", "Name must not be empty"))
 
         if parent_id is None and operation_type is None:
-            raise ValidationError("Main category must contain operation type")
+            raise ValidationError(QCoreApplication.translate("CategoryService", "Main category must contain operation type"))
         if parent_id is not None and operation_type is None:
-            raise ValidationError("Subcategory must have operation type")
+            raise ValidationError(QCoreApplication.translate("CategoryService", "Subcategory must have operation type"))
 
         if parent_id is None:
             # Main category: check name unique across mains in this wallet
             existing = self.category_repo.get_by_name_and_wallet(name, wallet_id)
             if existing and existing.parent_id is None:
-                raise ValidationError(f"Main category '{name}' already exists")
+                raise ValidationError(
+                    QCoreApplication.translate(
+                        "CategoryService", "Main category '{0}' already exists"
+                    ).format(name)
+                )
         else:
             # Sub category: check name unique under this parent
             siblings = self.category_repo.get_subcategories(parent_id)
             if any(s.name == name for s in siblings):
                 raise ValidationError(
-                    f"Subcategory '{name}' already exists under this category"
+                    QCoreApplication.translate(
+                        "CategoryService", "Subcategory '{0}' already exists under this category"
+                    ).format(name)
                 )
 
         if parent_id is not None and self._is_subcategory(parent_id):
-            raise ValidationError("Creating nested category is not allowed")
+            raise ValidationError(QCoreApplication.translate("CategoryService", "Creating nested category is not allowed"))
 
         new_category = Category(
             wallet_id=wallet_id,
@@ -170,10 +177,14 @@ class CategoryService:
         for cat_id in category_ids:
             category = self.category_repo.get_by_id(cat_id)
             if category is None:
-                raise ValidationError(f"Category {cat_id} not found")
+                raise ValidationError(
+                    QCoreApplication.translate("CategoryService", "Category {0} not found").format(cat_id)
+                )
             if category.is_protected:
                 raise ValidationError(
-                    f"Cannot delete protected category '{category.name}'"
+                    QCoreApplication.translate(
+                        "CategoryService", "Cannot delete protected category '{0}'"
+                    ).format(category.name)
                 )
 
         # Get uncategorized category (create if not exists) and its subcategory for reassignment

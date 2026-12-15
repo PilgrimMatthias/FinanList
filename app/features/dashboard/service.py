@@ -1,3 +1,4 @@
+from PySide6.QtCore import QCoreApplication
 import locale
 from datetime import date, datetime
 
@@ -118,7 +119,7 @@ class DashboardService:
             category_totals.append(
                 CategoryTotal(
                     category_id=-1,
-                    name=f"Other ({len(rest)})",
+                    name=QCoreApplication.translate("DashboardService", "Other ({0})").format(len(rest)),
                     color="#808080",
                     amount=rest_sum,
                     total_percentage=self._calculate_share(rest_sum, total),

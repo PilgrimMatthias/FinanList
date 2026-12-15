@@ -1,4 +1,6 @@
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal
+from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt, Signal, QT_TRANSLATE_NOOP, QCoreApplication
+
+from app.core.localization import category_name_label
 
 from app.core.theme.palette import Palette
 from app.core.utils import format_balance
@@ -16,7 +18,15 @@ class CategoryTableModel(QAbstractTableModel):
 
     reloaded = Signal()
 
-    COLUMNS = ["Category", "Total", "Monthly avg", "Min", "Max", "% of all", ""]
+    COLUMNS = [
+        QT_TRANSLATE_NOOP("CategoryTableModel", "Category"),
+        QT_TRANSLATE_NOOP("CategoryTableModel", "Total"),
+        QT_TRANSLATE_NOOP("CategoryTableModel", "Monthly avg"),
+        QT_TRANSLATE_NOOP("CategoryTableModel", "Min"),
+        QT_TRANSLATE_NOOP("CategoryTableModel", "Max"),
+        QT_TRANSLATE_NOOP("CategoryTableModel", "% of all"),
+        "",
+    ]
 
     NAME_COL = 0
     TOTAL_COL = 1
@@ -57,7 +67,7 @@ class CategoryTableModel(QAbstractTableModel):
 
         if role == Qt.DisplayRole:
             if col == self.NAME_COL:
-                return row.name
+                return category_name_label(row.name)
             if col == self.SHARE_COL:
                 return f"{row.share * 100:.1f}%"
             if col == self.CHEVRON_COL:
@@ -87,8 +97,9 @@ class CategoryTableModel(QAbstractTableModel):
     def headerData(self, section: int, orientation, role: int = Qt.DisplayRole):
         if role == Qt.DisplayRole and orientation == Qt.Horizontal:
             if section == self.NAME_COL:
-                return "Category" if self.is_drilldown else "Subcategory"
-            return self.COLUMNS[section]
+                return QCoreApplication.translate("CategoryTableModel", "Category") if self.is_drilldown else QCoreApplication.translate("CategoryTableModel", "Subcategory")
+            text = self.COLUMNS[section]
+            return QCoreApplication.translate("CategoryTableModel", text) if text else text
         if role == Qt.TextAlignmentRole and orientation == Qt.Horizontal:
             if section == self.NAME_COL:
                 return int(Qt.AlignVCenter | Qt.AlignLeft)
@@ -96,6 +107,14 @@ class CategoryTableModel(QAbstractTableModel):
                 return int(Qt.AlignVCenter | Qt.AlignHCenter)
             return int(Qt.AlignVCenter | Qt.AlignRight)
         return None
+
+    def retranslate(self) -> None:
+        """Tell views that headers and texts changed after a language switch."""
+        self.headerDataChanged.emit(Qt.Horizontal, 0, len(self.COLUMNS) - 1)
+        if self._rows:
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(len(self._rows) - 1, len(self.COLUMNS) - 1)
+            )
 
     def flags(self, index):
         return Qt.ItemIsEnabled | Qt.ItemIsSelectable
@@ -112,11 +131,13 @@ class CategoryTableModel(QAbstractTableModel):
     def _tooltip_for(self, row: CategoryStats, col: int) -> str | None:
         if col == self.MIN_COL and row.minimum == 0.0:
             # A zero minimum is a fact about the range, not missing data.
-            return "Nothing spent here in at least one month of the range."
+            return QCoreApplication.translate("CategoryTableModel", "Nothing spent here in at least one month of the range.")
         if col == self.AVG_COL:
-            return "Total divided by every month in the range, not only the months with spending."
+            return QCoreApplication.translate("CategoryTableModel", 
+                "Total divided by every month in the range, not only the months with spending."
+            )
         if col == self.NAME_COL and self.is_drilldown:
-            return "Open this category"
+            return QCoreApplication.translate("CategoryTableModel", "Open this category")
         return None
 
     # Set & reload methods
@@ -167,13 +188,13 @@ class CategoryTableModel(QAbstractTableModel):
         anything - it would be a number with no meaning.
         """
         if not self._rows:
-            return ["No data", "", "", "", "", "", ""]
+            return [QCoreApplication.translate("CategoryTableModel", "No data"), "", "", "", "", "", ""]
 
         total = sum(r.total for r in self._rows)
         average = sum(r.monthly_avg for r in self._rows)
 
         return [
-            "All categories" if self.is_drilldown else "All subcategories",
+            QCoreApplication.translate("CategoryTableModel", "All categories") if self.is_drilldown else QCoreApplication.translate("CategoryTableModel", "All subcategories"),
             format_balance(total),
             format_balance(average),
             "",

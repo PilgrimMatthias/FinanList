@@ -1,9 +1,10 @@
 from PySide6.QtCore import Signal, Qt
 from PySide6.QtWidgets import QVBoxLayout, QLabel, QFrame
 from app.core.widgets.buttons import PushButton
+from app.core.localization import Retranslatable
 
 
-class DueTile(QFrame):
+class DueTile(Retranslatable, QFrame):
     """
     Due tile is tile that shows number of due transaction with possibility to launch upcomings dialog.
 
@@ -21,22 +22,18 @@ class DueTile(QFrame):
         self.style().polish(self)
 
         self.top_title = QLabel(self)
-        self.top_title.setText("NEEDS ATTENTION")
         self.top_title.setObjectName("dueTileLabel")
 
         self.due_num_label = QLabel(self)
-        self.due_num_label.setText("0 due")
         self.due_num_label.setObjectName("dueTileDueNum")
         self.due_num_label.setProperty("alert", "true" if self._due_count > 0 else "false")
         self.due_num_label.style().unpolish(self.due_num_label)
         self.due_num_label.style().polish(self.due_num_label)
         
         self.bottom_label = QLabel(self)
-        self.bottom_label.setText("recurring transactions")
         self.bottom_label.setObjectName("dueTileBottom")
 
         self.review_btn = PushButton(
-            text="Review",
             width=90,
             height=32,
             font_size=8,
@@ -57,6 +54,12 @@ class DueTile(QFrame):
         main_layout.addWidget(self.review_btn, alignment=Qt.AlignmentFlag.AlignLeft)
         main_layout.addStretch()
 
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        """Set every text in the active language."""
+        self.top_title.setText(self.tr("NEEDS ATTENTION"))
+        self.review_btn.setText(self.tr("Review"))
         self.set_data(self._due_count)
 
 
@@ -64,13 +67,13 @@ class DueTile(QFrame):
         """Set's data"""
         self._due_count = due_count
         if self._due_count == 0:
-            self.due_num_label.setText("All caught up")
-            self.bottom_label.setText("no recurring transactions due")
+            self.due_num_label.setText(self.tr("All caught up"))
+            self.bottom_label.setText(self.tr("no recurring transactions due"))
             self.review_btn.hide()
         else:
-            self.due_num_label.setText(f"{self._due_count} due")
+            self.due_num_label.setText(self.tr("%n due", "", self._due_count))
             self.bottom_label.setText(
-                "recurring transaction" if self._due_count == 1 else "recurring transactions"
+                self.tr("recurring transaction(s)", "", self._due_count)
             )
             self.review_btn.show()
 
