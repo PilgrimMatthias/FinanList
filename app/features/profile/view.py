@@ -30,7 +30,7 @@ class ProfileView(Retranslatable, QDialog):
         self._init_view()
 
     def _init_view(self):
-        self.setFixedSize(450, 500)
+        self.setFixedSize(500, 500)
 
         self.title_label = title_label = QLabel(self)
         title_label.setObjectName("profileDialogTitle")
@@ -185,7 +185,7 @@ class ProfileView(Retranslatable, QDialog):
             self.profile_service.update_profile(
                 user_id=self.user.id,
                 name=name,
-                currency=self.user_profile.currency.name,
+                currency=self.user_profile.currency.value,
             )
 
             self._reload()

@@ -60,123 +60,123 @@
 <context>
     <name>AuthView</name>
     <message>
-        <location filename="../../../features/auth/view.py" line="95"/>
+        <location filename="../../../features/auth/view.py" line="101"/>
         <source>Who’s tracking today?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="97"/>
-        <location filename="../../../features/auth/view.py" line="160"/>
+        <location filename="../../../features/auth/view.py" line="103"/>
+        <location filename="../../../features/auth/view.py" line="188"/>
         <source>Create user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="99"/>
+        <location filename="../../../features/auth/view.py" line="105"/>
         <source>Name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="100"/>
+        <location filename="../../../features/auth/view.py" line="106"/>
         <source>Enter your name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="101"/>
+        <location filename="../../../features/auth/view.py" line="107"/>
         <source>Gross salary (monthly)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="102"/>
+        <location filename="../../../features/auth/view.py" line="108"/>
         <source>Enter your monthly gross salary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="103"/>
+        <location filename="../../../features/auth/view.py" line="109"/>
         <source>Net salary (monthly)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="104"/>
+        <location filename="../../../features/auth/view.py" line="110"/>
         <source>Enter your monthly net salary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="105"/>
+        <location filename="../../../features/auth/view.py" line="111"/>
         <source>Everyday spending</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="106"/>
+        <location filename="../../../features/auth/view.py" line="112"/>
         <source>Enter your everyday spendings (monthly)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="107"/>
+        <location filename="../../../features/auth/view.py" line="113"/>
         <source>* Monthly, excluding scheduled bills and transfers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="108"/>
+        <location filename="../../../features/auth/view.py" line="114"/>
         <source>Current account balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="109"/>
+        <location filename="../../../features/auth/view.py" line="115"/>
         <source>Enter your current account balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="110"/>
+        <location filename="../../../features/auth/view.py" line="116"/>
         <source>Currency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="111"/>
+        <location filename="../../../features/auth/view.py" line="117"/>
         <source>Choose your preffered currency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="113"/>
+        <location filename="../../../features/auth/view.py" line="119"/>
         <source>Sign up</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="114"/>
+        <location filename="../../../features/auth/view.py" line="120"/>
         <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="240"/>
+        <location filename="../../../features/auth/view.py" line="268"/>
         <source>name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="241"/>
+        <location filename="../../../features/auth/view.py" line="269"/>
         <source>gross salary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="242"/>
+        <location filename="../../../features/auth/view.py" line="270"/>
         <source>net salary</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="243"/>
+        <location filename="../../../features/auth/view.py" line="271"/>
         <source>average expenses</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="244"/>
+        <location filename="../../../features/auth/view.py" line="272"/>
         <source>initial balance</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="250"/>
+        <location filename="../../../features/auth/view.py" line="278"/>
         <source>Please fill in: {0}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="269"/>
+        <location filename="../../../features/auth/view.py" line="297"/>
         <source>Something went wrong: {0}</source>
         <translation type="unfinished"></translation>
     </message>
@@ -676,7 +676,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/dashboard/view.py" line="156"/>
+        <location filename="../../../features/dashboard/view.py" line="155"/>
         <source>Hello {0}!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1226,79 +1226,73 @@
 <context>
     <name>HelpContactDialog</name>
     <message>
-        <location filename="../../../features/help/view.py" line="147"/>
-        <location filename="../../../features/help/view.py" line="148"/>
+        <location filename="../../../features/help/view.py" line="144"/>
+        <location filename="../../../features/help/view.py" line="145"/>
         <source>Help &amp; contact</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="149"/>
-        <location filename="../../../features/help/view.py" line="168"/>
+        <location filename="../../../features/help/view.py" line="160"/>
+        <source>FinanList runs fully offline. Open uses your own web browser.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/help/view.py" line="162"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="150"/>
-        <source>Close help and contact</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/help/view.py" line="153"/>
+        <location filename="../../../features/help/view.py" line="148"/>
         <source>E-mail</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="154"/>
+        <location filename="../../../features/help/view.py" line="149"/>
         <source>Copy e-mail address</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="157"/>
+        <location filename="../../../features/help/view.py" line="152"/>
         <source>GitHub</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="158"/>
+        <location filename="../../../features/help/view.py" line="153"/>
         <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="159"/>
+        <location filename="../../../features/help/view.py" line="154"/>
         <source>Open in your web browser</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="166"/>
-        <source>FinanList runs fully offline. Nothing is sent from the app; Open uses your own web browser.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/help/view.py" line="167"/>
+        <location filename="../../../features/help/view.py" line="161"/>
         <source>Show the welcome tour again →</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="213"/>
+        <location filename="../../../features/help/view.py" line="209"/>
         <source>Questions, ideas or found a bug? Write to me by e-mail or open an issue on GitHub.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="215"/>
+        <location filename="../../../features/help/view.py" line="211"/>
         <source>Questions, ideas or found a bug? Open an issue on GitHub.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="217"/>
+        <location filename="../../../features/help/view.py" line="213"/>
         <source>For bugs, include the app version shown below.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="221"/>
+        <location filename="../../../features/help/view.py" line="218"/>
         <source>Copied</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="221"/>
+        <location filename="../../../features/help/view.py" line="218"/>
         <source>Copy</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1983,52 +1977,52 @@ Select transaction to delete them</source>
 <context>
     <name>Labels</name>
     <message>
-        <location filename="../labels.py" line="17"/>
+        <location filename="../labels.py" line="10"/>
         <source>Income</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="18"/>
+        <location filename="../labels.py" line="11"/>
         <source>Expense</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="19"/>
+        <location filename="../labels.py" line="12"/>
         <source>Investment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="20"/>
+        <location filename="../labels.py" line="13"/>
         <source>Saving</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="24"/>
+        <location filename="../labels.py" line="17"/>
         <source>Does not repeat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="25"/>
+        <location filename="../labels.py" line="18"/>
         <source>Daily</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="26"/>
+        <location filename="../labels.py" line="19"/>
         <source>Weekly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="27"/>
+        <location filename="../labels.py" line="20"/>
         <source>Monthly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="28"/>
+        <location filename="../labels.py" line="21"/>
         <source>Yearly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../labels.py" line="38"/>
+        <location filename="../labels.py" line="29"/>
         <source>Uncategorized</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2318,123 +2312,118 @@ Select transaction to delete them</source>
 <context>
     <name>SettingsView</name>
     <message>
-        <location filename="../../../features/settings/view.py" line="14"/>
+        <location filename="../../../features/settings/view.py" line="15"/>
         <source>dark</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="15"/>
+        <location filename="../../../features/settings/view.py" line="16"/>
         <source>light</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="18"/>
+        <location filename="../../../features/settings/view.py" line="19"/>
         <source>Dashboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="19"/>
+        <location filename="../../../features/settings/view.py" line="20"/>
         <source>Analysis</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="20"/>
+        <location filename="../../../features/settings/view.py" line="21"/>
         <source>History</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="21"/>
-        <location filename="../../../features/settings/view.py" line="23"/>
+        <location filename="../../../features/settings/view.py" line="22"/>
+        <location filename="../../../features/settings/view.py" line="24"/>
         <source>Upcoming</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="22"/>
+        <location filename="../../../features/settings/view.py" line="23"/>
         <source>Investment</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="24"/>
+        <location filename="../../../features/settings/view.py" line="25"/>
         <source>Categories</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="202"/>
+        <location filename="../../../features/settings/view.py" line="208"/>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="203"/>
+        <location filename="../../../features/settings/view.py" line="209"/>
         <source>Preferences for the application</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="205"/>
+        <location filename="../../../features/settings/view.py" line="211"/>
         <source>APPEARANCE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="206"/>
+        <location filename="../../../features/settings/view.py" line="212"/>
         <source>Theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="209"/>
+        <location filename="../../../features/settings/view.py" line="215"/>
         <source>STARTUP</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="211"/>
+        <location filename="../../../features/settings/view.py" line="217"/>
         <source>Remember last user</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="212"/>
+        <location filename="../../../features/settings/view.py" line="218"/>
         <source>Skip the profile picker next launch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="213"/>
+        <location filename="../../../features/settings/view.py" line="220"/>
         <source>Open on</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="216"/>
+        <location filename="../../../features/settings/view.py" line="223"/>
         <source>DATA</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="217"/>
+        <location filename="../../../features/settings/view.py" line="224"/>
         <source>Rows per page</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="218"/>
+        <location filename="../../../features/settings/view.py" line="225"/>
         <source>History and Upcoming tables</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="220"/>
+        <location filename="../../../features/settings/view.py" line="227"/>
         <source>REGIONAL</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="221"/>
+        <location filename="../../../features/settings/view.py" line="228"/>
         <source>Language</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="222"/>
+        <location filename="../../../features/settings/view.py" line="229"/>
         <source>Date format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="224"/>
-        <source>HELP</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/settings/view.py" line="225"/>
+        <location filename="../../../features/settings/view.py" line="231"/>
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3289,57 +3278,95 @@ Select upcomings to delete them</source>
 <context>
     <name>WelcomeDialog</name>
     <message>
-        <location filename="../../../features/welcome/view.py" line="263"/>
+        <location filename="../../../features/welcome/view.py" line="266"/>
         <source>Welcome to FinanList</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="264"/>
-        <source>Close</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/view.py" line="265"/>
-        <source>Close welcome screen</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/view.py" line="266"/>
+        <location filename="../../../features/welcome/view.py" line="267"/>
         <source>Skip tour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="267"/>
+        <location filename="../../../features/welcome/view.py" line="268"/>
         <source>Previous</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="283"/>
+        <location filename="../../../features/welcome/view.py" line="284"/>
         <source>STEP {0} OF {1}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="287"/>
+        <location filename="../../../features/welcome/view.py" line="289"/>
         <source>Start using FinanList</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="287"/>
+        <location filename="../../../features/welcome/view.py" line="290"/>
         <source>Next</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>WelcomeIntroPanel</name>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="157"/>
+        <source>Personal finance, made simple</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="159"/>
+        <source>Track every coin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="159"/>
+        <source>Income, expenses, savings and investments in a few fields.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="160"/>
+        <source>Never miss a payment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="160"/>
+        <source>Recurring bills tell you when they&apos;re due.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="161"/>
+        <source>See where money goes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="161"/>
+        <source>Trends and categories, month by month.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="162"/>
+        <source>Plan ahead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="162"/>
+        <source>Your balance forecast up to 12 months out.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
     <name>WelcomeShowButton</name>
     <message>
-        <location filename="../../../features/welcome/view.py" line="409"/>
-        <location filename="../../../features/welcome/view.py" line="412"/>
+        <location filename="../../../features/welcome/view.py" line="415"/>
+        <location filename="../../../features/welcome/view.py" line="418"/>
         <source>A 2-minute tour of the main screens</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="410"/>
-        <location filename="../../../features/welcome/view.py" line="411"/>
+        <location filename="../../../features/welcome/view.py" line="416"/>
+        <location filename="../../../features/welcome/view.py" line="417"/>
         <source>Show welcome screen</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3347,198 +3374,700 @@ Select upcomings to delete them</source>
 <context>
     <name>WelcomeSteps</name>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="21"/>
-        <source>Welcome to FinanList, {name}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="23"/>
-        <source>Thanks for joining. FinanList keeps your money in one calm place: what came in, what went out and what&apos;s coming next.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="24"/>
-        <source>This short tour shows the main screens and what each button does. It takes about two minutes.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="25"/>
-        <source>Press &lt;b&gt;Next&lt;/b&gt; to start.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="28"/>
+        <location filename="../../../features/welcome/steps.py" line="61"/>
         <source>Your dashboard</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../../../features/welcome/steps.py" line="34"/>
+        <source>Getting around</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="25"/>
+        <source>Welcome to FinanList, {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="27"/>
+        <source>FinanList keeps your money in one calm place: what came in, what went out and what&apos;s coming next.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="28"/>
+        <source>Everything stays on this computer. Nothing is sent anywhere.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../../../features/welcome/steps.py" line="30"/>
-        <source>Everything important about your active wallet, on one screen.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="31"/>
-        <source>Account balance</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="31"/>
-        <source>The money in your active wallet right now.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="32"/>
-        <source>Needs attention</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="32"/>
-        <source>Recurring payments waiting for you to confirm.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="33"/>
-        <source>Add transaction</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="33"/>
-        <source>Record anything in a few fields, from any screen.</source>
+        <source>This short tour shows every part of the app in about three minutes. Press &lt;b&gt;Next&lt;/b&gt; to start.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="36"/>
-        <source>Add a transaction</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="38"/>
-        <source>One form for every kind of money movement.</source>
+        <source>The sidebar is always on the left.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="39"/>
-        <source>Type</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="39"/>
-        <source>Expense, Income, Saving or Investment sets the sign and colour.</source>
+        <source>Your name</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="40"/>
-        <source>Category</source>
+        <source>Opens your profile, wallets and settings.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="40"/>
-        <source>Groups spending so Analysis can break it down.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="41"/>
-        <source>Repetition</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="41"/>
-        <source>Makes it a recurring payment, like rent or Spotify.</source>
+        <location filename="../../../features/welcome/steps.py" line="43"/>
+        <source>Collapse</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="44"/>
-        <source>Recurring payments</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="46"/>
-        <source>Upcoming lists every bill and transfer that repeats.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="47"/>
-        <source>Show due</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="47"/>
-        <source>Confirm or skip payments that came due.</source>
+        <source>Hides the labels to make room for tables.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="48"/>
-        <source>Next due</source>
+        <source>Record money from any screen.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="48"/>
-        <source>Overdue payments turn red.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="49"/>
-        <source>Active</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="49"/>
-        <source>Pause a subscription without deleting it.</source>
+        <location filename="../../../features/welcome/steps.py" line="51"/>
+        <source>Pages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="52"/>
-        <source>Analysis and forecast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="54"/>
-        <source>See past months and where your balance is heading.</source>
+        <source>Dashboard, Analysis, History, Upcoming and Categories.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="55"/>
-        <source>Trends and Forecast</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="55"/>
-        <source>Switch between looking back and looking ahead.</source>
+        <source>Help &amp; contact</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="56"/>
-        <source>Horizon</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="56"/>
-        <source>Project 3, 6 or 12 months ahead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="57"/>
-        <source>Floor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="57"/>
-        <source>The red line is the lowest balance you want to keep.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="60"/>
-        <source>You&apos;re all set</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="62"/>
-        <source>That&apos;s the tour. Your dashboard is ready.</source>
+        <source>Write to the developer or replay this tour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="63"/>
-        <source>You can open this guide again any time from &lt;b&gt;Settings › Help › Show welcome screen&lt;/b&gt;.</source>
+        <source>A quick look at your active wallet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="66"/>
+        <source>Account balance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="67"/>
+        <source>The money in your active wallet right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="70"/>
+        <source>This month so far</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="71"/>
+        <source>Income, outgoing and the net result.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="74"/>
+        <source>Needs attention</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="75"/>
+        <source>Recurring payments waiting for you. Click Review.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="78"/>
+        <source>Spending by category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="79"/>
+        <source>Where this month&apos;s money went.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="82"/>
+        <source>Recent and coming up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="83"/>
+        <source>Latest operations and the next planned ones. View all opens the full list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="94"/>
+        <source>Expense, Income, Saving or Investment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="98"/>
+        <source>Main category and subcategory group your money for Analysis.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="101"/>
+        <source>Amount</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="102"/>
+        <source>Type the amount; the sign follows the type.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="106"/>
+        <source>Choose how often it repeats to make it a recurring payment, like rent.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="111"/>
+        <source>History</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="113"/>
+        <source>Every transaction in the active wallet, newest first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="116"/>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="117"/>
+        <source>Pick several rows to work on them at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="120"/>
+        <source>Export and Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="121"/>
+        <source>Save rows to a file, or add many transactions at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="124"/>
+        <location filename="../../../features/welcome/steps.py" line="174"/>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="125"/>
+        <source>Find by name, merchant or category.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="128"/>
+        <location filename="../../../features/welcome/steps.py" line="143"/>
+        <source>Rows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="129"/>
+        <source>Open a transaction to edit or delete it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="134"/>
+        <source>Import many transactions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="136"/>
+        <source>History › Import opens a sheet for adding many rows at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="139"/>
+        <source>Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="140"/>
+        <source>Adds every row to the active wallet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="144"/>
+        <source>Type, paste from Excel (Ctrl+V) or load a template.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="147"/>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="148"/>
+        <source>Shows Ready to import when every cell is valid.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="151"/>
+        <source>Hints</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="152"/>
+        <source>Hover a red cell to see what&apos;s wrong.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="157"/>
+        <source>Upcoming payments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="159"/>
+        <source>Every bill, income and transfer that repeats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="162"/>
+        <source>Show due transactions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="163"/>
+        <source>Confirm payments whose date has come.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="167"/>
+        <source>Overdue dates turn red.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="171"/>
+        <source>Pause a payment without deleting it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="175"/>
+        <source>Find a recurring payment by name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="180"/>
+        <source>Confirm due payments</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="182"/>
+        <source>Due payments wait here until you decide.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="185"/>
+        <source>Occurrences</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="186"/>
+        <source>Tick the ones that happened. Change the date or amount if needed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="189"/>
+        <source>Reset and delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="190"/>
+        <source>Undo your change or remove one occurrence.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="193"/>
+        <source>More  ⋯</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="194"/>
+        <source>Edit, pause or delete the whole recurring payment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="197"/>
+        <source>Confirm selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="198"/>
+        <source>Saves the ticked ones as transactions. Skip all skips them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="203"/>
+        <source>Analysis: trends</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="205"/>
+        <source>Look back at past months.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="255"/>
+        <source>Look 3, 6 or 12 months ahead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="258"/>
+        <source>This month</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="259"/>
+        <source>Available to spend, yet to pay and the projected month end.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="263"/>
+        <source>The red dashed line: the lowest balance you want to keep.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="266"/>
+        <source>Edit assumptions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="267"/>
+        <source>Income, everyday spending and floor come from your monthly plan.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="272"/>
+        <source>Categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="274"/>
+        <source>Group your money the way you think about it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="277"/>
+        <source>Add category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="278"/>
+        <source>Create a main category or a subcategory.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="281"/>
+        <source>Main category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="282"/>
+        <source>The arrow shows or hides its subcategories.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="285"/>
+        <source>Add subcategory</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="286"/>
+        <source>The + button adds one right here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="289"/>
+        <source>Type and ⋯</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="290"/>
+        <source>Each subcategory&apos;s default type. ⋯ edits or deletes it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="295"/>
+        <source>Wallets and monthly plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="297"/>
+        <source>Open Wallets from your name at the top of the sidebar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="300"/>
+        <source>Active wallet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="301"/>
+        <source>Every screen shows this wallet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="304"/>
+        <source>Set active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="305"/>
+        <source>Switch to another wallet, also in another currency.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="308"/>
+        <source>Add wallet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="309"/>
+        <source>Keep separate money apart, like savings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="312"/>
+        <source>Monthly plan</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="313"/>
+        <source>Planned income and everyday spending feed the forecast. Use fills in your average.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="318"/>
+        <source>Profile and settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="320"/>
+        <source>Both open from your name at the top of the sidebar.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="323"/>
+        <source>Profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="324"/>
+        <source>Change your name or delete the user.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="327"/>
+        <source>Open on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="328"/>
+        <source>The page FinanList shows at start.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="331"/>
+        <source>Rows per page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="332"/>
+        <source>How many rows History and Upcoming show.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="335"/>
+        <source>Language and date format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="336"/>
+        <source>English or Polski, and how dates look.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="345"/>
+        <source>Open this tour again any time from &lt;b&gt;Help &amp; contact › Show the welcome tour again&lt;/b&gt;.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="47"/>
+        <source>Add transaction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="88"/>
+        <source>Add a transaction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="90"/>
+        <source>One form for every kind of money movement.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="93"/>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="97"/>
+        <source>Category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="105"/>
+        <source>Repetition</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="166"/>
+        <source>Next due</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="170"/>
+        <source>Active</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="208"/>
+        <source>Trends and Forecast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="209"/>
+        <source>Switch between looking back and looking ahead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="212"/>
+        <source>Date range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="213"/>
+        <source>Choose the months to compare.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="216"/>
+        <source>Views</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="217"/>
+        <source>Totals, By category or Inside category.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="220"/>
+        <source>Monthly cash flow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="221"/>
+        <source>Income against expense each month, with your savings rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="226"/>
+        <source>Analysis: categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="228"/>
+        <source>In By category, click a category to look inside it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="231"/>
+        <source>Inside category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="232"/>
+        <source>One category, month by month.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="235"/>
+        <source>All categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="236"/>
+        <source>Goes back to the full list.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="239"/>
+        <source>Average</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="240"/>
+        <source>The dashed line is the monthly average.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="243"/>
+        <source>Subcategories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="244"/>
+        <source>Total, average, min, max and share of each.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="249"/>
+        <source>Analysis: forecast</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="251"/>
+        <source>Where your balance is heading. Press Calculate to refresh it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="254"/>
+        <source>Horizon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="262"/>
+        <source>Floor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="341"/>
+        <source>You&apos;re all set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="343"/>
+        <source>That&apos;s the tour. Your dashboard is ready.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

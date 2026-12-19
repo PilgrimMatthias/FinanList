@@ -1,4 +1,4 @@
-from PySide6.QtGui import Qt
+from PySide6.QtGui import QPixmap, Qt
 from PySide6.QtWidgets import (
     QWidget,
     QLabel,
@@ -19,10 +19,13 @@ from app.core import (
 )
 from app.core.enums import Currency
 from app.core.localization import Retranslatable
+from app.core.theme.palette import Palette, palette_signals
 from .service import AuthService
-from app.config import APP_NAME
+from app.config import APP_NAME, LOGIN_LOGO_DARK, LOGIN_LOGO_LIGHT
 
 from app.core.exceptions import ValidationError, AppError
+
+LOGO_HEIGHT = 56
 
 
 class AuthView(Retranslatable, QWidget):
@@ -35,6 +38,9 @@ class AuthView(Retranslatable, QWidget):
 
         self._init_view()
 
+        self._refresh_logo()
+        palette_signals.changed.connect(self._on_theme_changed)
+
     def _init_view(self):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
         self.setMinimumWidth(0)
@@ -46,9 +52,9 @@ class AuthView(Retranslatable, QWidget):
         self.logo_layout.setSpacing(6)
         self.logo_layout.setContentsMargins(0, 40, 0, 24)
 
-        # The mark is not part of the design yet: the name is set in display type
-        self.logo_label = QLabel(self, text=APP_NAME)
+        self.logo_label = QLabel(self)
         self.logo_label.setObjectName("logoLabel")
+        self.logo_label.setAccessibleName(APP_NAME)
         self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
         self.subtitle_label = QLabel(self)
@@ -112,6 +118,28 @@ class AuthView(Retranslatable, QWidget):
 
         self.signup_btn.setText(self.tr("Sign up"))
         self.cancel_btn.setText(self.tr("Cancel"))
+
+    def _refresh_logo(self) -> None:
+        """Show the logo (icon + name) drawn for the current theme."""
+        file = LOGIN_LOGO_DARK if Palette.theme() == "dark" else LOGIN_LOGO_LIGHT
+        pixmap = QPixmap(str(file))
+        if pixmap.isNull():
+            self.logo_label.setText(APP_NAME)
+            return
+        ratio = self.devicePixelRatioF()
+        pixmap = pixmap.scaledToHeight(
+            round(LOGO_HEIGHT * ratio), Qt.TransformationMode.SmoothTransformation
+        )
+        pixmap.setDevicePixelRatio(ratio)
+        self.logo_label.setPixmap(pixmap)
+
+    def _on_theme_changed(self, _theme: str) -> None:
+        """Swap the logo after a theme switch.
+
+        Args:
+            _theme (str): New theme name (unused).
+        """
+        self._refresh_logo()
 
     def _create_user_list_widget(self) -> Frame:
         """Create user list widget"""
@@ -296,5 +324,6 @@ class AuthView(Retranslatable, QWidget):
     def showEvent(self, event):
         """Override showEvent - refreshes user list"""
         super().showEvent(event)
+        self._refresh_logo()  # the screen's pixel ratio is known only now
         self._refresh_user_list()
         self.stack_widget.setCurrentIndex(0)

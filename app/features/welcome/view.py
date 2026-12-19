@@ -14,15 +14,15 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from app.config import WELCOME_IMAGES_DIR
-from app.core.localization import Retranslatable
+from app.config import WELCOME_IMAGES_DIR, WELCOME_DIALOG_WIDTH, WELCOME_DIALOG_HEIGHT
+from app.core.localization import DEFAULT_LANGUAGE, Language, Retranslatable
 from app.core.theme.palette import Palette, palette_signals
 from app.core.widgets.buttons import PushButton
 from app.core.widgets.svg_icon import ICON_SIZE, svg_icon, svg_pixmap
 
 from .steps import WELCOME_STEPS, WelcomeStep
+from .widgets import WelcomeIntroPanel
 
-DIALOG_WIDTH, DIALOG_HEIGHT = 880, 580
 IMAGE_WIDTH, IMAGE_HEIGHT = 560, 340
 
 
@@ -57,7 +57,7 @@ def _label(text: str, object_name: str, wrap: bool = True) -> QLabel:
 
 
 class _StepPage(Retranslatable, QWidget):
-    """One page of the tour: image on the left, text and numbered items on the right."""
+    """One page of the tour: image (or intro panel) on the left, text and numbered items on the right."""
 
     def __init__(
         self, step: WelcomeStep, image_dir: Path, parent: QWidget | None = None
@@ -76,10 +76,13 @@ class _StepPage(Retranslatable, QWidget):
         row.setContentsMargins(28, 0, 28, 20)
         row.setSpacing(24)
 
-        self.image = QLabel(self)
-        self.image.setObjectName("welcomeImage")
-        self.image.setFixedSize(IMAGE_WIDTH, IMAGE_HEIGHT)
-        self._load_image()
+        if self._step.widget == "intro":
+            self.image = WelcomeIntroPanel(self)
+        else:
+            self.image = QLabel(self)
+            self.image.setObjectName("welcomeImage")
+            self.image.setFixedSize(IMAGE_WIDTH, IMAGE_HEIGHT)
+            self._load_image()
         row.addWidget(self.image, 0, Qt.AlignmentFlag.AlignTop)
 
         column = QVBoxLayout()
@@ -155,6 +158,14 @@ class _StepPage(Retranslatable, QWidget):
 class WelcomeDialog(Retranslatable, QDialog):
     """Modal welcome tour with Skip, progress dots and Previous / Next.
 
+    Args:
+        user_name (str): Active user's name, filled into titles with {name}.
+        language (str): ISO code of the app language; picks the screenshots.
+            Unknown codes fall back to English.
+        steps (list[WelcomeStep], optional): Steps to show. Defaults to WELCOME_STEPS.
+        image_dir (Path): Directory with one image folder per language.
+        parent (QWidget, optional): Parent widget.
+
     Signals:
         finished_tour (bool): True when the user reached the last step, False when
             the tour was skipped or closed early.
@@ -165,6 +176,7 @@ class WelcomeDialog(Retranslatable, QDialog):
     def __init__(
         self,
         user_name: str = "",
+        language: str = DEFAULT_LANGUAGE,
         steps: list[WelcomeStep] | None = None,
         image_dir: Path = WELCOME_IMAGES_DIR,
         parent: QWidget | None = None,
@@ -173,7 +185,7 @@ class WelcomeDialog(Retranslatable, QDialog):
 
         self._user_name = user_name
         self._steps = steps or WELCOME_STEPS
-        self._image_dir = image_dir
+        self._image_dir = image_dir / Language.from_code(language).value
         self._reached_end = False
         self.dots: list[QLabel] = []
 
@@ -186,7 +198,7 @@ class WelcomeDialog(Retranslatable, QDialog):
         """Build the header, the page stack and the footer."""
         self.setObjectName("welcomeDialog")
         self.setModal(True)
-        self.setFixedSize(DIALOG_WIDTH, DIALOG_HEIGHT)
+        self.setFixedSize(WELCOME_DIALOG_WIDTH, WELCOME_DIALOG_HEIGHT)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -331,16 +343,24 @@ class WelcomeShowButton(Retranslatable, QPushButton):
 
     ICON_CIRCLE = 40
 
-    def __init__(self, user_name_provider=None, parent: QWidget | None = None):
+    def __init__(
+        self,
+        user_name_provider=None,
+        language_provider=None,
+        parent: QWidget | None = None,
+    ):
         """
         Args:
             user_name_provider (callable, optional): Returns the active user's name when
                 the tour opens, so the welcome title is personalised.
+            language_provider (callable, optional): Returns the app's language code when
+                the tour opens, so the screenshots match it.
             parent (QWidget, optional): Parent widget; the tour is parented to its window.
         """
         super().__init__(parent)
 
         self._user_name_provider = user_name_provider
+        self._language_provider = language_provider
 
         self._init_view()
 
@@ -399,7 +419,12 @@ class WelcomeShowButton(Retranslatable, QPushButton):
     def _open_tour(self):
         """Open the welcome tour as a modal dialog over this button's window."""
         user_name = self._user_name_provider() if self._user_name_provider else ""
-        WelcomeDialog(user_name=user_name or "", parent=self.window()).exec()
+        language = (
+            self._language_provider() if self._language_provider else DEFAULT_LANGUAGE
+        )
+        WelcomeDialog(
+            user_name=user_name or "", language=language, parent=self.window()
+        ).exec()
 
     # helpers
     def _refresh_icons(self):

@@ -54,7 +54,7 @@ class ProfileService:
             self.user_repo.update_no_commit(user = user)
             self.user_profile_repo.update_no_commit(user_profile=user_profile)
 
-        self.app_state.emit_user_change() 
+        self.app_state.emit_user_change()
 
     def delete_user(self, user_id: int) -> None:
         """Delete the user and all their data.

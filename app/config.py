@@ -26,6 +26,10 @@ FONTS_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 UI_ICONS_DIR = SVG_DIR / "icons"  # {{ICON_COLOR}} templates, recoloured at runtime
 WELCOME_IMAGES_DIR = IMAGES_DIR / "welcome"
 APP_LOGO_SVG = ICONS_DIR / APP_LOGO
+APP_LOGO_BIG = IMAGES_DIR / "app_logo_big.png"  # 1024 px, used for the macOS Dock
+APP_ICON_DIR = IMAGES_DIR / "app_icon"  # icon-<size>.png, used for window icons
+LOGIN_LOGO_LIGHT = IMAGES_DIR / "login_logo_light.png"
+LOGIN_LOGO_DARK = IMAGES_DIR / "login_logo_dark.png"
 DOWN_ARROW_ICON = SVG_DIR / "down_arrow.svg"
 RIGHT_ARROW_ICON = SVG_DIR / "right_arrow.svg"
 SEARCH_ICON = SVG_DIR / "search_icon.svg"
@@ -55,3 +59,9 @@ WALLET_DIALOG_HEIGHT = 760
 # Due transaction form
 DUE_TRANSACTION_DIALOG_WIDTH = 650
 DUE_TRANSACTION_DIALOG_HEIGHT = 600
+
+# Due transaction form
+WELCOME_DIALOG_WIDTH = 950
+WELCOME_DIALOG_HEIGHT = 580
+
+HELP_DIALOG_WIDTH = 450

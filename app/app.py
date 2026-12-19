@@ -425,7 +425,11 @@ class MainWindow(Retranslatable, QMainWindow):
 
     def show_welcome_tour(self):
         """Show the welcome tour on request, without touching the "seen" flag."""
-        WelcomeDialog(user_name=self._active_user_name(), parent=self).exec()
+        WelcomeDialog(
+            user_name=self._active_user_name(),
+            language=self.settings_service.get_language(),
+            parent=self,
+        ).exec()
 
     def _show_welcome_once(self):
         """Show the welcome tour once per user, before the due-transactions dialog.
@@ -435,5 +439,9 @@ class MainWindow(Retranslatable, QMainWindow):
         user_id = self.app_state.active_user_id
         if user_id is None or self.settings_service.is_welcome_seen(user_id):
             return
-        WelcomeDialog(user_name=self._active_user_name(), parent=self).exec()
+        WelcomeDialog(
+            user_name=self._active_user_name(),
+            language=self.settings_service.get_language(),
+            parent=self,
+        ).exec()
         self.settings_service.set_welcome_seen(user_id)

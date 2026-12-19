@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QApplication
 from app.config import DATA_DIR, DB_PATH
 from app.database.connection import Database
 from app.app import MainWindow
+from app.core.app_icon import install_app_icon
 from app.core.theme import ThemeManager
 from app.core.localization import LocaleManager
 from app.core.app_state import AppState
@@ -24,6 +25,7 @@ def main():
     print(DB_PATH)
 
     app = QApplication(sys.argv)
+    install_app_icon(app)
 
     db = Database(DB_PATH)
     app_state = AppState()

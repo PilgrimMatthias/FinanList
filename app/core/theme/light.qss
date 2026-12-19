@@ -2764,3 +2764,57 @@ QLabel#helpVersion {
 QDialog#helpContactDialog QPushButton#linkButton {
     text-align: left;
 }
+
+
+/*
+   23. WELCOME TOUR - FIRST STEP PANEL
+   app/features/welcome/widgets/intro_panel.py
+*/
+
+QFrame#welcomeIntroPanel {
+    background-color: #EDF2EE;
+    border: none;
+    border-radius: 16px;
+}
+
+QLabel#welcomeIntroLogo {
+    background: transparent;
+}
+
+QLabel#welcomeIntroWordmark {
+    font-size: 26px;
+    font-weight: 800;
+    color: #17221C;
+    background: transparent;
+}
+
+QLabel#welcomeIntroTagline {
+    font-size: 13px;
+    font-weight: 600;
+    color: #53645A;
+    background: transparent;
+}
+
+QFrame#welcomeFeatureCard {
+    background-color: #FFFFFF;
+    border: 1px solid #E0E8E2;
+    border-radius: 16px;
+}
+
+QLabel#welcomeFeatureIcon {
+    background-color: #E3F1E7;
+    border-radius: 18px;
+}
+
+QLabel#welcomeFeatureTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: #17221C;
+    background: transparent;
+}
+
+QLabel#welcomeFeatureText {
+    font-size: 12px;
+    color: #53645A;
+    background: transparent;
+}

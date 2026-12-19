@@ -8,7 +8,7 @@ class UserProfileRepo(BaseRepo):
     def create(self, profile: UserProfile) -> UserProfile:
         with self.db.transaction():
             return self.create_no_commit(profile=profile)
-        
+
     def create_no_commit(self, profile: UserProfile) -> UserProfile:
         cursor = self.db.execute(
             """
@@ -40,6 +40,7 @@ class UserProfileRepo(BaseRepo):
             (user_id,),
         ).fetchone()
 
+        print(row)
         return UserProfile.from_row(row) if row else None
 
     def get_all(self) -> list[UserProfile]:

@@ -60,123 +60,123 @@
 <context>
     <name>AuthView</name>
     <message>
-        <location filename="../../../features/auth/view.py" line="95"/>
+        <location filename="../../../features/auth/view.py" line="101"/>
         <source>Who’s tracking today?</source>
         <translation>Kto dziś liczy wydatki?</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="97"/>
-        <location filename="../../../features/auth/view.py" line="160"/>
+        <location filename="../../../features/auth/view.py" line="103"/>
+        <location filename="../../../features/auth/view.py" line="188"/>
         <source>Create user</source>
         <translation>Nowy użytkownik</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="99"/>
+        <location filename="../../../features/auth/view.py" line="105"/>
         <source>Name</source>
         <translation>Imię</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="100"/>
+        <location filename="../../../features/auth/view.py" line="106"/>
         <source>Enter your name</source>
         <translation>Wpisz swoje imię</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="101"/>
+        <location filename="../../../features/auth/view.py" line="107"/>
         <source>Gross salary (monthly)</source>
         <translation>Wynagrodzenie brutto (miesięczne)</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="102"/>
+        <location filename="../../../features/auth/view.py" line="108"/>
         <source>Enter your monthly gross salary</source>
         <translation>Wpisz miesięczne wynagrodzenie brutto</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="103"/>
+        <location filename="../../../features/auth/view.py" line="109"/>
         <source>Net salary (monthly)</source>
         <translation>Wynagrodzenie netto (miesięczne)</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="104"/>
+        <location filename="../../../features/auth/view.py" line="110"/>
         <source>Enter your monthly net salary</source>
         <translation>Wpisz miesięczne wynagrodzenie netto</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="105"/>
+        <location filename="../../../features/auth/view.py" line="111"/>
         <source>Everyday spending</source>
         <translation>Niezaplanowane wydatki</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="106"/>
+        <location filename="../../../features/auth/view.py" line="112"/>
         <source>Enter your everyday spendings (monthly)</source>
         <translation>Wpisz niezaplanowane wydatki (miesięcznie)</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="107"/>
+        <location filename="../../../features/auth/view.py" line="113"/>
         <source>* Monthly, excluding scheduled bills and transfers</source>
         <translation>* Miesięcznie, bez zaplanowanych rachunków i przelewów</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="108"/>
+        <location filename="../../../features/auth/view.py" line="114"/>
         <source>Current account balance</source>
         <translation>Obecne saldo konta</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="109"/>
+        <location filename="../../../features/auth/view.py" line="115"/>
         <source>Enter your current account balance</source>
         <translation>Wpisz obecne saldo konta</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="110"/>
+        <location filename="../../../features/auth/view.py" line="116"/>
         <source>Currency</source>
         <translation>Waluta</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="111"/>
+        <location filename="../../../features/auth/view.py" line="117"/>
         <source>Choose your preffered currency</source>
         <translation>Wybierz preferowaną walutę</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="113"/>
+        <location filename="../../../features/auth/view.py" line="119"/>
         <source>Sign up</source>
         <translation>Zarejestruj się</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="114"/>
+        <location filename="../../../features/auth/view.py" line="120"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="240"/>
+        <location filename="../../../features/auth/view.py" line="268"/>
         <source>name</source>
         <translation>imię</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="241"/>
+        <location filename="../../../features/auth/view.py" line="269"/>
         <source>gross salary</source>
         <translation>wynagrodzenie brutto</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="242"/>
+        <location filename="../../../features/auth/view.py" line="270"/>
         <source>net salary</source>
         <translation>wynagrodzenie netto</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="243"/>
+        <location filename="../../../features/auth/view.py" line="271"/>
         <source>average expenses</source>
         <translation>średnie wydatki</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="244"/>
+        <location filename="../../../features/auth/view.py" line="272"/>
         <source>initial balance</source>
         <translation>saldo początkowe</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="250"/>
+        <location filename="../../../features/auth/view.py" line="278"/>
         <source>Please fill in: {0}</source>
         <translation>Uzupełnij: {0}</translation>
     </message>
     <message>
-        <location filename="../../../features/auth/view.py" line="269"/>
+        <location filename="../../../features/auth/view.py" line="297"/>
         <source>Something went wrong: {0}</source>
         <translation>Coś poszło nie tak: {0}</translation>
     </message>
@@ -680,7 +680,7 @@
         <translation>Cześć</translation>
     </message>
     <message>
-        <location filename="../../../features/dashboard/view.py" line="156"/>
+        <location filename="../../../features/dashboard/view.py" line="155"/>
         <source>Hello {0}!</source>
         <translation>Cześć {0}!</translation>
     </message>
@@ -1234,79 +1234,73 @@
 <context>
     <name>HelpContactDialog</name>
     <message>
-        <location filename="../../../features/help/view.py" line="147"/>
-        <location filename="../../../features/help/view.py" line="148"/>
+        <location filename="../../../features/help/view.py" line="144"/>
+        <location filename="../../../features/help/view.py" line="145"/>
         <source>Help &amp; contact</source>
         <translation>Pomoc i kontakt</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="149"/>
-        <location filename="../../../features/help/view.py" line="168"/>
+        <location filename="../../../features/help/view.py" line="162"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="150"/>
-        <source>Close help and contact</source>
-        <translation>Zamknij pomoc i kontakt</translation>
-    </message>
-    <message>
-        <location filename="../../../features/help/view.py" line="153"/>
+        <location filename="../../../features/help/view.py" line="148"/>
         <source>E-mail</source>
         <translation>E-mail</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="154"/>
+        <location filename="../../../features/help/view.py" line="149"/>
         <source>Copy e-mail address</source>
         <translation>Kopiuj adres e-mail</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="157"/>
+        <location filename="../../../features/help/view.py" line="152"/>
         <source>GitHub</source>
         <translation>GitHub</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="158"/>
+        <location filename="../../../features/help/view.py" line="153"/>
         <source>Open</source>
         <translation>Otwórz</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="159"/>
+        <location filename="../../../features/help/view.py" line="154"/>
         <source>Open in your web browser</source>
         <translation>Otwórz w przeglądarce</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="166"/>
+        <location filename="../../../features/help/view.py" line="160"/>
         <source>FinanList runs fully offline. Open uses your own web browser.</source>
         <translation>FinanList działa w pełni offline. „Otwórz” korzysta z Twojej przeglądarki.</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="167"/>
+        <location filename="../../../features/help/view.py" line="161"/>
         <source>Show the welcome tour again →</source>
         <translation>Pokaż ponownie przewodnik powitalny →</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="213"/>
+        <location filename="../../../features/help/view.py" line="209"/>
         <source>Questions, ideas or found a bug? Write to me by e-mail or open an issue on GitHub.</source>
         <translation>Masz pytania, pomysły lub znalazłeś błąd? Napisz do mnie e-mail lub zgłoś problem na GitHubie.</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="215"/>
+        <location filename="../../../features/help/view.py" line="211"/>
         <source>Questions, ideas or found a bug? Open an issue on GitHub.</source>
         <translation>Masz pytania, pomysły lub znalazłeś błąd? Zgłoś problem na GitHubie.</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="217"/>
+        <location filename="../../../features/help/view.py" line="213"/>
         <source>For bugs, include the app version shown below.</source>
         <translation>Przy zgłaszaniu błędu podaj wersję aplikacji widoczną poniżej.</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="221"/>
+        <location filename="../../../features/help/view.py" line="218"/>
         <source>Copied</source>
         <translation>Skopiowano</translation>
     </message>
     <message>
-        <location filename="../../../features/help/view.py" line="221"/>
+        <location filename="../../../features/help/view.py" line="218"/>
         <source>Copy</source>
         <translation>Kopiuj</translation>
     </message>
@@ -1998,52 +1992,52 @@ Zaznacz transakcje, aby je usunąć</translation>
 <context>
     <name>Labels</name>
     <message>
-        <location filename="../labels.py" line="17"/>
+        <location filename="../labels.py" line="10"/>
         <source>Income</source>
         <translation>Przychód</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="18"/>
+        <location filename="../labels.py" line="11"/>
         <source>Expense</source>
         <translation>Wydatek</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="19"/>
+        <location filename="../labels.py" line="12"/>
         <source>Investment</source>
         <translation>Inwestycja</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="20"/>
+        <location filename="../labels.py" line="13"/>
         <source>Saving</source>
         <translation>Oszczędność</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="24"/>
+        <location filename="../labels.py" line="17"/>
         <source>Does not repeat</source>
         <translation>Nie powtarza się</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="25"/>
+        <location filename="../labels.py" line="18"/>
         <source>Daily</source>
         <translation>Codziennie</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="26"/>
+        <location filename="../labels.py" line="19"/>
         <source>Weekly</source>
         <translation>Co tydzień</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="27"/>
+        <location filename="../labels.py" line="20"/>
         <source>Monthly</source>
         <translation>Co miesiąc</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="28"/>
+        <location filename="../labels.py" line="21"/>
         <source>Yearly</source>
         <translation>Co rok</translation>
     </message>
     <message>
-        <location filename="../labels.py" line="38"/>
+        <location filename="../labels.py" line="29"/>
         <source>Uncategorized</source>
         <translation>Bez kategorii</translation>
     </message>
@@ -2337,123 +2331,118 @@ Zaznacz transakcje, aby je usunąć</translation>
 <context>
     <name>SettingsView</name>
     <message>
-        <location filename="../../../features/settings/view.py" line="14"/>
+        <location filename="../../../features/settings/view.py" line="15"/>
         <source>dark</source>
         <translation>ciemny</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="15"/>
+        <location filename="../../../features/settings/view.py" line="16"/>
         <source>light</source>
         <translation>jasny</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="18"/>
+        <location filename="../../../features/settings/view.py" line="19"/>
         <source>Dashboard</source>
         <translation>Pulpit</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="19"/>
+        <location filename="../../../features/settings/view.py" line="20"/>
         <source>Analysis</source>
         <translation>Analiza</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="20"/>
+        <location filename="../../../features/settings/view.py" line="21"/>
         <source>History</source>
         <translation>Historia</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="21"/>
-        <location filename="../../../features/settings/view.py" line="23"/>
+        <location filename="../../../features/settings/view.py" line="22"/>
+        <location filename="../../../features/settings/view.py" line="24"/>
         <source>Upcoming</source>
         <translation>Nadchodzące</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="22"/>
+        <location filename="../../../features/settings/view.py" line="23"/>
         <source>Investment</source>
         <translation>Inwestycje</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="24"/>
+        <location filename="../../../features/settings/view.py" line="25"/>
         <source>Categories</source>
         <translation>Kategorie</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="202"/>
+        <location filename="../../../features/settings/view.py" line="208"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="203"/>
+        <location filename="../../../features/settings/view.py" line="209"/>
         <source>Preferences for the application</source>
         <translation>Preferencje aplikacji</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="205"/>
+        <location filename="../../../features/settings/view.py" line="211"/>
         <source>APPEARANCE</source>
         <translation>WYGLĄD</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="206"/>
+        <location filename="../../../features/settings/view.py" line="212"/>
         <source>Theme</source>
         <translation>Motyw</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="209"/>
+        <location filename="../../../features/settings/view.py" line="215"/>
         <source>STARTUP</source>
         <translation>URUCHAMIANIE</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="211"/>
+        <location filename="../../../features/settings/view.py" line="217"/>
         <source>Remember last user</source>
         <translation>Zapamiętaj ostatniego użytkownika</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="212"/>
+        <location filename="../../../features/settings/view.py" line="218"/>
         <source>Skip the profile picker next launch</source>
         <translation>Pomiń wybór profilu przy następnym uruchomieniu</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="213"/>
+        <location filename="../../../features/settings/view.py" line="220"/>
         <source>Open on</source>
         <translation>Otwieraj na</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="216"/>
+        <location filename="../../../features/settings/view.py" line="223"/>
         <source>DATA</source>
         <translation>DANE</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="217"/>
+        <location filename="../../../features/settings/view.py" line="224"/>
         <source>Rows per page</source>
         <translation>Wierszy na stronę</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="218"/>
+        <location filename="../../../features/settings/view.py" line="225"/>
         <source>History and Upcoming tables</source>
         <translation>Tabele Historia i Nadchodzące</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="220"/>
+        <location filename="../../../features/settings/view.py" line="227"/>
         <source>REGIONAL</source>
         <translation>REGIONALNE</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="221"/>
+        <location filename="../../../features/settings/view.py" line="228"/>
         <source>Language</source>
         <translation>Język</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="222"/>
+        <location filename="../../../features/settings/view.py" line="229"/>
         <source>Date format</source>
         <translation>Format daty</translation>
     </message>
     <message>
-        <location filename="../../../features/settings/view.py" line="224"/>
-        <source>HELP</source>
-        <translation>POMOC</translation>
-    </message>
-    <message>
-        <location filename="../../../features/settings/view.py" line="225"/>
+        <location filename="../../../features/settings/view.py" line="231"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>
@@ -3316,57 +3305,95 @@ Zaznacz nadchodzące, aby je usunąć</translation>
 <context>
     <name>WelcomeDialog</name>
     <message>
-        <location filename="../../../features/welcome/view.py" line="263"/>
+        <location filename="../../../features/welcome/view.py" line="266"/>
         <source>Welcome to FinanList</source>
         <translation>Witaj w FinanList</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="264"/>
-        <source>Close</source>
-        <translation>Zamknij</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/view.py" line="265"/>
-        <source>Close welcome screen</source>
-        <translation>Zamknij ekran powitalny</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/view.py" line="266"/>
+        <location filename="../../../features/welcome/view.py" line="267"/>
         <source>Skip tour</source>
         <translation>Pomiń przewodnik</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="267"/>
+        <location filename="../../../features/welcome/view.py" line="268"/>
         <source>Previous</source>
         <translation>Wstecz</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="283"/>
+        <location filename="../../../features/welcome/view.py" line="284"/>
         <source>STEP {0} OF {1}</source>
         <translation>KROK {0} Z {1}</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="287"/>
+        <location filename="../../../features/welcome/view.py" line="289"/>
         <source>Start using FinanList</source>
         <translation>Zacznij korzystać z FinanList</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="287"/>
+        <location filename="../../../features/welcome/view.py" line="290"/>
         <source>Next</source>
         <translation>Dalej</translation>
     </message>
 </context>
 <context>
+    <name>WelcomeIntroPanel</name>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="157"/>
+        <source>Personal finance, made simple</source>
+        <translation>Osobiste finanse, po prostu</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="159"/>
+        <source>Track every operation</source>
+        <translation>Śledź każdą operację</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="159"/>
+        <source>Incomes, expensse, savings and investments.</source>
+        <translation>Przychody, wydatki, oszczędności i inwestycje.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="160"/>
+        <source>Never miss a payment</source>
+        <translation>Bez zaległości</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="160"/>
+        <source>Recurring bills tell you when they&apos;re due.</source>
+        <translation>Aplikacja przypomni Ci o nadchodzących płatnościach.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="161"/>
+        <source>See where money goes</source>
+        <translation>Analizuj twoje wydatki</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="161"/>
+        <source>Trends and categories, month by month.</source>
+        <translation>Trendy i kategorie, miesiąc po miesiącu.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="162"/>
+        <source>Plan ahead</source>
+        <translation>Plan na przyszłość</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/widgets/intro_panel.py" line="162"/>
+        <source>Your balance forecast up to 12 months out.</source>
+        <translation>Prognoza salda nawet na 12 miesięcy.</translation>
+    </message>
+</context>
+<context>
     <name>WelcomeShowButton</name>
     <message>
-        <location filename="../../../features/welcome/view.py" line="409"/>
-        <location filename="../../../features/welcome/view.py" line="412"/>
+        <location filename="../../../features/welcome/view.py" line="415"/>
+        <location filename="../../../features/welcome/view.py" line="418"/>
         <source>A 2-minute tour of the main screens</source>
         <translation>2-minutowy przewodnik po głównych ekranach</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/view.py" line="410"/>
-        <location filename="../../../features/welcome/view.py" line="411"/>
+        <location filename="../../../features/welcome/view.py" line="416"/>
+        <location filename="../../../features/welcome/view.py" line="417"/>
         <source>Show welcome screen</source>
         <translation>Pokaż ekran powitalny</translation>
     </message>
@@ -3374,199 +3401,701 @@ Zaznacz nadchodzące, aby je usunąć</translation>
 <context>
     <name>WelcomeSteps</name>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="21"/>
+        <location filename="../../../features/welcome/steps.py" line="61"/>
+        <source>Your dashboard</source>
+        <translation>Pulpit</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="34"/>
+        <source>Getting around</source>
+        <translation>Poruszanie się</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="25"/>
         <source>Welcome to FinanList, {name}</source>
         <translation>Witaj w FinanList, {name}</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="23"/>
-        <source>Thanks for joining. FinanList keeps your money in one calm place: what came in, what went out and what&apos;s coming next.</source>
-        <translation>Dzięki, że jesteś! Aplikacja pomaga w śledzeniu wydatków oraz ich planowaniu.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="24"/>
-        <source>This short tour shows the main screens and what each button does. It takes about two minutes.</source>
-        <translation>Zapoznaj się z krótkim przewodnikiem, który pomoże Ci zrozumieć działanie aplikacji. Zajmie Ci to około 2 minut.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="25"/>
-        <source>Press &lt;b&gt;Next&lt;/b&gt; to start.</source>
-        <translation>Kliknij &lt;b&gt;Dalej&lt;/b&gt;, aby zacząć.</translation>
+        <location filename="../../../features/welcome/steps.py" line="27"/>
+        <source>FinanList keeps your money in one place: what came in, what went out and what&apos;s coming next.</source>
+        <translation>FinanList trzyma Twoje pieniądze w jednym miejscu: co wpłynęło i co jest do zapłaty.</translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="28"/>
-        <source>Your dashboard</source>
-        <translation>Twój pulpit</translation>
+        <source>Everything stays on this computer.</source>
+        <translation>Wszystko zostaje na tym komputerze.</translation>
     </message>
     <message>
         <location filename="../../../features/welcome/steps.py" line="30"/>
-        <source>Everything important about your active wallet, on one screen.</source>
-        <translation>Wszystko, co ważne w aktywnym portfelu, na jednym ekranie.</translation>
+        <source>This short tour shows every part of the app in about three minutes. Press &lt;b&gt;Next&lt;/b&gt; to start.</source>
+        <translation>Krótki przewodnik w około trzy minuty pokaże każdą część aplikacji. Kliknij &lt;b&gt;Dalej&lt;/b&gt;, aby zacząć.</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="31"/>
+        <location filename="../../../features/welcome/steps.py" line="36"/>
+        <source>The sidebar is always on the left.</source>
+        <translation>Pasek boczny jest zawsze po lewej.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="39"/>
+        <source>Your name</source>
+        <translation>Twoje imię</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="40"/>
+        <source>Opens your profile, wallets and settings.</source>
+        <translation>Otwiera profil, portfele i ustawienia.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="43"/>
+        <source>Collapse</source>
+        <translation>Zwiń</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="44"/>
+        <source>Hides the labels to make room for tables.</source>
+        <translation>Ukrywa pasek boczny, by zrobić więcej miejsce na inne elementy.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="48"/>
+        <source>Opens dialog to add new transaction.</source>
+        <translation>Otwiera okno służące do dodawania nowej transakcji.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="51"/>
+        <source>Pages</source>
+        <translation>Strony</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="52"/>
+        <source>Dashboard, Analysis, History, Upcoming and Categories.</source>
+        <translation>Pulpit, Analiza, Historia, Nadchodzące i Kategorie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="55"/>
+        <source>Help &amp; contact</source>
+        <translation>Pomoc i kontakt</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="56"/>
+        <source>Here you can find help if something does not work.</source>
+        <translation>Tutaj znajdziesz pomoc, jeśli coś nie działa.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="63"/>
+        <source>A quick look at your active wallet.</source>
+        <translation>Szybki podgląd aktywnego portfela.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="66"/>
         <source>Account balance</source>
         <translation>Saldo konta</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="31"/>
+        <location filename="../../../features/welcome/steps.py" line="67"/>
         <source>The money in your active wallet right now.</source>
-        <translation>Pieniądze w aktywnym portfelu w tej chwili.</translation>
+        <translation>Aktualny balans w aktywnym portfelu.</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="32"/>
+        <location filename="../../../features/welcome/steps.py" line="70"/>
+        <source>This month so far</source>
+        <translation>Miesiąc do tej pory</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="71"/>
+        <source>Income, outgoing and the net result of current month.</source>
+        <translation>Przychody, wydatki i wynik netto z aktualnego miesiąca.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="74"/>
         <source>Needs attention</source>
         <translation>Wymaga uwagi</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="32"/>
-        <source>Recurring payments waiting for you to confirm.</source>
-        <translation>Płatności cykliczne czekające na Twoje zatwierdzenie.</translation>
+        <location filename="../../../features/welcome/steps.py" line="75"/>
+        <source>Recurring payments waiting for your review.</source>
+        <translation>Płatności cykliczne czekające na Ciebie. Kliknij Przejrzyj.</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="33"/>
+        <location filename="../../../features/welcome/steps.py" line="78"/>
+        <source>Spending by category</source>
+        <translation>Wydatki według kategorii</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="79"/>
+        <source>Where this month&apos;s money went.</source>
+        <translation>Na co poszły pieniądze w tym miesiącu.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="82"/>
+        <source>Recent and coming up</source>
+        <translation>Ostatnie i wkrótce</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="83"/>
+        <source>Latest operations and the next planned ones. View all opens the full list.</source>
+        <translation>Ostatnie operacje i najbliższe zaplanowane. Wszystkie otwiera pełną listę.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="94"/>
+        <source>Expense, Income, Saving or Investment.</source>
+        <translation>Wydatek, Przychód, Oszczędność lub Inwestycja.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="98"/>
+        <source>Categories group your operations.</source>
+        <translation>Kategorie porządkują Twoje operacje.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="101"/>
+        <source>Amount</source>
+        <translation>Kwota</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="102"/>
+        <source>Type the amount; the sign follows the type.</source>
+        <translation>Wpisz kwotę; znak wynika z typu.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="106"/>
+        <source>Choose how often it repeats to make it a recurring payment, like rent.</source>
+        <translation>Wybierz, jak często się powtarza, a stanie się płatnością cykliczną, np. czynsz.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="111"/>
+        <source>History</source>
+        <translation>Historia</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="113"/>
+        <source>Every transaction in the active wallet, newest first.</source>
+        <translation>Wszystkie transakcje aktywnego portfela, od najnowszych.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="116"/>
+        <source>Select</source>
+        <translation>Zaznacz</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="117"/>
+        <source>Pick several rows to work on them at once.</source>
+        <translation>Wybierz kilka wierszy, aby pracować nad nimi jednocześnie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="120"/>
+        <source>Export and Import</source>
+        <translation>Eksportuj i Importuj</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="121"/>
+        <source>Save rows to a file, or add many transactions at once.</source>
+        <translation>Zapisz wiersze do pliku lub dodaj wiele transakcji naraz.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="124"/>
+        <location filename="../../../features/welcome/steps.py" line="174"/>
+        <source>Search</source>
+        <translation>Szukaj</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="125"/>
+        <source>Find by name, merchant or category.</source>
+        <translation>Po nazwie, sprzedawcy lub kategorii.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="128"/>
+        <location filename="../../../features/welcome/steps.py" line="143"/>
+        <source>Rows</source>
+        <translation>Wiersze</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="129"/>
+        <source>Open a transaction to edit or delete it.</source>
+        <translation>Otwórz transakcję, aby ją edytować lub usunąć.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="134"/>
+        <source>Import many transactions</source>
+        <translation>Import wielu transakcji</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="136"/>
+        <source>History › Import opens a sheet for adding many rows at once.</source>
+        <translation>Historia › Importuj otwiera arkusz do dodawania wielu wierszy naraz.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="139"/>
+        <source>Import</source>
+        <translation>Importuj</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="140"/>
+        <source>Adds every row to the active wallet.</source>
+        <translation>Dodaje wszystkie wiersze do aktywnego portfela.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="144"/>
+        <source>Type, paste from Excel (Ctrl+V) or load a template.</source>
+        <translation>Wpisz, wklej z Excela (Ctrl+V) lub wczytaj szablon.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="147"/>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="148"/>
+        <source>Shows Ready to import when every cell is valid.</source>
+        <translation>Gotowe do importu, gdy każda komórka jest poprawna.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="151"/>
+        <source>Hints</source>
+        <translation>Podpowiedzi</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="152"/>
+        <source>Hover a red cell to see what&apos;s wrong.</source>
+        <translation>Najedź na czerwoną komórkę, aby zobaczyć błąd.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="157"/>
+        <source>Upcoming payments</source>
+        <translation>Nadchodzące płatności</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="159"/>
+        <source>Every operation that repeats or is planned for future.</source>
+        <translation>Każda operacja, która się powtarza lub jest zaplanowana na przyszłość.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="162"/>
+        <source>Show due transactions</source>
+        <translation>Pokaż zaległe transakcje</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="163"/>
+        <source>Confirm payments whose date has come.</source>
+        <translation>Zatwierdź płatności, których termin już minął.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="167"/>
+        <source>Overdue dates turn red.</source>
+        <translation>Zaległe daty są czerwone.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="171"/>
+        <source>Pause a payment without deleting it.</source>
+        <translation>Wstrzymaj płatność bez jej usuwania.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="175"/>
+        <source>Find a recurring payment by name.</source>
+        <translation>Znajdź płatność po nazwie, kategorii.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="180"/>
+        <source>Confirm due payments</source>
+        <translation>Zatwierdzanie płatności</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="182"/>
+        <source>Due payments wait here until you decide.</source>
+        <translation>Zaległe płatności czekają tu na Twoją decyzję.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="185"/>
+        <source>Occurrences</source>
+        <translation>Wystąpienia</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="186"/>
+        <source>Tick the ones that happened. Change the date or amount if needed.</source>
+        <translation>Zaznacz te, które się odbyły. W razie potrzeby zmień datę lub kwotę.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="189"/>
+        <source>Reset and delete</source>
+        <translation>Przywróć i usuń</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="190"/>
+        <source>Undo your change or remove one occurrence.</source>
+        <translation>Cofnij zmianę lub usuń jedno wystąpienie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="193"/>
+        <source>More  ⋯</source>
+        <translation>Więcej  ⋯</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="194"/>
+        <source>Edit, pause or delete the whole recurring payment.</source>
+        <translation>Edytuj, wstrzymaj lub usuń całą płatność cykliczną.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="197"/>
+        <source>Confirm selected</source>
+        <translation>Zatwierdź wybrane</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="198"/>
+        <source>Saves the ticked ones as transactions. Skip all skips them.</source>
+        <translation>Zapisuje zaznaczone jako transakcje. Pomiń pomija je.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="203"/>
+        <source>Analysis: trends</source>
+        <translation>Analiza: trendy</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="205"/>
+        <source>Look back at past months.</source>
+        <translation>Spójrz wstecz na minione miesiące.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="255"/>
+        <source>Look 3, 6 or 12 months ahead.</source>
+        <translation>Prognoza na 3, 6 lub 12 miesięcy.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="258"/>
+        <source>This month</source>
+        <translation>Ten miesiąc</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="259"/>
+        <source>Available to spend, yet to pay and the projected month end.</source>
+        <translation>Do wydania, do zapłaty i prognoza na koniec miesiąca.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="263"/>
+        <source>The red dashed line: the lowest balance you want to keep.</source>
+        <translation>Czerwona przerywana linia: najniższe saldo, jakie chcesz utrzymać.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="266"/>
+        <source>Edit assumptions</source>
+        <translation>Edytuj założenia</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="267"/>
+        <source>Income, everyday spending and floor come from your monthly plan.</source>
+        <translation>Przychód, niezaplanowane wydatki i próg pochodzą z planu miesięcznego.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="272"/>
+        <source>Categories</source>
+        <translation>Kategorie</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="274"/>
+        <source>Group your money the way you think about it.</source>
+        <translation>Pozwala grupować operacje według kategorii - tak jak o nich myślisz.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="277"/>
+        <source>Add category</source>
+        <translation>Dodaj kategorię</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="278"/>
+        <source>Create a main category or a subcategory.</source>
+        <translation>Utwórz kategorię główną lub podkategorię.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="281"/>
+        <source>Main category</source>
+        <translation>Kategoria główna</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="282"/>
+        <source>The arrow shows or hides its subcategories.</source>
+        <translation>Strzałka pokazuje lub ukrywa jej podkategorie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="285"/>
+        <source>Add subcategory</source>
+        <translation>Dodaj podkategorię</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="286"/>
+        <source>The + button adds one right here.</source>
+        <translation>Przycisk + dodaje ją od razu tutaj.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="289"/>
+        <source>Type and ⋯</source>
+        <translation>Typ i ⋯</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="290"/>
+        <source>Each subcategory&apos;s default type. ⋯ edits or deletes it.</source>
+        <translation>Domyślny typ każdej podkategorii. ⋯ pozwala ją edytować lub usunąć.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="295"/>
+        <source>Wallets and monthly plan</source>
+        <translation>Portfele i plan miesięczny</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="297"/>
+        <source>Open Wallets from your name at the top of the sidebar.</source>
+        <translation>Portfele otworzysz, klikając swoje imię u góry paska bocznego.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="300"/>
+        <source>Active wallet</source>
+        <translation>Aktywny portfel</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="301"/>
+        <source>You currently active wallet that is used in all views.</source>
+        <translation>Twój aktywny portfel, który jest używany w całej aplikacji.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="304"/>
+        <source>Set active</source>
+        <translation>Ustaw aktywny</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="305"/>
+        <source>Switch to another wallet, also in another currency.</source>
+        <translation>Przełącz na inny portfel, także w innej walucie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="308"/>
+        <source>Add wallet</source>
+        <translation>Dodaj portfel</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="309"/>
+        <source>Keep separate money apart, like savings.</source>
+        <translation>Trzymaj osobne pieniądze oddzielnie, np. oszczędności.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="312"/>
+        <source>Monthly plan</source>
+        <translation>Plan miesięczny</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="313"/>
+        <source>Planned income and everyday spending feed the forecast. Use fills in your average.</source>
+        <translation>Planowany przychód i niezaplanowane wydatki zasilają prognozę. Użyj wstawia średnią.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="318"/>
+        <source>Profile and settings</source>
+        <translation>Profil i ustawienia</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="320"/>
+        <source>Both open from your name at the top of the sidebar.</source>
+        <translation>Oba otworzysz, klikając swoje imię u góry paska bocznego.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="323"/>
+        <source>Profile</source>
+        <translation>Profil</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="324"/>
+        <source>Change your name or delete the user.</source>
+        <translation>Zmień imię lub usuń użytkownika.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="327"/>
+        <source>Open on</source>
+        <translation>Otwieraj na</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="328"/>
+        <source>The page FinanList shows at start.</source>
+        <translation>Strona, którą FinanList pokazuje na starcie.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="331"/>
+        <source>Rows per page</source>
+        <translation>Wierszy na stronę</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="332"/>
+        <source>How many rows History and Upcoming show.</source>
+        <translation>Ile wierszy pokazują Historia i Nadchodzące.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="335"/>
+        <source>Language and date format</source>
+        <translation>Język i format daty</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="336"/>
+        <source>English or Polski, and how dates look.</source>
+        <translation>Polski lub English oraz format dat.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="345"/>
+        <source>Open this tour again any time from &lt;b&gt;Help &amp; contact › Show the welcome tour again&lt;/b&gt;.</source>
+        <translation>Przewodnik otworzysz ponownie w &lt;b&gt;Pomoc i kontakt › Pokaż ponownie przewodnik powitalny&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="47"/>
         <source>Add transaction</source>
         <translation>Dodaj transakcję</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="33"/>
-        <source>Record anything in a few fields, from any screen.</source>
-        <translation>Utwórz nową transakcję.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="36"/>
+        <location filename="../../../features/welcome/steps.py" line="88"/>
         <source>Add a transaction</source>
         <translation>Dodaj transakcję</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="38"/>
-        <source>One form for every kind of money movement.</source>
-        <translation>Jeden formularz dla każdego rodzaju operacji.</translation>
+        <location filename="../../../features/welcome/steps.py" line="90"/>
+        <source>Form that adds any kind of operation.</source>
+        <translation>Okno umożliwiający dodawanie dowolnego rodzaju operacji.</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="39"/>
+        <location filename="../../../features/welcome/steps.py" line="93"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="39"/>
-        <source>Expense, Income, Saving or Investment sets the sign and colour.</source>
-        <translation>Wydatek, Przychód, Oszczędność lub Inwestycja ustala znak i kolor.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="40"/>
+        <location filename="../../../features/welcome/steps.py" line="97"/>
         <source>Category</source>
         <translation>Kategoria</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="40"/>
-        <source>Groups spending so Analysis can break it down.</source>
-        <translation>Grupuj wydatki po kategoriach.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="41"/>
+        <location filename="../../../features/welcome/steps.py" line="105"/>
         <source>Repetition</source>
         <translation>Powtarzanie</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="41"/>
-        <source>Makes it a recurring payment, like rent or Spotify.</source>
-        <translation>Robi z niej płatność cykliczną, jak czynsz czy Spotify.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="44"/>
-        <source>Recurring payments</source>
-        <translation>Płatności cykliczne</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="46"/>
-        <source>Upcoming lists every bill and transfer that repeats.</source>
-        <translation>Płatności cykliczne to lista wszystkich powtarzających się/zaplanowanych wydatków.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="47"/>
-        <source>Show due</source>
-        <translation>Pokaż zaległe</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="47"/>
-        <source>Confirm or skip payments that came due.</source>
-        <translation>Zatwierdź lub pomiń płatności, których termin minął.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="48"/>
+        <location filename="../../../features/welcome/steps.py" line="166"/>
         <source>Next due</source>
         <translation>Najbliższy termin</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="48"/>
-        <source>Overdue payments turn red.</source>
-        <translation>Pokazuje termin zbliżającej się płatności. Zaległe oznaczone są kolorem czerwonym.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="49"/>
+        <location filename="../../../features/welcome/steps.py" line="170"/>
         <source>Active</source>
         <translation>Aktywna</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="49"/>
-        <source>Pause a subscription without deleting it.</source>
-        <translation>Wstrzymuje lub wznawia zaplanowane transakcje.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="52"/>
-        <source>Analysis and forecast</source>
-        <translation>Analiza i prognoza</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="54"/>
-        <source>See past months and where your balance is heading.</source>
-        <translation>Zobacz minione miesiące i dokąd zmierza Twoje saldo.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="55"/>
+        <location filename="../../../features/welcome/steps.py" line="208"/>
         <source>Trends and Forecast</source>
         <translation>Trendy i Prognoza</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="55"/>
+        <location filename="../../../features/welcome/steps.py" line="209"/>
         <source>Switch between looking back and looking ahead.</source>
-        <translation>Pokazuje zmianę Twoich przyszłych i przeszłych wydatków.</translation>
+        <translation>Przełączaj między przeszłością a przyszłością.</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="56"/>
+        <location filename="../../../features/welcome/steps.py" line="212"/>
+        <source>Date range</source>
+        <translation>Zakres dat</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="213"/>
+        <source>Choose the months to compare.</source>
+        <translation>Wybierz miesiące do porównania.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="216"/>
+        <source>Views</source>
+        <translation>Widoki</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="217"/>
+        <source>Totals, By category or Inside category.</source>
+        <translation>Sumy, Kategorie główne lub Podkategoria.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="220"/>
+        <source>Monthly cash flow</source>
+        <translation>Miesięczne przepływy</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="221"/>
+        <source>Income against expense each month, with your savings rate.</source>
+        <translation>Przychody i wydatki w każdym miesiącu oraz stopa oszczędności.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="226"/>
+        <source>Analysis: categories</source>
+        <translation>Analiza: kategorie</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="228"/>
+        <source>Inside category shows what yous spent on in sub categories.</source>
+        <translation>W kategorii Wydatki widać, na co wydano pieniądze w poszczególnych podkategoriach</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="231"/>
+        <source>Inside category</source>
+        <translation>Podkategoria</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="232"/>
+        <source>One category, month by month.</source>
+        <translation>Jedna kategoria, miesiąc po miesiącu.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="235"/>
+        <source>All categories</source>
+        <translation>← Kategorie</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="236"/>
+        <source>Goes back to the full list.</source>
+        <translation>Wraca do pełnej listy.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="239"/>
+        <source>Average</source>
+        <translation>Średnia</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="240"/>
+        <source>The dashed line is the monthly average.</source>
+        <translation>Przerywana linia to średnia miesięczna.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="243"/>
+        <source>Subcategories</source>
+        <translation>Podkategorie</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="244"/>
+        <source>Total, average, min, max and share of each.</source>
+        <translation>Suma, średnia, min, maks i udział każdej z nich.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="249"/>
+        <source>Analysis: forecast</source>
+        <translation>Analiza: prognoza</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="251"/>
+        <source>Where your balance is heading. Press Calculate to refresh it.</source>
+        <translation>Jak może kształtować się Twój balans konta w przyszłości. Kliknij Oblicz, aby odświeżyć.</translation>
+    </message>
+    <message>
+        <location filename="../../../features/welcome/steps.py" line="254"/>
         <source>Horizon</source>
         <translation>Horyzont</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="56"/>
-        <source>Project 3, 6 or 12 months ahead.</source>
-        <translation>Prognozuj na 3, 6 lub 12 miesięcy.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="57"/>
+        <location filename="../../../features/welcome/steps.py" line="262"/>
         <source>Floor</source>
         <translation>Próg</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="57"/>
-        <source>The red line is the lowest balance you want to keep.</source>
-        <translation>Czerwona linia to najniższe saldo, jakie chcesz utrzymać.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="60"/>
+        <location filename="../../../features/welcome/steps.py" line="341"/>
         <source>You&apos;re all set</source>
         <translation>Wszystko gotowe</translation>
     </message>
     <message>
-        <location filename="../../../features/welcome/steps.py" line="62"/>
+        <location filename="../../../features/welcome/steps.py" line="343"/>
         <source>That&apos;s the tour. Your dashboard is ready.</source>
-        <translation>To już koniec przewodnika. Twój pulpit jest gotowy.</translation>
-    </message>
-    <message>
-        <location filename="../../../features/welcome/steps.py" line="63"/>
-        <source>You can open this guide again any time from &lt;b&gt;Settings › Help › Show welcome screen&lt;/b&gt;.</source>
-        <translation>Możesz w każdej chwili otworzyć ten przewodnik w &lt;b&gt;Ustawienia › Pomoc › Pokaż ekran powitalny&lt;/b&gt;.</translation>
+        <translation>To już cały przewodnik. Twój portfel jest gotowy.</translation>
     </message>
 </context>
 </TS>

@@ -16,8 +16,9 @@ from app.core.widgets.svg_icon import svg_icon, svg_pixmap
 
 from .service import HelpService
 from .widgets.value_row import ValueRow
+from app.config import HELP_DIALOG_WIDTH
 
-DIALOG_WIDTH = 450
+
 BADGE_SIZE = 44
 BADGE_ICON_SIZE = 22
 SMALL_ICON = QSize(16, 16)
@@ -55,7 +56,7 @@ class HelpContactDialog(Retranslatable, QDialog):
         """Build the header, the contact rows, the notes and the footer."""
         self.setObjectName("helpContactDialog")
         self.setModal(True)
-        self.setFixedWidth(DIALOG_WIDTH)
+        self.setFixedWidth(HELP_DIALOG_WIDTH)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
