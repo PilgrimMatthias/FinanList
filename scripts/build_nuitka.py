@@ -4,8 +4,17 @@ import subprocess
 # Informacje o aplikacji
 APP_NAME = "FinanList"
 APP_VERSION = "1.0.0.0"
-ICON = os.path.join("data", "images", "app_logo.ico")
-DATA = os.path.join("data")
+ICON = os.path.join("assets", "images", "app_logo.ico")
+ICON_MACOS = os.path.join("assets", "images", "app_logo.icns")
+ASSETS = "assets"
+TRANSLATIONS = os.path.join("app", "core", "localization", "translations")
+
+# Non-Python files the app reads at runtime, next to their modules
+RUNTIME_FILES = [
+    os.path.join("app", "core", "theme", "light.qss"),
+    os.path.join("app", "core", "theme", "dark.qss"),
+    os.path.join("app", "database", "schema.sql"),
+]
 
 BUILD_DIR = r"build"
 
@@ -28,7 +37,9 @@ match sys.platform:
             "--product-name={0}".format(APP_NAME),
             "--product-version={0}".format(APP_VERSION),
             "--windows-icon-from-ico={0}".format(ICON),
-            "--include-data-dir={0}=data".format(DATA),
+            "--include-data-dir={0}={0}".format(ASSETS),
+            "--include-data-dir={0}={0}".format(TRANSLATIONS),
+            *["--include-data-files={0}={0}".format(path) for path in RUNTIME_FILES],
             "--follow-imports",
             "main.py",
         ]
@@ -46,8 +57,10 @@ match sys.platform:
             "--output-filename={0}".format(APP_NAME),
             "--product-name={0}".format(APP_NAME),
             "--product-version={0}".format(APP_VERSION),
-            "--macos-app-icon={0}".format(ICON),
-            "--include-data-dir={0}=data".format(DATA),
+            "--macos-app-icon={0}".format(ICON_MACOS),
+            "--include-data-dir={0}={0}".format(ASSETS),
+            "--include-data-dir={0}={0}".format(TRANSLATIONS),
+            *["--include-data-files={0}={0}".format(path) for path in RUNTIME_FILES],
             "--follow-imports",
             "main.py",
         ]
@@ -66,7 +79,9 @@ match sys.platform:
             "--product-name={0}".format(APP_NAME),
             "--product-version={0}".format(APP_VERSION),
             "--linux-icon={0}".format(ICON),
-            "--include-data-dir={0}=data".format(DATA),
+            "--include-data-dir={0}={0}".format(ASSETS),
+            "--include-data-dir={0}={0}".format(TRANSLATIONS),
+            *["--include-data-files={0}={0}".format(path) for path in RUNTIME_FILES],
             "--follow-imports",
             "main.py",
         ]
