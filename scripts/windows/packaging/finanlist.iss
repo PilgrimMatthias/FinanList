@@ -69,3 +69,60 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[CustomMessages]
+english.OldVersionFound=%1 %2 is already installed.%n%nUninstall it before installing version %3?%n%nYour data (accounts, transactions, settings) will be kept.
+polish.OldVersionFound=%1 %2 jest już zainstalowany.%n%nCzy odinstalować go przed instalacją wersji %3?%n%nTwoje dane (konta, transakcje, ustawienia) zostaną zachowane.
+english.UninstallFailed=The previous version could not be uninstalled (code %1).%nSetup will continue and install over it.
+polish.UninstallFailed=Nie udało się odinstalować poprzedniej wersji (kod %1).%nInstalacja będzie kontynuowana.
+
+[Code]
+const
+  // Same key Inno Setup writes for this AppId ("{{GUID}" expands to "{GUID}").
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#emit SetupSetting("AppId")}_is1';
+
+// Looks for an existing install: per-user first, then per-machine (64- and 32-bit views).
+function FindPreviousInstall(var UninstallString, Version: String): Boolean;
+var
+  RootKeys: array[0..2] of Integer;
+  I: Integer;
+  Key: String;
+begin
+  Result := False;
+  Key := ExpandConstant(UninstallKey);
+  RootKeys[0] := HKCU;
+  RootKeys[1] := HKLM64;
+  RootKeys[2] := HKLM32;
+  for I := 0 to 2 do
+    if RegQueryStringValue(RootKeys[I], Key, 'UninstallString', UninstallString) then
+    begin
+      if not RegQueryStringValue(RootKeys[I], Key, 'DisplayVersion', Version) then
+        Version := '';
+      Result := True;
+      Exit;
+    end;
+end;
+
+// ShellExec (not Exec) so an admin-installed old version can prompt for UAC.
+procedure UninstallPrevious(const UninstallString: String);
+var
+  ResultCode: Integer;
+begin
+  if not ShellExec('', RemoveQuotes(UninstallString),
+      '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE,
+      ewWaitUntilTerminated, ResultCode) or (ResultCode <> 0) then
+    SuppressibleMsgBox(FmtMessage(CustomMessage('UninstallFailed'), [IntToStr(ResultCode)]),
+      mbError, MB_OK, IDOK);
+end;
+
+// Runs after the user clicks Install, right before files are copied.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  UninstallString, Version: String;
+begin
+  if (CurStep = ssInstall) and FindPreviousInstall(UninstallString, Version) then
+    // Note: in Inno, a line must not START with "[" – it's read as a section tag.
+    if SuppressibleMsgBox(FmtMessage(CustomMessage('OldVersionFound'), ['{#AppName}',
+        Version, '{#AppVersion}']), mbConfirmation, MB_YESNO, IDYES) = IDYES then
+      UninstallPrevious(UninstallString);
+end;

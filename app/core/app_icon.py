@@ -1,13 +1,19 @@
 import sys
+from pathlib import Path
 
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication
 
-from app.config import APP_ICON_DIR, APP_LOGO_BIG, APP_LOGO_SVG
+from app.config import APP_ICON_DIR, APP_LOGO_MACOS
 
 ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256, 512)
 APP_USER_MODEL_ID = "FinanList.Desktop"
+
+
+def _is_macos_app_bundle() -> bool:
+    """True when running from a packaged .app (the Dock then uses its .icns)."""
+    return ".app/Contents/MacOS/" in Path(sys.executable).resolve().as_posix()
 
 
 def app_icon() -> QIcon:
@@ -16,8 +22,8 @@ def app_icon() -> QIcon:
     Returns:
         QIcon: Application icon; falls back to the SVG when the PNGs are missing.
     """
-    if sys.platform == "darwin" and APP_LOGO_BIG.exists():
-        return QIcon(str(APP_LOGO_BIG))
+    if sys.platform == "darwin" and APP_LOGO_MACOS.exists():
+        return QIcon(str(APP_LOGO_MACOS))
 
     icon = QIcon()
     for size in ICON_SIZES:
@@ -37,6 +43,11 @@ def install_app_icon(app: QApplication) -> None:
     Args:
         app (QApplication): Application to set the icon on.
     """
+    if sys.platform == "darwin":
+        if not _is_macos_app_bundle():
+            app.setWindowIcon(app_icon())
+        return
+
     if sys.platform == "win32":
         try:
             import ctypes
