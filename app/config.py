@@ -7,7 +7,7 @@ APP_AUTHOR = "STASIMAC"
 APP_LOGO = "logo.svg"
 
 # Help & contact (shown in the Help & contact dialog)
-CONTACT_EMAIL = ""
+CONTACT_EMAIL = "dev@stasimac.pl"
 GITHUB_URL = "https://github.com/PilgrimMatthias/FinanList"
 APP_VERSION = "2.0"
 

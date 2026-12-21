@@ -3,7 +3,7 @@ import subprocess
 
 # Informacje o aplikacji
 APP_NAME = "FinanList"
-APP_VERSION = "1.0.0.0"
+APP_VERSION = "2.0.0.0"
 ICON = os.path.join("assets", "images", "app_logo.ico")
 ICON_MACOS = os.path.join("assets", "images", "app_logo.icns")
 ASSETS = "assets"

@@ -22,7 +22,6 @@ def main():
     os.environ["LC_ALL"] = "pl_PL.UTF-8"
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    print(DB_PATH)
 
     app = QApplication(sys.argv)
     install_app_icon(app)

@@ -1,1 +1,8 @@
 *.pyc
+.vscode/settings.json
+.zed/settings.json
+app/core/.DS_Store
+assets/.DS_Store
+/build
+/scripts/bake_icons.py
+*ipynb

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=FinanList
+Comment=Personal finance manager
+Exec=finanlist
+Icon=finanlist
+Categories=Office;Finance;
+Terminal=false

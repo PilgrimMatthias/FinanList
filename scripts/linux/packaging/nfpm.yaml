@@ -1,0 +1,31 @@
+name: finanlist
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: 2.0.0.0
+release: 1
+maintainer: Maciej <>
+description: FinanList – personal finance manager
+# homepage: https://example.com
+license: Proprietary
+
+contents:
+  - src: ./build/main.dist/
+    dst: /opt/finanlist/
+    type: tree
+
+  - src: /opt/finanlist/FinanList
+    dst: /usr/bin/finanlist
+    type: symlink
+
+  - src: ./scripts/linux/packaging/finanlist.desktop
+    dst: /usr/share/applications/finanlist.desktop
+
+  - src: ./assets/images/app_logo.png
+    dst: /usr/share/icons/hicolor/256x256/apps/finanlist.png
+
+overrides:
+  deb:
+    depends: [libxcb-cursor0, libegl1, libfontconfig1, libxkbcommon0]
+  rpm:
+    depends: [xcb-util-cursor, mesa-libEGL, fontconfig, libxkbcommon]

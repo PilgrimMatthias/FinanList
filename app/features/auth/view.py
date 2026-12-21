@@ -18,7 +18,7 @@ from app.core import (
     show_error,
 )
 from app.core.enums import Currency
-from app.core.localization import Retranslatable
+from app.core.localization import Retranslatable, Language
 from app.core.theme.palette import Palette, palette_signals
 from .service import AuthService
 from app.config import APP_NAME, LOGIN_LOGO_DARK, LOGIN_LOGO_LIGHT
@@ -26,6 +26,8 @@ from app.config import APP_NAME, LOGIN_LOGO_DARK, LOGIN_LOGO_LIGHT
 from app.core.exceptions import ValidationError, AppError
 
 LOGO_HEIGHT = 56
+# Native names - never translated
+_LANGUAGES = [[language.value, language.native_name] for language in Language]
 
 
 class AuthView(Retranslatable, QWidget):
@@ -48,9 +50,14 @@ class AuthView(Retranslatable, QWidget):
         # Logo
         logo_frame = Frame(self, add_stylesheet=False)
 
-        self.logo_layout = QVBoxLayout(logo_frame)
+        self.logo_layout = QHBoxLayout(logo_frame)
         self.logo_layout.setSpacing(6)
-        self.logo_layout.setContentsMargins(0, 40, 0, 24)
+        self.logo_layout.setContentsMargins(0, 24, 0, 24)
+
+        logo_widget = QWidget()
+        logo_layout_inside = QVBoxLayout(logo_widget)
+        logo_layout_inside.setSpacing(6)
+        logo_layout_inside.setContentsMargins(120, 0, 0, 0)
 
         self.logo_label = QLabel(self)
         self.logo_label.setObjectName("logoLabel")
@@ -60,9 +67,27 @@ class AuthView(Retranslatable, QWidget):
         self.subtitle_label = QLabel(self)
         self.subtitle_label.setObjectName("loginSubtitle")
         self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        logo_layout_inside.addWidget(self.logo_label)
+        logo_layout_inside.addWidget(self.subtitle_label)
 
-        self.logo_layout.addWidget(self.logo_label)
-        self.logo_layout.addWidget(self.subtitle_label)
+        lang_switcher_widget = QWidget(self)
+        self.lang_switcher_layout = QVBoxLayout(lang_switcher_widget)
+        self.lang_switcher_layout.setContentsMargins(0, 0, 0, 0)
+        self.language_box = ComboBox(
+            values=_LANGUAGES,
+        )
+        self.language_box.setFixedWidth(100)
+        self.language_box.set_data(
+            Language.from_code(self.service.settings_service.get_language()).value
+        )
+        self.language_box.combo_box.currentIndexChanged.connect(self._set_language)
+
+        self.lang_switcher_layout.addWidget(self.language_box, alignment=Qt.AlignmentFlag.AlignTop  )
+
+        # self.logo_layout.addWidget(self.logo_label)
+        # self.logo_layout.addWidget(self.subtitle_label)
+        self.logo_layout.addWidget(logo_widget, stretch=2 )
+        self.logo_layout.addWidget(lang_switcher_widget)
 
         user_list_frame = self._create_user_list_widget()
 
@@ -115,6 +140,7 @@ class AuthView(Retranslatable, QWidget):
         self.initial_balance_input.set_placeholder(self.tr("Enter your current account balance"))
         self.currency_input.set_label(self.tr("Currency"))
         self.currency_input.set_placeholder(self.tr("Choose your preffered currency"))
+        self.language_box.set_label(self.tr("Language"))
 
         self.signup_btn.setText(self.tr("Sign up"))
         self.cancel_btn.setText(self.tr("Cancel"))
@@ -327,3 +353,7 @@ class AuthView(Retranslatable, QWidget):
         self._refresh_logo()  # the screen's pixel ratio is known only now
         self._refresh_user_list()
         self.stack_widget.setCurrentIndex(0)
+
+    def _set_language(self):
+        """Store the selected language; the app switches to it live."""
+        self.service.settings_service.set_language(self.language_box.get_data())

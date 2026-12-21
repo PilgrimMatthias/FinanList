@@ -40,7 +40,6 @@ class UserProfileRepo(BaseRepo):
             (user_id,),
         ).fetchone()
 
-        print(row)
         return UserProfile.from_row(row) if row else None
 
     def get_all(self) -> list[UserProfile]:

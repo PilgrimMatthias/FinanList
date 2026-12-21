@@ -71,6 +71,11 @@
         <translation>Nowy użytkownik</translation>
     </message>
     <message>
+        <location filename="../../../features/auth/view.py"/>
+        <source>Language</source>
+        <translation>Język</translation>
+    </message>
+    <message>
         <location filename="../../../features/auth/view.py" line="105"/>
         <source>Name</source>
         <translation>Imię</translation>
