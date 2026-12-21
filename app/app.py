@@ -164,7 +164,7 @@ class MainWindow(Retranslatable, QMainWindow):
         self.setCentralWidget(self.root_widget)
 
         # Login view
-        self.login_widget = AuthView(service=self.auth_service)
+        self.login_widget = AuthView(service=self.auth_service, app_state=self.app_state)
         self.root_widget.addWidget(self.login_widget)
 
         # Main content widget of the app

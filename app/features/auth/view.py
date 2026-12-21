@@ -21,6 +21,7 @@ from app.core.enums import Currency
 from app.core.localization import Retranslatable, Language
 from app.core.theme.palette import Palette, palette_signals
 from .service import AuthService
+from app.core.app_state import AppState
 from app.config import APP_NAME, LOGIN_LOGO_DARK, LOGIN_LOGO_LIGHT
 
 from app.core.exceptions import ValidationError, AppError
@@ -31,17 +32,19 @@ _LANGUAGES = [[language.value, language.native_name] for language in Language]
 
 
 class AuthView(Retranslatable, QWidget):
-    def __init__(self, service: AuthService):
+    def __init__(self, service: AuthService, app_state: AppState):
         super().__init__()
 
         # here place variables used in class
         self.service = service
+        self.app_state = app_state
         self.new_user_widget = None
 
         self._init_view()
 
         self._refresh_logo()
         palette_signals.changed.connect(self._on_theme_changed)
+        self.app_state.language_changed.connect(self._set_combo_language)
 
     def _init_view(self):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
@@ -357,3 +360,9 @@ class AuthView(Retranslatable, QWidget):
     def _set_language(self):
         """Store the selected language; the app switches to it live."""
         self.service.settings_service.set_language(self.language_box.get_data())
+
+    def _set_combo_language(self):
+        """Update language."""
+        self.language_box.set_data(
+            Language.from_code(self.service.settings_service.get_language()).value
+        )
